@@ -239,36 +239,6 @@ h3{font-family:var(--sg);font-size:1.2rem;font-weight:500;
   letter-spacing:-.02em;margin-bottom:.9rem}
 p{margin-bottom:1.05rem}
 p:last-child{margin-bottom:0}
-.goal-strip{
-  border:1px solid var(--border);
-  border-left:2.5px solid var(--red);
-  padding:1.6rem 1.4rem;
-  margin:2rem 0;
-  min-height:10rem;
-  position:relative;
-  background:#FAFAFA;
-  overflow:hidden;
-}
-@media(max-width:520px){
-  .goal-strip{ min-height:13rem; }
-}
-.goal-slide{
-  position:absolute;
-  top:1.6rem;left:1.4rem;right:1.4rem;
-  opacity:0;
-  transition:opacity .45s ease;
-  pointer-events:none;
-}
-.goal-slide.active{opacity:1;pointer-events:auto;}
-.goal-natural{
-  font-family:var(--ss);
-  font-size:.95rem;font-style:italic;color:#333;
-  margin-bottom:.55rem;line-height:1.6;
-  /* The English sentence and the formula are two readings of one statement,
-     so they are set on a shared centre line instead of both ranging left. */
-  text-align:center;
-}
-.goal-formal{font-size:1rem;color:var(--black);line-height:1.9;text-align:center;}
 .math-block{
   background:var(--code-bg);
   border-left:2.5px solid var(--red);
@@ -435,61 +405,302 @@ pre:has(> code){margin:1.3rem 0}
   <link rel="canonical" href="https://hanielulises.github.io/Epistemic-Robotics/">
 
 <style>
-/* The home page opens on the thesis of the project, and on nothing else: the
-   statement fills the first screen, centred, and the ways into the site sit
-   under it with a cue to scroll. Scoped to .hero-home, so every other page
-   keeps its left-aligned hero. */
-.hero-home{position:relative;min-height:calc(100vh - 6.5rem);display:flex;flex-direction:column;
-  justify-content:center;padding:2.6rem 0 5rem;border-bottom:1px solid var(--border);
-  background:radial-gradient(ellipse 70% 55% at 50% 42%,#FFFFFF 0%,#FAFAFA 60%,#F3F3F1 100%)}
-.hero-home-inner{max-width:1040px;margin:0 auto;padding:0 2.2rem;text-align:center}
-.hero-home .eyebrow{letter-spacing:.18em;margin-bottom:1.4rem}
-.hero-home h2{font-size:clamp(2.5rem,5.6vw,4.5rem);line-height:1.03;letter-spacing:-.045em;
-  max-width:none;margin:0 auto}
-.hero-home h2 em{font-weight:300}
-.hero-home .rule{margin:1.9rem auto;width:3rem}
-.hero-home .hero-p{max-width:720px;margin:0 auto;font-size:clamp(1.02rem,1.35vw,1.16rem);
-  line-height:1.65;text-align:center;color:#333}
-.hero-ways{display:grid;grid-template-columns:repeat(4,1fr);margin:2.6rem auto 0;max-width:980px;
-  border-top:1px solid #CFCFCF;border-bottom:1px solid #CFCFCF}
-@media(max-width:820px){.hero-ways{grid-template-columns:1fr 1fr}}
-@media(max-width:460px){.hero-ways{grid-template-columns:1fr}}
-.hero-ways a{position:relative;display:flex;flex-direction:column;gap:.35rem;text-align:left;
-  text-decoration:none;color:inherit;padding:1.05rem 1.2rem 1.15rem;transition:background .25s ease}
-.hero-ways a+a{border-left:1px solid #E1E1E1}
-@media(max-width:820px){.hero-ways a:nth-child(3){border-left:none}
-  .hero-ways a:nth-child(n+3){border-top:1px solid #E1E1E1}}
-.hero-ways a:hover{background:rgba(255,255,255,.75)}
-.hero-ways .k{font-family:var(--mono);font-size:.62rem;color:var(--gray);letter-spacing:.08em;text-transform:uppercase}
-.hero-ways .t{font-size:.92rem;font-weight:500;line-height:1.38;color:var(--black);padding-right:1.4rem}
-.hero-ways .go{position:absolute;right:1.1rem;bottom:1.05rem;font-size:.95rem;color:#9A9A9A;
-  transition:transform .25s ease,color .25s ease}
-.hero-ways a:hover .go{transform:translateX(4px);color:var(--black)}
-.hero-ways a:hover .t{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
-.hero-cue{position:absolute;left:50%;bottom:1.4rem;transform:translateX(-50%);display:flex;flex-direction:column;
-  align-items:center;gap:.1rem;font-family:var(--mono);font-size:.64rem;letter-spacing:.12em;
-  color:var(--gray);text-decoration:none;text-transform:uppercase}
-.hero-cue svg{animation:cue 1.8s ease-in-out infinite}
-.hero-cue:hover{color:var(--red)}
-@keyframes cue{0%,100%{transform:translateY(0);opacity:.55}50%{transform:translateY(6px);opacity:1}}
-#the-problem{scroll-margin-top:.5rem}
-@media(max-width:720px){.hero-home{min-height:auto;padding:3rem 0 4.8rem}}
-@media(prefers-reduced-motion:reduce){.hero-cue svg{animation:none}.hero-ways a{transition:none}}
+/* ── Layout of a project page ─────────────────────────────────────────────
+   Masthead, menu bar, table of contents, type scale, figures, tables and
+   footer, scoped to body.portal: any page of the site can take this block
+   as it is, or it can move to a shared stylesheet. The menu's markup is the
+   one every page carries. */
+html:has(>.portal){overflow-x:visible;scroll-padding-top:4.2rem;
+  /* type and measure grow together with the screen, so the page keeps its
+     proportions from a laptop to a large monitor */
+  font-size:clamp(16px,calc(.5vw + 8.8px),23px)}
+.portal{overflow-x:clip;--mast:6.5rem}
+.portal .skip{position:absolute;left:-999rem;top:0;z-index:90;background:#fff;color:var(--black);
+  border:2px solid var(--black);padding:.5rem .9rem;font-size:.85rem}
+.portal .skip:focus{left:1rem;top:1rem}
+.portal :focus-visible{outline:2px solid #1A52A0;outline-offset:2px}
+.portal header .container,.portal .sheet,.portal footer .container{max-width:72rem;margin:0 auto;padding:0 2.2rem}
+@media(min-width:1600px){
+  .portal header .container,.portal .sheet,.portal footer .container{max-width:80rem}
+}
+
+/* masthead */
+.portal header{padding:0;border-bottom:1px solid var(--black);background:#fff}
+.portal header h1{font-size:1.75rem;font-weight:700;letter-spacing:-.02em;line-height:1.15}
+.portal .mast{flex:1 1 auto;min-width:0}
+.portal .mast p{font-size:.95rem;color:var(--gray);margin:.3rem 0 0;text-align:left}
+
+/* primary menu, on a screen wide enough for a bar */
+@media(min-width:721px){
+  .portal header{position:sticky;top:calc(-1*var(--mast));z-index:50}
+  .portal .hdr-inner{gap:0}
+  .portal .mast{height:var(--mast);display:flex;flex-direction:column;justify-content:center;flex-basis:100%}
+  .portal .nav-menu{flex:1 1 100%;margin:0;position:relative;border-top:1px solid var(--border)}
+  .portal .nav-menu>summary,.portal .nav-panel>h6,.portal .nav-panel>hr,.portal .nav-panel>a>.sub{display:none}
+  .portal .nav-panel{position:static;display:flex;min-width:0;border:0;box-shadow:none;padding:0;gap:1.9rem}
+  .portal .nav-menu:hover>.nav-panel{display:flex}
+  /* the shared rule for the drop-down menu says block */
+  .portal .nav-panel>a,.portal .nav-panel>.nav-folder>summary{font-size:.9rem;font-weight:600;line-height:1.3;
+    color:var(--black);padding:.78rem 0 .68rem;border-bottom:3px solid transparent;border-radius:0}
+  .portal .nav-panel>a:hover,.portal .nav-panel>.nav-folder>summary:hover{background:none;border-bottom-color:#B5B5B5}
+  .portal .nav-panel>a[aria-current="page"],.portal .nav-panel>.nav-folder[open]>summary{border-bottom-color:var(--red)}
+  .portal .nav-panel>a[aria-current="page"]::before{display:none}
+  .portal .nav-panel>.nav-folder>summary::before{display:none}
+  .portal .nav-panel>.nav-folder>summary::after{content:"\25BE";margin-left:.4rem;font-size:.75em;color:var(--gray)}
+  .portal .nav-panel>.nav-folder>.nav-sub{position:absolute;top:100%;left:0;right:0;margin:0;padding:1.1rem 1.2rem 1.3rem;
+    background:#fff;border:1px solid var(--black);border-top:0;columns:4 13.5rem;column-gap:1.6rem;
+    max-height:calc(100vh - 4rem);overflow-y:auto}
+  .portal .nav-sub a{padding:.26rem 0;font-size:.82rem;break-inside:avoid}
+  .portal .nav-panel .sub{font-size:.74rem;line-height:1.35}
+  .portal .nav-panel a:hover{background:none;text-decoration:underline;text-underline-offset:3px}
+  .portal .nav-folder .nav-folder>summary{font-size:.8rem;font-weight:700;color:var(--red);padding:.55rem 0 .25rem;
+    break-after:avoid;break-inside:avoid}
+  .portal .nav-folder .nav-folder .nav-sub{margin:0;padding:0;border:0}
+}
+@media(max-width:720px){
+  html:has(>.portal){overflow-x:hidden}
+  .portal header{padding:1rem 0;border-bottom-width:2px}
+  .portal header .container,.portal .sheet,.portal footer .container{padding:0 1.15rem}
+  .portal header h1{font-size:1.2rem}
+  .portal .mast p{font-size:.82rem;line-height:1.35}
+  .portal .nav-menu{visibility:hidden;transition:transform .34s cubic-bezier(.4,.01,.2,1),visibility 0s .34s}
+  .portal.drawer-open .nav-menu{visibility:visible;transition:transform .34s cubic-bezier(.4,.01,.2,1),visibility 0s}
+}
+
+/* without scripts the drawer cannot be opened, so the menu stays in the page */
+@media(max-width:720px) and (scripting:none){
+  .portal .hdr-inner{flex-wrap:wrap}
+  .portal .nav-burger{display:none}
+  .portal .nav-menu{position:static;visibility:visible;transform:none;width:100%;border:1px solid var(--border);box-shadow:none}
+}
+
+/* the sheet: contents at the side, text beside it */
+.portal .sheet{display:grid;grid-template-columns:13.2rem minmax(0,1fr);column-gap:3.6rem;align-items:start}
+.portal .front{grid-column:2;grid-row:1;padding:2.9rem 0 0}
+.portal .toc{grid-column:1;grid-row:1/3;position:sticky;top:3.6rem;padding:2.9rem 0 2rem;align-self:start;
+  max-height:calc(100vh - 3.6rem);overflow-y:auto}
+.portal .body{grid-column:2;grid-row:2;min-width:0}
+.portal .sheet .container{max-width:none;padding:0;margin:0}
+.portal .toc summary{list-style:none;font-size:.9rem;font-weight:700;padding-bottom:.55rem;border-bottom:2px solid var(--black);cursor:pointer}
+.portal .toc summary::-webkit-details-marker{display:none}
+.portal .toc h2{font-size:.76rem;font-weight:400;color:var(--gray);margin:.95rem 0 .2rem}
+.portal .toc ol{list-style:none}
+.portal .toc a{display:grid;grid-template-columns:1.6rem 1fr;font-size:.85rem;line-height:1.35;color:var(--black);
+  text-decoration:none;padding:.27rem 0 .27rem .6rem;margin-left:-.6rem;border-left:3px solid transparent}
+.portal .toc a:hover{text-decoration:underline;text-underline-offset:3px}
+.portal .toc a[aria-current]{font-weight:700;border-left-color:var(--red)}
+.portal .toc .n{color:var(--gray);font-variant-numeric:tabular-nums}
+@media(max-width:1000px){
+  .portal .sheet{display:block}
+  .portal .front{padding:2.2rem 0 1rem}
+  .portal .toc{position:static;max-height:none;padding:1.1rem 0;border-bottom:1px solid var(--border)}
+  .portal .toc summary{border:0;padding:.2rem 0}
+  .portal .toc summary::after{content:"\25BE";margin-left:.45rem;font-size:.75em;color:var(--gray)}
+  .portal .toc ol{columns:2;column-gap:2rem}
+  .portal .toc li{break-inside:avoid}
+  .portal .toc a{margin-left:0;padding-left:0;border-left:0}
+}
+@media(max-width:480px){
+  .portal .toc ol{columns:1}
+  .portal .toc a{padding:.42rem 0}
+}
+
+/* title and abstract */
+.portal .front .byline{font-size:1.03rem;line-height:1.55;margin:0 0 1.6rem;text-align:left}
+.portal .front h3{font-size:1rem;font-weight:700;letter-spacing:0;margin:0 0 .4rem}
+.portal .front .hero-p{max-width:none;font-size:1.03rem;line-height:1.65;text-align:justify;hyphens:auto;-webkit-hyphens:auto;margin:0;color:var(--black)}
+
+/* sections and their headings */
+.portal section{padding:2.6rem 0 2.7rem}
+.portal .sec-label{font-family:var(--sg);font-size:1rem;font-weight:700;margin:0 0 .3rem;text-align:left}
+.portal .sec-label .n{display:inline-block;min-width:1.5rem}
+.portal section h3{font-size:1.65rem;font-weight:700;line-height:1.22;letter-spacing:-.022em;margin-bottom:1.15rem}
+.portal section h3 sup.cite{font-size:.5em;font-weight:400;letter-spacing:0}
+.portal section h4{font-size:1.12rem;font-weight:700;letter-spacing:-.005em;margin:2.1rem 0 .7rem;line-height:1.3}
+.portal .body a:not([class]){color:#1A4E9A;text-underline-offset:3px;text-decoration-thickness:1px}
+.portal .body a:not([class]):hover{color:var(--red)}
+.portal sup.cite a:not([class]){color:var(--red);text-decoration:none}
+@media(max-width:480px){
+  .portal section h3{font-size:1.38rem}
+  .portal .container p,.portal .front .hero-p{text-align:left}
+}
+
+/* displayed formulas: plain, as in a paper */
+.portal .math-block{background:none;border:0;padding:.1rem 0;margin:1.1rem 0;line-height:1.9;overflow-y:hidden}
+.portal .math-block mjx-container[display="true"]{margin:.45em 0!important}
+
+/* tables */
+.portal .tbl{overflow-x:auto;margin:1.9rem 0}
+.portal table{width:100%;border-collapse:collapse;border-top:2px solid var(--black);border-bottom:2px solid var(--black);font-size:.9rem;line-height:1.5}
+.portal caption{caption-side:top;text-align:left;font-size:.9rem;color:var(--black);padding-bottom:.55rem}
+.portal th,.portal td{text-align:left;vertical-align:top;padding:.55rem 1.1rem .55rem 0;border-top:1px solid var(--border)}
+.portal th:last-child,.portal td:last-child{padding-right:0}
+.portal thead th{border-top:0;border-bottom:1px solid var(--black);font-size:.85rem;font-weight:700}
+.portal tbody tr:first-child>*{border-top-color:var(--black)}
+.portal tbody th{font-weight:700}
+.portal table .grp th{border-top:1px solid var(--black);padding-top:.95rem;font-size:.95rem}
+.portal table .grp a:not([class]){color:var(--black)}
+
+/* definitions, action types, further pages */
+.portal .defs{margin:1.6rem 0;border-top:1px solid var(--black);border-bottom:1px solid var(--black)}
+.portal .defs>div{display:grid;grid-template-columns:12.5rem 1fr;gap:1.4rem;padding:.7rem 0}
+.portal .defs>div+div{border-top:1px solid var(--border)}
+.portal .defs dt{font-weight:700;font-size:.95rem}
+.portal .defs dd{font-size:.93rem;line-height:1.55}
+@media(max-width:620px){
+  .portal .defs>div{display:block}
+  .portal .defs dt{margin-bottom:.2rem}
+}
+@media(min-width:621px){
+  .portal .list td,.portal .list tbody th{padding-top:.42rem;padding-bottom:.42rem}
+}
+.portal .list td:first-child{width:45%;font-weight:600}
+@media(min-width:621px){
+  .portal .list.led td:first-child{width:24%}
+  .portal .list.led td:last-child{width:27%}
+}
+.portal .list td:first-child a{text-decoration:none}
+.portal .list td:first-child a:hover{text-decoration:underline}
+.portal .ext-chip{font-family:var(--sg);font-size:.8rem;font-weight:400;letter-spacing:0;border:0;padding:0;margin-left:.5rem;color:#1A4E9A;text-decoration:underline;text-underline-offset:3px}
+
+/* figures: a single map stands beside its caption, the rest above it */
+.portal .fig-block{margin:1.9rem 0;padding:.7rem 0 0;border-top:1px solid var(--border)}
+.portal .fig-caption{font-style:normal;font-size:.9rem;line-height:1.55;color:#2C2C2C;margin-top:.9rem;text-align:left}
+.portal .fig-sub,.portal .legend,.portal .step-lbl{font-style:normal;font-size:.82rem}
+.portal .step-lbl-wrap{min-height:2.5rem;max-width:25.9rem;margin:.35rem auto 0}
+.portal .btn-reset{flex:none;white-space:nowrap;min-width:3.6rem;color:#444}
+.portal .fig-ctl{display:flex;align-items:center;gap:.5rem;max-width:25.9rem;margin:.25rem auto 0}
+.portal .fig-ctl input{flex:1 1 auto;min-width:0;accent-color:#444;height:1.4rem}
+.portal .kripke-wrap{background:none;margin:.7rem 0}
+.portal .fig-block:last-child{margin-bottom:0}
+.portal canvas{image-rendering:auto;border:0;width:100%;max-width:25.9rem;height:auto}
+@media(min-width:1120px){
+  .portal .fig-side{display:grid;grid-template-columns:25.9rem minmax(0,1fr);column-gap:1.8rem;align-items:start}
+  .portal .fig-side>*{grid-column:1/-1}
+  .portal .fig-side>.fig-map{grid-column:1}
+  .portal .fig-side>.fig-caption{grid-column:2;margin:0}
+  .portal .fig-side>.legend{justify-content:flex-start;margin-bottom:.8rem}
+}
+
+/* the runs grouped by domain */
+.portal .ref-list li{font-size:.92rem}
+.portal .ref-list li::before{font-family:var(--sg);font-size:.88rem;top:0}
+
+/* footer */
+.portal footer{border-top:2px solid var(--black);padding:2rem 0 2.6rem}
+.portal .ftr{display:grid;grid-template-columns:1fr repeat(4,auto);gap:1.6rem 2.6rem;align-items:start}
+.portal .ftr-t{font-weight:700;font-size:1rem}
+.portal .ftr h2{font-size:.85rem;font-weight:700;margin-bottom:.4rem}
+.portal .ftr ul{list-style:none;font-size:.88rem;line-height:1.8;text-align:left}
+@media(max-width:900px){
+  .portal .ftr{grid-template-columns:repeat(2,1fr);gap:1.4rem 2rem}
+  .portal .ftr-t{grid-column:1/-1}
+}
+@media(max-width:620px){
+  .portal .ftr{grid-template-columns:1fr 1fr;gap:1.4rem}
+  .portal .ftr-c{grid-column:1/-1}
+}
+
+/* tables on a phone: one row under another */
+@media(max-width:620px){
+  .portal table,.portal tbody,.portal tr,.portal td,.portal th,.portal caption{display:block}
+  .portal table{border-top:0}
+  .portal caption{border-bottom:2px solid var(--black)}
+  .portal thead{display:none}
+  .portal td,.portal th{border-top:0;padding:.1rem 0}
+  .portal tr{border-top:1px solid var(--border);padding:.65rem 0}
+  .portal tbody:first-of-type tr:first-child{border-top:0}
+  .portal table .grp th{border-top:0;padding-top:.35rem}
+  .portal .list td:first-child{width:auto}
+}
+@media print{
+  .portal header{position:static}
+  .portal .nav-menu,.portal .nav-burger,.portal .toc,.portal .skip,.portal .fig-ctl{display:none}
+  .portal .sheet{display:block}
+  .portal .sec-label,.portal h3,.portal h4,.portal caption{break-after:avoid}
+  .portal figure,.portal tr,.portal .defs>div{break-inside:avoid}
+  .portal section{padding:1.4rem 0}
+}
+</style>
+<style>
+/* ── What only the home page has, scoped to body.home ── */
+/* title and abstract */
+.home .front h2{font-size:min(3.9vw,2.9rem);font-weight:700;line-height:1.16;letter-spacing:-.025em;margin:0 0 1.5rem}
+.home .front h2 em{font-weight:400;font-style:italic;color:var(--gray)}
+.home .front h2 em{white-space:nowrap}
+.home .hero-ways{display:grid;grid-template-columns:repeat(4,1fr);margin:1.9rem 0 0;border-top:1px solid var(--black);border-bottom:1px solid var(--black)}
+.home .hero-ways a{display:block;color:var(--black);text-decoration:none;padding:.85rem .9rem .9rem}
+.home .hero-ways a+a{border-left:1px solid var(--border)}
+.home .hero-ways a:first-child{padding-left:0}
+.home .hero-ways .k{display:block;font-size:.8rem;color:var(--gray);margin-bottom:.25rem}
+.home .hero-ways .t{font-size:.92rem;font-weight:600;line-height:1.35}
+.home .hero-ways .go{margin-left:.35rem;color:var(--gray)}
+.home .hero-ways a:hover .t{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:620px){
+  .home .hero-ways{grid-template-columns:1fr}
+  .home .hero-ways a,.home .hero-ways a:first-child{padding:.7rem 0}
+  .home .hero-ways a+a{border-left:0;border-top:1px solid var(--border)}
+}
+@media(max-width:1000px){
+  .home .front h2{font-size:clamp(1.15rem,6.3vw,2.9rem)}
+}
+
+/* the goals are statements, not formulas: read first as sentences */
+.home .goals{background:#F6F6F4;border-top-width:3px}
+.home .goals caption{background:#fff}
+.home .goals th:first-child,.home .goals td:first-child{padding-left:1rem}
+.home .goals .g-say{font-size:1.02rem;font-weight:600;line-height:1.45;width:56%}
+.home .goals .g-form{color:#333;vertical-align:middle;font-size:.92rem}
+
+/* definitions, action types, further pages */
+.home .acts th[scope=row]{width:9.5rem;font-size:.95rem}
+.home .acts .action-formula{font-family:var(--sg);width:11.5rem;color:var(--black)}
+.home .acts .action-formula span{display:block;color:var(--gray);font-size:.84rem}
+.home .ways{list-style:none;margin:2.2rem 0 0;border-top:1px solid var(--black);border-bottom:1px solid var(--black)}
+.home .ways li{padding:1rem 0 1.05rem}
+.home .ways li+li{border-top:1px solid var(--border)}
+.home .ways h4{margin:0 0 .3rem;font-size:1.05rem}
+.home .ways p{margin:0 0 .4rem;font-size:.95rem}
+.home .ways .go{font-size:.92rem;font-weight:600;color:#1A4E9A;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.home .ways .go:hover{color:var(--red)}
+
+/* the runs grouped by domain */
+.home .dfolder{border:0;border-top:1px solid var(--border);border-radius:0;margin:0}
+.home .dfolder:has(+:not(.dfolder)){border-bottom:1px solid var(--border)}
+.home .dfolder>summary{font-size:1rem;font-weight:700;padding:.75rem 0}
+.home .dfolder>summary::before{width:1.3rem;font-size:.75em}
+.home .dfolder>summary:hover{background:none;text-decoration:underline;text-underline-offset:3px}
+.home .dfolder>summary .dcount,.home .dnames{font-family:var(--sg);font-size:.86rem}
+.home .dfolder-body{padding:0 0 .9rem 1.3rem;border-top:0}
+.home .dfolder-body p.about{font-size:.93rem;margin:0 0 .5rem}
+.home .dfolder-body a.run{font-weight:600;font-size:.93rem}
+.home .dfolder-body a.run .sub{font-weight:400;font-size:.86rem}
+
+/* tables on a phone: one row under another */
+@media(max-width:620px){
+  .home .goals tr{padding:.75rem .9rem}
+  .home .goals .g-say,.home .goals .g-form,.home .acts .action-formula,.home .acts th[scope=row]{width:auto}
+  .home .goals td:first-child{padding-left:0}
+  .home .goals .g-form{margin-top:.35rem;overflow-x:auto;overflow-y:hidden}
+}
 </style>
 </head>
-<body>
+<body class="portal home">
+<a class="skip" href="#content">Skip to the text</a>
 
 <header>
   <div class="container">
     <div class="hdr-inner">
-      <span class="site-tag">epistemic-robotics</span>
-      <h1>The Epistemic Robotics Project</h1>
+      <div class="mast">
+        <h1>The Epistemic Robotics Project</h1>
+        <p>Research on epistemic planning for autonomous multi-robot systems</p>
+      </div>
       <button class="nav-burger" type="button" aria-label="Contents"
               aria-expanded="false" aria-controls="site-contents">
         <span></span><span></span><span></span>
       </button>
       <div class="nav-scrim"></div>
-      <details class="nav-menu">
+      <details class="nav-menu" open>
         <summary>Contents</summary>
         <div class="nav-panel" id="site-contents">
           <h6>Pages</h6>
@@ -655,11 +866,11 @@ pre:has(> code){margin:1.3rem 0}
   </div>
 </header>
 
-<div class="hero hero-home">
-  <div class="hero-home-inner">
-    <p class="eyebrow">Long-term Research Program</p>
-    <h2>Robots that reason about<br><em>what they know<br> (and believe),</em><br>and what they do not.</h2>
-    <div class="rule"></div>
+<main class="sheet" id="content">
+<div class="front">
+    <h2>Robots that reason about<br> <em>what they know (and believe),</em><br> and what they do not.</h2>
+    <p class="byline"><b>Haniel Ulises Vasquez Morales</b>, with the collaboration of Dr.&nbsp;Everardo B&aacute;rcenas</p>
+    <h3>Abstract</h3>
     <p class="hero-p">
       Epistemic robotics is the study of autonomous systems that maintain formal representations
       of knowledge, belief, and uncertainty, about the physical world and about the epistemic states of other agents operating within it. This project develops planning
@@ -668,23 +879,48 @@ pre:has(> code){margin:1.3rem 0}
       under partial observability and communication constraints.
     </p>
     <nav class="hero-ways" aria-label="Explore">
-      <a href="domain_catalogue.html"><span class="k">01 &#183; Domains</span><span class="t">Every domain, stated and measured</span><span class="go">&#8594;</span></a>
-      <a href="demos.html"><span class="k">02 &#183; Demonstrations</span><span class="t">Every run, filmed in Gazebo and RViz</span><span class="go">&#8594;</span></a>
+      <a href="domain_catalogue.html"><span class="k">01 &#183; Domains</span><span class="t">Catalogue of the planning domains</span><span class="go">&#8594;</span></a>
+      <a href="demos.html"><span class="k">02 &#183; Demonstrations</span><span class="t">Recorded runs in Gazebo and RViz</span><span class="go">&#8594;</span></a>
       <a href="execution.html"><span class="k">03 &#183; Execution</span><span class="t">Policies as behaviour trees on ROS 2</span><span class="go">&#8594;</span></a>
       <a href="faulty_sensor.html"><span class="k">04 &#183; Newest</span><span class="t">A faulty sensor in the fleet</span><span class="go">&#8594;</span></a>
     </nav>
-  </div>
-  <a class="hero-cue" href="#the-problem" aria-label="Scroll to the problem">
-    <span>The problem</span>
-    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-  </a>
 </div>
 
+<nav class="toc" aria-label="On this page">
+  <details open>
+    <summary>On this page</summary>
+    <h2>Research</h2>
+    <ol>
+      <li><a href="#the-problem"><span class="n">1</span><span>The problem</span></a></li>
+      <li><a href="#formal-framework"><span class="n">2</span><span>Formal framework</span></a></li>
+      <li><a href="#integration"><span class="n">3</span><span>Integration</span></a></li>
+      <li><a href="#occupancy-grids"><span class="n">4</span><span>Occupancy grid semantics</span></a></li>
+      <li><a href="#kripke-structures"><span class="n">5</span><span>Formal visualization</span></a></li>
+      <li><a href="#coordination"><span class="n">6</span><span>Multi-agent coordination</span></a></li>
+    </ol>
+    <h2>System and results</h2>
+    <ol>
+      <li><a href="#planning-system"><span class="n">7</span><span>Planning system</span></a></li>
+      <li><a href="#domains"><span class="n">8</span><span>Domains</span></a></li>
+      <li><a href="#demonstrations"><span class="n">9</span><span>Demonstrations</span></a></li>
+      <li><a href="#reports"><span class="n">10</span><span>Reports (PDF)</span></a></li>
+      <li><a href="#software"><span class="n">11</span><span>Software</span></a></li>
+      <li><a href="#next-phases"><span class="n">12</span><span>Next phases</span></a></li>
+    </ol>
+    <h2>Contact and sources</h2>
+    <ol>
+      <li><a href="#contact"><span class="n">13</span><span>Project lead, collaboration and contact</span></a></li>
+      <li><a href="#references"><span class="n"></span><span>References</span></a></li>
+    </ol>
+  </details>
+</nav>
+
+<div class="body">
 <!-- ─── THE PROBLEM ─────────────────────────────────────────────────────── -->
 <section id="the-problem">
   <div class="container">
-    <p class="sec-label">The Problem</p>
-    <h3>Classical planning assumes a world fully known</h3>
+    <p class="sec-label"><span class="n">1</span> The Problem</p>
+    <h3>Limits of classical planning under partial observability</h3>
     <p>
       A robot navigating a warehouse, a drone team conducting search-and-rescue, a fleet
       of heterogeneous agents coordinating through communication blackouts, all share a
@@ -705,7 +941,24 @@ pre:has(> code){margin:1.3rem 0}
       autonomous multi-robot systems.
     </p>
 
-    <div class="goal-strip" id="goal-strip"></div>
+    <div class="tbl">
+      <table class="goals">
+        <caption><b>Table 1.</b> Epistemic goals and their formulas</caption>
+        <thead><tr><th scope="col">Goal</th><th scope="col">Formula</th></tr></thead>
+        <tbody>
+          <tr><td class="g-say">Robot R₁ must know whether the corridor ahead is blocked.</td><td class="g-form">\(\mathrm{Kw}_{R_1}(\mathit{blocked}(c_1))\)</td></tr>
+          <tr><td class="g-say">All robots in the fleet must share common knowledge that the mission is complete.</td><td class="g-form">\(C_{\mathcal{A}}\,(\mathit{mission\_complete})\)</td></tr>
+          <tr><td class="g-say">Robot R₂ does not yet know the current location of R₁.</td><td class="g-form">\(\neg K_{R_2}(\mathit{at}(R_1, \ell)) \;\text{ for all } \ell\)</td></tr>
+          <tr><td class="g-say">R₁ knows that R₂ believes the package has been delivered.</td><td class="g-form">\(K_{R_1} K_{R_2}(\mathit{delivered}(p))\)</td></tr>
+          <tr><td class="g-say">Every robot knows whether its assigned task has been completed.</td><td class="g-form">\(\bigwedge_{i \in \mathcal{A}} \mathrm{Kw}_i(\mathit{done}(\tau_i))\)</td></tr>
+          <tr><td class="g-say">No robot knows the identity of the adversarial agent, and every robot knows this.</td><td class="g-form">\(C_{\mathcal{A}}\bigl(\bigwedge_{i \in \mathcal{A}} \neg K_i(\mathit{adv}(j))\bigr)\)</td></tr>
+          <tr><td class="g-say">After the gossip round, every robot knows what every other robot last observed.</td><td class="g-form">\(\bigwedge_{i,j \in \mathcal{A}} K_i K_j(\mathit{obs}_j^{(t)})\)</td></tr>
+          <tr><td class="g-say">R₁ knows that R₂ does not know that R₁ has already visited sector β.</td><td class="g-form">\(K_{R_1}\neg K_{R_2}(\mathit{visited}(R_1, \beta))\)</td></tr>
+          <tr><td class="g-say">The product update of the current epistemic state with the sensing action is bisimilar to the goal state at modal depth two.</td><td class="g-form">\(s_0 \otimes E_{\mathrm{sense}} \;\leftrightarrows_2\; s_g\)</td></tr>
+          <tr><td class="g-say">The planner has resolved all uncertainty: the world count of the resulting epistemic state equals one.</td><td class="g-form">\(|W_{s_g}| = 1\)</td></tr>
+        </tbody>
+      </table>
+    </div>
 
     <p>
       None of these goals have a representation in STRIPS, PDDL, or any classical
@@ -719,9 +972,9 @@ pre:has(> code){margin:1.3rem 0}
 </section>
 
 <!-- ─── FORMAL FRAMEWORK ────────────────────────────────────────────────── -->
-<section>
+<section id="formal-framework">
   <div class="container">
-    <p class="sec-label">Formal Framework</p>
+    <p class="sec-label"><span class="n">2</span> Formal Framework</p>
     <h3>Dynamic Epistemic Logic and the product update</h3>
     <p>
       The project is grounded in Dynamic Epistemic Logic (DEL)<sup class="cite">[<a href="#ref-bms1998" id="cite-bms1998">1</a>,&#8202;<a href="#ref-ditmarsch2007" id="cite-ditmarsch2007">2</a>]</sup>, a modal framework
@@ -735,7 +988,8 @@ pre:has(> code){margin:1.3rem 0}
       \[M = (W,\, R,\, L), \quad W \neq \emptyset,\quad R : \mathrm{Ag} \to 2^{W \times W}\]
       \[M, w \models \Box_i \varphi \;\iff\; \forall v : w\, R_i\, v \;\Rightarrow\; M, v \models \varphi\]
       \[\mathrm{Kw}_i\,\varphi \;\;\overset{\mathrm{def}}{=}\;\; \Box_i \varphi \;\vee\; \Box_i \neg\varphi
-        \qquad\qquad C_G\,\varphi \;=\; \bigwedge_{k > 0} \Box_G^k\,\varphi\]
+        \qquad\qquad C_G\,\varphi \;=\; \bigwedge_{k > 0} \Box_G^k\,\varphi,
+        \qquad \Box_G\,\varphi \;=\; \bigwedge_{i \in G} \Box_i\,\varphi\]
     </div>
     <p>
       The <em>product update</em> \(s \otimes a\) is the core operation. Given an
@@ -757,40 +1011,37 @@ pre:has(> code){margin:1.3rem 0}
       \(M \otimes \mathcal{E} \otimes \mathcal{E}' \simeq M \otimes \mathcal{E}' \otimes \mathcal{E}\)
       for all \(M\). When an event library satisfies these conditions, the Kripke model
       remains bounded in size under any sequence of updates, and the bisimulation
-      contraction can be computed in linear time.
+      contraction can be computed by partition refinement in time \(O(m \log n)\),
+      where \(n\) is the number of worlds and \(m\) the number of pairs in the
+      accessibility relations<sup class="cite">[<a href="#ref-paige1987" id="cite-paige1987">12</a>]</sup>.
     </p>
-    <div class="def-pair">
-      <div class="def-item">
-        <h4>Public announcement</h4>
-        <p>All agents simultaneously learn \(\varphi\). Accessibility relations
+    <dl class="defs">
+      <div><dt>Public announcement</dt>
+        <dd>All agents simultaneously learn \(\varphi\). Accessibility relations
         collapse for \(\varphi\) across the group, establishing
-        \(C_G\,\varphi\) in a single update.</p>
-      </div>
-      <div class="def-item">
-        <h4>Private sensing</h4>
-        <p>The acting agent resolves its uncertainty about \(\varphi\). Others
-        may observe that an action occurred without learning its outcome, a fundamental asymmetry in distributed systems.</p>
-      </div>
-      <div class="def-item">
-        <h4>Ontic action</h4>
-        <p>Modifies the physical world via postconditions. Uninformed agents
+        \(C_G\,\varphi\) in a single update when \(\varphi\) is a fact, that is, a
+        formula without epistemic operators. For epistemic formulas this can fail:
+        after the announcement of &#8220;\(p\), and you do not know \(p\)&#8221;,
+        the listener knows \(p\) and the announced formula is false.</dd></div>
+      <div><dt>Private sensing</dt>
+        <dd>The acting agent resolves its uncertainty about \(\varphi\). Others
+        may observe that an action occurred without learning its outcome, a fundamental asymmetry in distributed systems.</dd></div>
+      <div><dt>Ontic action</dt>
+        <dd>Modifies the physical world via postconditions. Uninformed agents
         retain prior beliefs; the actor and any witnesses update via the
-        product update accordingly.</p>
-      </div>
-      <div class="def-item">
-        <h4>Higher-order belief</h4>
-        <p>Nested modalities \(\Box_i \Box_j \varphi\) encode what agent \(i\)
+        product update accordingly.</dd></div>
+      <div><dt>Higher-order belief</dt>
+        <dd>Nested modalities \(\Box_i \Box_j \varphi\) encode what agent \(i\)
         believes agent \(j\) knows. Theory of Mind arises naturally from the
-        Kripke semantics without additional machinery.</p>
-      </div>
-    </div>
+        Kripke semantics without additional machinery.</dd></div>
+    </dl>
   </div>
 </section>
 
 <!-- ─── µ-CALCULUS + DEL INTEGRATION ───────────────────────────────────── -->
-<section>
+<section id="integration">
   <div class="container">
-    <p class="sec-label">Integration</p>
+    <p class="sec-label"><span class="n">3</span> Integration</p>
     <h3>µ-calculus fixed points over epistemic states</h3>
 
     <p>
@@ -808,10 +1059,12 @@ pre:has(> code){margin:1.3rem 0}
       \(\nu X.\,\varphi(X)\), where \(X\) ranges over sets of worlds and
       \(\varphi\) is monotone in \(X\). By the Knaster–Tarski theorem, both
       operators are well-defined over the complete lattice \(2^W\). The standard
-      modal operators \(\Box_i\) and \(\Diamond_i\) arise as degenerate fixed points:
-      \(K_i\,\varphi = \Box_i\varphi\) and \(C_G\,\varphi = \nu X.\,\varphi \wedge \Box_G X\),
-      so the epistemic language used in DEL is wholly contained within the
-      modal µ-fragment.
+      modal operators \(\Box_i\) and \(\Diamond_i\) arise as degenerate fixed points,
+      in which the variable \(X\) does not occur: \(K_i\,\varphi = \Box_i\varphi\).
+      Common knowledge is a genuine greatest fixed point,
+      \(C_G\,\varphi = \nu X.\,\Box_G(\varphi \wedge X)\), so the epistemic language used in DEL is wholly contained within the
+      modal µ-fragment. On reflexive models \(C_G\,\varphi\) is equal to
+      \(\nu X.\,\varphi \wedge \Box_G X\).
     </p>
 
     <p>
@@ -839,13 +1092,17 @@ pre:has(> code){margin:1.3rem 0}
     <p>
       Under epistemic uncertainty, unknown worlds are excluded from \(\mathit{free}\)
       in the least fixed-point computation. The planner treats unresolved space as
-      unreachable until a sensing action contracts the epistemic state. This contraction
-      is itself a form of greatest-fixed-point elimination: bisimulation contraction
-      removes from \(W\) every world inconsistent with the observed outcome, exactly
-      as \(\nu X.\,(\mathit{known} \wedge \Box X)\) removes worlds that fail the
-      coherence condition. The two reductions, sensing-driven contraction in DEL and
-      greatest-fixed-point elimination in the µ-calculus, operate on the same
-      underlying lattice \(2^W\) and converge to the same canonical sub-model.
+      unreachable until a sensing action contracts the epistemic state. The product
+      update removes, from the worlds the sensing agent considers possible, those
+      inconsistent with the observed outcome, and bisimulation contraction then merges
+      the worlds that are bisimilar. The update resembles
+      \(\nu X.\,(\mathit{known} \wedge \Box X)\) in that both remove worlds that fail a
+      condition, but the update tests the precondition of each event once, while the fixed
+      point repeats its test until no world fails it. The two reductions, bisimulation
+      contraction in DEL and greatest-fixed-point elimination in the µ-calculus, are
+      different: the first is the quotient by the largest bisimulation, a relation on
+      \(W\), the second selects a set of worlds, an element of the lattice \(2^W\), and
+      neither yields the other in general.
     </p>
 
     <p>
@@ -875,7 +1132,7 @@ pre:has(> code){margin:1.3rem 0}
       Epistemic planning is therefore µ-calculus model checking on
       \(\mathcal{K}_{\mathrm{plan}}\), where each node in the structure being checked
       is itself a Kripke model. When \(\varphi_g\) contains common knowledge
-      (\(C_G\,\psi = \nu X.\,\psi \wedge \Box_G X\)),
+      (\(C_G\,\psi = \nu X.\,\Box_G(\psi \wedge X)\)),
       the goal formula is itself a \(\nu\)-formula, so the full planning problem
       involves a \(\mu\)-formula on \(\mathcal{K}_{\mathrm{plan}}\) whose leaves
       require evaluating a \(\nu\)-formula on object-level models \(M\). This
@@ -887,9 +1144,9 @@ pre:has(> code){margin:1.3rem 0}
 </section>
 
 <!-- ─── OCCUPANCY GRID MAPS ─────────────────────────────────────────────── -->
-<section>
+<section id="occupancy-grids">
   <div class="container">
-    <p class="sec-label">Occupancy Grid Semantics</p>
+    <p class="sec-label"><span class="n">4</span> Occupancy Grid Semantics</p>
     <h3>µ-calculus path planning rendered on belief-state maps</h3>
     <p>
       The maps below ground µ-calculus fixed-point semantics in 2D occupancy grids,
@@ -903,164 +1160,232 @@ pre:has(> code){margin:1.3rem 0}
     </p>
 
     <!-- MAP 0: Animated path-building on belief-state grid -->
-    <div class="fig-block">
-      <div class="math-block" style="margin-bottom:.9rem">
+    <figure class="fig-block fig-side">
+      <div class="math-block">
         \[\pi^* = \arg\min_\pi |\pi| \text{ s.t. } s_0 \xrightarrow{\pi} s_g,\quad
           s_g \models \mu X.\bigl(\mathit{goal} \vee (\mathit{free} \wedge \Diamond X)\bigr)\]
       </div>
       <div class="legend">
-        <span><span class="lsq" style="background:#E8F0E8"></span>free</span>
-        <span><span class="lsq" style="background:#222"></span>blocked</span>
-        <span><span class="lsq" style="background:#A8A8A8"></span>unknown</span>
-        <span><span class="lsq" style="background:#1A52A0"></span>goal</span>
-        <span><span class="lsq" style="background:#3D7A3D"></span>∈ µX (wavefront)</span>
-        <span><span class="lsq" style="background:#C8102E"></span>certified path</span>
-        <span><span class="lsq" style="background:#C8102E;border-radius:50%"></span>robot</span>
+        <span><span class="lsq" style="background:#F1F3F1"></span>free</span>
+        <span><span class="lsq" style="background:#2B2B2B"></span>blocked</span>
+        <span><span class="lsq" style="background:repeating-linear-gradient(135deg,#D5D1CA 0 2px,#8F887E 2px 3px)"></span>unknown</span>
+        <span><span class="lsq" style="background:#009E73"></span>goal</span>
+        <span><span class="lsq" style="background:#5FA6D1"></span>∈ µX (wavefront)</span>
+        <span><span class="lsq" style="background:#D55E00"></span>certified path</span>
+        <span><span class="lsq" style="background:#D55E00;border-radius:50%"></span>robot</span>
       </div>
-      <canvas id="cv-pathbuild" style="max-width:100%"></canvas>
-      <div class="step-lbl-wrap">
-        <span class="step-lbl" id="step-lbl-pathbuild">Phase 1: backward wavefront from goal</span>
-        <button class="btn-reset" id="btn-reset-pathbuild">↺ replay</button>
-      </div>
-      <p class="fig-caption">
-        Three-phase animated plan extraction. <em>Phase 1:</em> the µ-calculus backward
+      <div class="fig-map"><canvas id="cv-pathbuild"></canvas>
+      <div class="step-lbl-wrap"><span class="step-lbl">Phase 1: backward wavefront from goal</span></div>
+      <div class="fig-ctl">
+        <button type="button" class="btn-reset" data-do="play">pause</button>
+        <button type="button" class="btn-reset" data-do="again">↺ replay</button>
+        <input type="range" min="0" max="1" value="0" aria-label="State of the animation">
+      </div></div>
+      <figcaption class="fig-caption"><b>Figure 1.</b> Three-phase animated plan extraction. <em>Phase 1:</em> the µ-calculus backward
         wavefront propagates from the goal, flooding all reachable free cells. Each shell
         \(X_k\) is the set of worlds from which the goal is reachable in at most \(k\) steps.
         Unknown cells block propagation until resolved. <em>Phase 2:</em> a private sensing
         event at the unknown corridor reveals free space; the wavefront resumes and crosses
         the previously blocked region. <em>Phase 3:</em> the certified path is extracted
         by greedy descent through the µX shells from the robot's initial position, tracing
-        the unique shortest path to the goal through the saturated region.
-      </p>
-    </div>
+        the unique shortest path to the goal through the saturated region.</figcaption>
+    </figure>
 
     <!-- MAP 1: branching µX reachability: two targets, non-linear plan -->
-    <div class="fig-block">
-      <div class="math-block" style="margin-bottom:.9rem">
+    <figure class="fig-block fig-side">
+      <div class="math-block">
         \[\varphi_{\mathrm{branch}} \;=\; \mu X.\;\bigl(\mathit{goal}_1 \vee \mathit{goal}_2 \vee (\mathit{free} \wedge \Diamond X)\bigr)
           \qquad \text{non-linear plan: two branches from } w_0\]
       </div>
       <div class="legend">
-        <span><span class="lsq" style="background:#E8F0E8"></span>free</span>
-        <span><span class="lsq" style="background:#222"></span>blocked</span>
-        <span><span class="lsq" style="background:#1A52A0"></span>goal₁</span>
-        <span><span class="lsq" style="background:#7B35A0"></span>goal₂</span>
-        <span><span class="lsq" style="background:#3D7A3D"></span>∈ µX</span>
-        <span><span class="lsq" style="background:#C8102E"></span>certified path</span>
-        <span><span class="lsq" style="background:#C8102E;border-radius:50%"></span>robot</span>
+        <span><span class="lsq" style="background:#F1F3F1"></span>free</span>
+        <span><span class="lsq" style="background:#2B2B2B"></span>blocked</span>
+        <span><span class="lsq" style="background:#009E73"></span>goal₁</span>
+        <span><span class="lsq" style="background:#7B3F9E"></span>goal₂</span>
+        <span><span class="lsq" style="background:#5FA6D1"></span>∈ µX</span>
+        <span><span class="lsq" style="background:#D55E00"></span>certified path</span>
+        <span><span class="lsq" style="background:#D55E00;border-radius:50%"></span>robot</span>
       </div>
-      <canvas id="cv-branch" style="max-width:100%"></canvas>
-      <div class="step-lbl-wrap">
-        <span class="step-lbl" id="step-lbl-branch">S₀ = ∅</span>
-        <button class="btn-reset" id="btn-reset-branch">↺ replay</button>
-      </div>
-      <p class="fig-caption">
-        Branching µX reachability with two disjoint targets. The wavefront propagates
+      <div class="fig-map"><canvas id="cv-branch"></canvas>
+      <div class="step-lbl-wrap"><span class="step-lbl">S₀ = ∅</span></div>
+      <div class="fig-ctl">
+        <button type="button" class="btn-reset" data-do="play">pause</button>
+        <button type="button" class="btn-reset" data-do="again">↺ replay</button>
+        <input type="range" min="0" max="1" value="0" aria-label="State of the animation">
+      </div></div>
+      <figcaption class="fig-caption"><b>Figure 2.</b> Branching µX reachability with two disjoint targets. The wavefront propagates
         backward from both \(\mathit{goal}_1\) (top-right) and \(\mathit{goal}_2\) (bottom-right)
         simultaneously. Because the two goals lie on opposite sides of a central horizontal wall,
         no linear path satisfies both; the plan is an irreducibly branching tree rooted at
         \(w_0\), with one branch per target, a structure inexpressible in LTL but
-        natural in the µ-calculus (Bárcenas et al. 2017, Theorem 6).
-      </p>
-    </div>
+        natural in the µ-calculus (Bárcenas et al. 2017, Theorem 6).</figcaption>
+    </figure>
 
     <!-- MAP 2: sensing-blocked µX: unknown corridor cuts the only path -->
-    <div class="fig-block">
-      <div class="math-block" style="margin-bottom:.9rem">
+    <figure class="fig-block">
+      <div class="math-block">
         \[\varphi_{\mathrm{reach}} = \mu X.\;\bigl(\mathit{goal} \vee (\mathit{free} \wedge \Diamond X)\bigr)
           \qquad \neg(\mathit{Kw}_r\,\mathit{free}(c)) \Rightarrow c \notin \mathit{free}\]
       </div>
       <div class="legend">
-        <span><span class="lsq" style="background:#E8F0E8"></span>free (known)</span>
-        <span><span class="lsq" style="background:#222"></span>blocked</span>
-        <span><span class="lsq" style="background:#A8A8A8"></span>unknown (excluded from µX)</span>
-        <span><span class="lsq" style="background:#1A52A0"></span>goal</span>
-        <span><span class="lsq" style="background:#3D7A3D"></span>∈ µX</span>
-        <span><span class="lsq" style="background:#C8102E;border-radius:50%"></span>robot</span>
+        <span><span class="lsq" style="background:#F1F3F1"></span>free (known)</span>
+        <span><span class="lsq" style="background:#2B2B2B"></span>blocked</span>
+        <span><span class="lsq" style="background:repeating-linear-gradient(135deg,#D5D1CA 0 2px,#8F887E 2px 3px)"></span>unknown (excluded from µX)</span>
+        <span><span class="lsq" style="background:#009E73"></span>goal</span>
+        <span><span class="lsq" style="background:#5FA6D1"></span>∈ µX</span>
+        <span><span class="lsq" style="background:#D55E00;border-radius:50%"></span>robot</span>
       </div>
       <div class="canvas-pair">
         <div class="fig-unit">
-          <canvas id="cv-sense-before" style="max-width:100%"></canvas>
+          <canvas id="cv-sense-before"></canvas>
           <span class="fig-sub">before sensing: µX halted at unknown corridor</span>
         </div>
         <div class="fig-unit">
-          <canvas id="cv-sense-after" style="max-width:100%"></canvas>
+          <canvas id="cv-sense-after"></canvas>
           <span class="fig-sub">after sensing: corridor resolved, µX reaches goal</span>
         </div>
       </div>
-      <p class="fig-caption">
-        A narrow unknown corridor is the only passage to the goal.
+      <div class="step-lbl-wrap"><span class="step-lbl">Shells of µX on both maps</span></div>
+      <div class="fig-ctl">
+        <button type="button" class="btn-reset" data-do="play">pause</button>
+        <button type="button" class="btn-reset" data-do="again">↺ replay</button>
+        <input type="range" min="0" max="1" value="0" aria-label="State of the animation">
+      </div>
+      <figcaption class="fig-caption"><b>Figure 3.</b> A narrow unknown corridor is the only passage to the goal.
         Before sensing, the least fixed-point halts: unknown cells are excluded from
         \(\mathit{free}\), so the wavefront cannot cross the corridor and the goal is
         unreachable under the current epistemic state. After a private sensing event
         \(E_{\mathrm{sense}}\) at the corridor entrance, the cells are revealed free,
         the product update contracts \(R_r\), and µX propagates through, establishing
-        \(K_r(\mathit{free}(c))\) for each corridor cell and unlocking the plan.
-      </p>
-    </div>
+        \(K_r(\mathit{free}(c))\) for each corridor cell and unlocking the plan.</figcaption>
+    </figure>
 
     <!-- MAP 3: dual-branch patrol: µX ∧ µY two simultaneous tasks -->
-    <div class="fig-block">
-      <div class="math-block" style="margin-bottom:.9rem">
+    <figure class="fig-block fig-side">
+      <div class="math-block">
         \[(\mu X.\;\mathit{goal}_A \vee (\mathit{free} \wedge \Diamond X))
           \;\wedge\;
           (\mu Y.\;\mathit{goal}_B \vee (\mathit{free} \wedge \Diamond Y))
           \quad \text{agents } R_1,\, R_2 \text{ split at } w_0\]
       </div>
       <div class="legend">
-        <span><span class="lsq" style="background:#E8F0E8"></span>free</span>
-        <span><span class="lsq" style="background:#222"></span>blocked</span>
-        <span><span class="lsq" style="background:#1A52A0"></span>goal A (R₁)</span>
-        <span><span class="lsq" style="background:#7B35A0"></span>goal B (R₂)</span>
-        <span><span class="lsq" style="background:#1A52A0;opacity:.45"></span>µX branch</span>
-        <span><span class="lsq" style="background:#7B35A0;opacity:.45"></span>µY branch</span>
-        <span><span class="lsq" style="background:#C8102E;border-radius:50%"></span>split point</span>
+        <span><span class="lsq" style="background:#F1F3F1"></span>free</span>
+        <span><span class="lsq" style="background:#2B2B2B"></span>blocked</span>
+        <span><span class="lsq" style="background:#009E73"></span>goal A (R₁)</span>
+        <span><span class="lsq" style="background:#7B3F9E"></span>goal B (R₂)</span>
+        <span><span class="lsq" style="background:#1F6FA3"></span>µX branch</span>
+        <span><span class="lsq" style="background:#7B3F9E"></span>µY branch</span>
+        <span><span class="lsq" style="background:#D55E00;border-radius:50%"></span>split point</span>
       </div>
-      <canvas id="cv-dual" style="max-width:100%"></canvas>
-      <p class="fig-caption">
-        Conjunction of two reachability formulas forces a two-branch plan. Agents \(R_1\)
+      <div class="fig-map"><canvas id="cv-dual"></canvas>
+      <div class="step-lbl-wrap"><span class="step-lbl">Shells of µX and of µY</span></div>
+      <div class="fig-ctl">
+        <button type="button" class="btn-reset" data-do="play">pause</button>
+        <button type="button" class="btn-reset" data-do="again">↺ replay</button>
+        <input type="range" min="0" max="1" value="0" aria-label="State of the animation">
+      </div></div>
+      <figcaption class="fig-caption"><b>Figure 4.</b> Conjunction of two reachability formulas forces a two-branch plan. Agents \(R_1\)
         and \(R_2\) share a common prefix from the origin to the split junction, then
         diverge: \(R_1\) follows the µX branch to \(\mathit{goal}_A\) (upper corridor),
         \(R_2\) follows the µY branch to \(\mathit{goal}_B\) (lower corridor). Because
         the two goals are separated by an impassable wall, no single agent can satisfy
         both conjuncts in sequence; the conjunction itself demands the branching structure.
-        Collision-freedom is guaranteed by the tree topology of the plan (Bárcenas et al. 2017, §2.2).
-      </p>
-    </div>
+        Collision-freedom is guaranteed by the tree topology of the plan (Bárcenas et al. 2017, §2.2).</figcaption>
+    </figure>
 
     <!-- MAP 4: νX safety: greatest fixed point / safe known region -->
-    <div class="fig-block">
-      <div class="math-block" style="margin-bottom:.9rem">
+    <figure class="fig-block fig-side">
+      <div class="math-block">
         \[\varphi_{\mathrm{safe}} = \nu X.\;\bigl(\mathit{known\_free} \wedge \Box X\bigr)
-          \qquad \text{frontier} = \{\,c \in \nu X \mid \exists\, c' \in \mathrm{nb}_4(c) : c' \notin \nu X\,\}\]
+          \qquad \text{frontier} = \{\,c \in \mathit{known\_free} \mid \exists\, c' \in \mathrm{nb}_4(c) : c' \in \mathit{unknown}\,\}\]
       </div>
       <div class="legend">
-        <span><span class="lsq" style="background:#0072B2"></span>∈ νX (safe known)</span>
+        <span><span class="lsq" style="background:#5FA6D1"></span>∈ νX (safe known)</span>
         <span><span class="lsq" style="background:#E6B800"></span>frontier (next sense targets)</span>
-        <span><span class="lsq" style="background:#9C958C"></span>unknown (excluded from νX)</span>
-        <span><span class="lsq" style="background:#262626"></span>blocked</span>
-        <span><span class="lsq" style="background:#EEF1F0"></span>free (not yet in νX)</span>
+        <span><span class="lsq" style="background:repeating-linear-gradient(135deg,#D5D1CA 0 2px,#8F887E 2px 3px)"></span>unknown (excluded from νX)</span>
+        <span><span class="lsq" style="background:#2B2B2B"></span>blocked</span>
+        <span><span class="lsq" style="background:#F1F3F1"></span>free (expelled from νX)</span>
         <span><span class="lsq" style="background:#D55E00;border-radius:50%"></span>robot</span>
       </div>
-      <canvas id="cv-safe" style="max-width:100%"></canvas>
-      <p class="fig-caption">
-        Greatest fixed-point contraction to the maximal safe sub-model. The iteration
-        starts at \(S_0 = W\) and eliminates any cell failing \(\Box X\): cells with
-        unknown neighbors are expelled because no guarantee holds for their successors.
-        The surviving set is the maximal coherent known-free region; its boundary is
-        the exploration frontier, the set of νX cells with at least one unknown neighbor.
-        An epistemic planner selects frontier cells as sense targets, maximally expanding
-        νX per step. This νX contraction and the DEL bisimulation contraction are two
-        descriptions of the same canonical reduction on \(2^W\).
-      </p>
-    </div>
+      <div class="fig-map"><canvas id="cv-safe"></canvas>
+      <div class="step-lbl-wrap"><span class="step-lbl">S₁: the known free cells</span></div>
+      <div class="fig-ctl">
+        <button type="button" class="btn-reset" data-do="play">pause</button>
+        <button type="button" class="btn-reset" data-do="again">↺ replay</button>
+        <input type="range" min="0" max="1" value="0" aria-label="State of the animation">
+      </div></div>
+      <figcaption class="fig-caption"><b>Figure 5.</b> Greatest fixed-point contraction to the maximal safe sub-model. The successors
+        of a cell are the neighboring cells that are not blocked. The iteration
+        starts at \(S_0 = W\) and eliminates any cell that is not known free or fails \(\Box X\). The first round leaves the
+        known free cells. The second expels the exploration frontier, the known free cells with at
+        least one unknown neighbor, because no guarantee holds for their successors, and each later
+        round expels the cells with a successor expelled in the round before. The surviving set is the
+        maximal known-free region from which no unknown cell can be reached, here the region closed
+        off by the wall. An epistemic planner selects frontier cells as sense targets: once sensing
+        leaves no unknown cell reachable from a region, the whole region belongs to νX. The DEL
+        bisimulation contraction is a different reduction. It is also computed from a greatest fixed
+        point, the largest bisimulation, but over relations on \(W\), and it merges bisimilar
+        worlds where νX selects a set of worlds.</figcaption>
+    </figure>
+
+    <figure class="fig-block fig-side">
+      <div class="math-block">
+        \[s_{k+1} \;=\; s_k \otimes E_{\mathrm{sense}}(c_k), \qquad c_k \in \mathrm{frontier}(s_k)\]
+      </div>
+      <div class="legend">
+        <span><span class="lsq" style="background:#F1F3F1"></span>free</span>
+        <span><span class="lsq" style="background:#2B2B2B"></span>blocked</span>
+        <span><span class="lsq" style="background:repeating-linear-gradient(135deg,#D5D1CA 0 2px,#8F887E 2px 3px)"></span>unknown</span>
+        <span><span class="lsq" style="background:#E6B800"></span>frontier</span>
+        <span><span class="lsq" style="background:#D55E00;border-radius:50%"></span>robot</span>
+      </div>
+      <div class="fig-map"><canvas id="cv-explore"></canvas>
+      <div class="step-lbl-wrap"><span class="step-lbl">Exploration of an unknown map</span></div>
+      <div class="fig-ctl">
+        <button type="button" class="btn-reset" data-do="play">pause</button>
+        <button type="button" class="btn-reset" data-do="again">↺ replay</button>
+        <input type="range" min="0" max="1" value="0" aria-label="State of the animation">
+      </div></div>
+      <figcaption class="fig-caption"><b>Figure 6.</b> Exploration of an unknown map until the frontier is empty. The robot senses
+        the cells in its line of sight within three and a half cells, and each observation is a product
+        update that removes the maps it contradicts from \(W\). The robot then drives toward the nearest
+        cell of the frontier, the known free cells with an unknown neighbor, and senses again at every
+        step. The iteration ends when the frontier is empty: every cell the robot can reach is then
+        known to be free.</figcaption>
+    </figure>
+
+    <figure class="fig-block fig-side">
+      <div class="math-block">
+        \[W_{k+1} \;=\; \{\,c' \in \mathit{free} \mid \exists c \in W_k : c' \in \{c\} \cup \mathrm{nb}_4(c)\,\} \setminus \mathrm{view}_{k+1}(R_1)\]
+      </div>
+      <div class="legend">
+        <span><span class="lsq" style="background:#F1F3F1"></span>free</span>
+        <span><span class="lsq" style="background:#2B2B2B"></span>blocked</span>
+        <span><span class="lsq" style="background:#D3BBE2"></span>position R₂ may have</span>
+        <span><span class="lsq" style="background:#D55E00;border-radius:50%"></span>R₁</span>
+        <span><span class="lsq" style="background:#7B3F9E;border-radius:50%"></span>R₂</span>
+      </div>
+      <div class="fig-map"><canvas id="cv-where"></canvas>
+      <div class="step-lbl-wrap"><span class="step-lbl">Positions of R₂ that R₁ cannot tell apart</span></div>
+      <div class="fig-ctl">
+        <button type="button" class="btn-reset" data-do="play">pause</button>
+        <button type="button" class="btn-reset" data-do="again">↺ replay</button>
+        <input type="range" min="0" max="1" value="0" aria-label="State of the animation">
+      </div></div>
+      <figcaption class="fig-caption"><b>Figure 7.</b> Uncertainty about the position of another robot. \(R_1\) knows the floor and does
+        not see \(R_2\). The shaded cells are the worlds \(R_1\) cannot tell apart, one for each position
+        \(R_2\) may have. Every step \(R_2\) may take adds the neighboring cells, and every look that does
+        not find it removes the cells in view, as the formula states. The dashed circle is the actual
+        position, which \(R_1\) does not know. A sighting leaves a single world, and
+        \(K_{R_1}(\mathit{at}(R_2, c))\) holds for the cell \(c\) where \(R_2\) is seen.</figcaption>
+    </figure>
   </div>
 </section>
 
 <!-- ─── KRIPKE STRUCTURE VISUALIZATIONS ─────────────────────────────────── -->
-<section>
+<section id="kripke-structures">
   <div class="container">
-    <p class="sec-label">Formal Visualization</p>
+    <p class="sec-label"><span class="n">5</span> Formal Visualization</p>
     <h3>µ-calculus iteration and DEL product update on Kripke structures</h3>
     <p>
       The following diagrams render the formal objects directly: worlds as labeled
@@ -1069,16 +1394,16 @@ pre:has(> code){margin:1.3rem 0}
     </p>
 
     <!-- FIG 1: µX reachability on Kripke graph -->
-    <div class="fig-block">
-      <div class="math-block" style="margin-bottom:.9rem">
+    <figure class="fig-block">
+      <div class="math-block">
         \[\varphi_{\mathrm{reach}} \;=\; \mu X.\;\bigl(\mathit{goal} \;\vee\; (\mathit{free} \wedge \Diamond X)\bigr)\]
       </div>
       <div class="legend">
-        <span><span class="lsq" style="background:#E8F0E8;border-radius:50%"></span>free</span>
-        <span><span class="lsq" style="background:#222;border-radius:50%"></span>blocked</span>
-        <span><span class="lsq" style="background:#A8A8A8;border-radius:50%"></span>unknown</span>
-        <span><span class="lsq" style="background:#1A52A0;border-radius:50%"></span>goal</span>
-        <span><span class="lsq" style="background:#3D7A3D;border-radius:50%"></span>∈ µX</span>
+        <span><span class="lsq" style="background:#EEF1F0;border-radius:50%"></span>free</span>
+        <span><span class="lsq" style="background:#262626;border-radius:50%"></span>blocked</span>
+        <span><span class="lsq" style="background:#9C958C;border-radius:50%"></span>unknown</span>
+        <span><span class="lsq" style="background:#009E73;border-radius:50%"></span>goal</span>
+        <span><span class="lsq" style="background:#0072B2;border-radius:50%"></span>∈ µX</span>
         <span><span class="lsq" style="background:#C8102E;border-radius:50%"></span>robot r</span>
       </div>
 
@@ -1171,18 +1496,16 @@ pre:has(> code){margin:1.3rem 0}
         <button class="btn-reset" id="btn-reset-reach">↺ replay</button>
       </div>
 
-      <p class="fig-caption">
-        Least fixed-point iteration on a Kripke navigation graph. Starting from
+      <figcaption class="fig-caption"><b>Figure 8.</b> Least fixed-point iteration on a Kripke navigation graph. Starting from
         \(X_0 = \emptyset\), each step propagates a wavefront backward from the goal world \(w_7\).
         At S₃, a private sensing event resolves \(w_3\) from <em>unknown</em> to <em>free</em>
         via a DEL product update, unblocking propagation through the upper branch.
-        The blocked world \(w_4\) is permanently excluded from \(\mu X\).
-      </p>
-    </div>
+        The blocked world \(w_4\) is permanently excluded from \(\mu X\).</figcaption>
+    </figure>
 
     <!-- FIG 2: νX safety: greatest fixed point -->
-    <div class="fig-block">
-      <div class="math-block" style="margin-bottom:.9rem">
+    <figure class="fig-block">
+      <div class="math-block">
         \[\varphi_{\mathrm{safe}} \;=\; \nu X.\;\bigl(\mathit{known} \wedge \Box X\bigr)\]
       </div>
       <div class="legend">
@@ -1285,17 +1608,15 @@ pre:has(> code){margin:1.3rem 0}
           <span class="fig-sub">after: S∞ ⊨ νX</span>
         </div>
       </div>
-      <p class="fig-caption">
-        Greatest fixed-point computation. Starting at \(S_0 = W\), worlds \(w_4\) and \(w_5\)
-        are expelled: they are unknown with successors outside the known sub-graph.
-        The surviving set \(\{w_0, w_1, w_2, w_3\}\) is the DEL bisimulation contraction
-        of the epistemic state to its maximal coherent sub-model.
-      </p>
-    </div>
+      <figcaption class="fig-caption"><b>Figure 9.</b> Greatest fixed-point computation. Starting at \(S_0 = W\), worlds \(w_4\) and \(w_5\)
+        are expelled because they are unknown.
+        The surviving set \(\{w_0, w_1, w_2, w_3\}\) is the largest set of known worlds whose
+        successors all lie in the set, the maximal coherent sub-model of the epistemic state.</figcaption>
+    </figure>
 
     <!-- FIG 3: DEL product update -->
-    <div class="fig-block">
-      <div class="math-block" style="margin-bottom:.9rem">
+    <figure class="fig-block">
+      <div class="math-block">
         \[s' \;=\; s \otimes E_{\mathrm{sense}} \qquad R'_i \;=\; \{\,((w,e),(v,f)) \;\mid\; wR_iv \;\wedge\; eQ_if\,\}\]
       </div>
       <div class="legend">
@@ -1390,21 +1711,19 @@ pre:has(> code){margin:1.3rem 0}
         </svg>
       </div>
 
-      <p class="fig-caption">
-        DEL product update \(s \otimes E_{\mathrm{sense}}\). After the update, only worlds where
+      <figcaption class="fig-caption"><b>Figure 10.</b> DEL product update \(s \otimes E_{\mathrm{sense}}\). After the update, only worlds where
         \(\mathrm{pre}(e) = p\) holds survive. Agent \(i\)'s relation \(R_i\) collapses:
         \(K_i\,p\) holds in \(s'\). Agent \(j\) retains its indistinguishability arc
-        because it did not observe the sensing outcome.
-      </p>
-    </div>
+        because it did not observe the sensing outcome.</figcaption>
+    </figure>
 
   </div>
 </section>
 
 <!-- ─── MULTI-AGENT COORDINATION ────────────────────────────────────────── -->
-<section>
+<section id="coordination">
   <div class="container">
-    <p class="sec-label">Multi-Agent Coordination</p>
+    <p class="sec-label"><span class="n">6</span> Multi-Agent Coordination</p>
     <h3>Heterogeneous fleets under communication restrictions<sup class="cite">[<a href="#ref-bramblett2023het" id="cite-bramblett2023het">5</a>,&#8202;<a href="#ref-bramblett2023frontiers" id="cite-bramblett2023frontiers">6</a>,&#8202;<a href="#ref-bramblett2023icra" id="cite-bramblett2023icra">7</a>,&#8202;<a href="#ref-bramblett2025" id="cite-bramblett2025">8</a>]</sup></h3>
     <p>
       The hardest problems arise when multiple robots must coordinate while operating
@@ -1429,7 +1748,7 @@ pre:has(> code){margin:1.3rem 0}
     </p>
 
     <!-- MAP 5: multi-agent notify: public announcement / common knowledge -->
-    <div class="fig-block">
+    <figure class="fig-block fig-side">
       <div style="margin-bottom:.9rem;font-size:.92rem">
         <div class="math-block">
           \[s' = s \otimes E_{\mathrm{sense}} \otimes E_{\mathrm{announce}}
@@ -1439,37 +1758,75 @@ pre:has(> code){margin:1.3rem 0}
         </div>
       </div>
       <div class="legend">
-        <span><span class="lsq" style="background:#EEF1F0"></span>free</span>
-        <span><span class="lsq" style="background:#262626"></span>blocked</span>
-        <span><span class="lsq" style="background:#9C958C"></span>unknown</span>
+        <span><span class="lsq" style="background:#F1F3F1"></span>free</span>
+        <span><span class="lsq" style="background:#2B2B2B"></span>blocked</span>
+        <span><span class="lsq" style="background:repeating-linear-gradient(135deg,#D5D1CA 0 2px,#8F887E 2px 3px)"></span>unknown</span>
         <span><span class="lsq" style="background:#009E73"></span>goal</span>
         <span><span class="lsq" style="background:#D55E00;border-radius:50%"></span>R&#x2081; (scout)</span>
         <span><span class="lsq" style="background:#7B3F9E;border-radius:50%"></span>R&#x2082;</span>
-        <span><span class="lsq" style="background:#56B4E9"></span>notify ring</span>
+        <span><span class="lsq" style="background:#1F6FA3"></span>notify ring</span>
       </div>
-      <canvas id="cv-notify" style="max-width:100%"></canvas>
-      <div class="step-lbl-wrap">
-        <span class="step-lbl" id="step-lbl-notify">R&#x2081; moves toward the unknown gap</span>
-        <button class="btn-reset" id="btn-reset-notify">&#x21BA; replay</button>
-      </div>
-      <p class="fig-caption">
-      Private sensing followed by public announcement. R&#x2081; scouts the unknown
+      <div class="fig-map"><canvas id="cv-notify"></canvas>
+      <div class="step-lbl-wrap"><span class="step-lbl">R&#x2081; moves toward the unknown gap</span></div>
+      <div class="fig-ctl">
+        <button type="button" class="btn-reset" data-do="play">pause</button>
+        <button type="button" class="btn-reset" data-do="again">↺ replay</button>
+        <input type="range" min="0" max="1" value="0" aria-label="State of the animation">
+      </div></div>
+      <figcaption class="fig-caption"><b>Figure 11.</b> Private sensing followed by public announcement. R&#x2081; scouts the unknown
       gap via \(E_{\mathrm{sense}}\), contracting only \(R_{R_1}\) through the DEL
       product update and establishing \(K_{R_1}(\neg\mathit{blocked}(c_{\mathrm{gap}}))\).
       R&#x2081; then broadcasts via \(E_{\mathrm{announce}}\), collapsing \(R_{R_2}\)
       as well and establishing \(C_G(\neg\mathit{blocked}(c_{\mathrm{gap}}))\)
-      in a single further update. R&#x2082;, now informed, commits to the 15-step
-      shortcut instead of the 21-step detour it would take under epistemic uncertainty.
-    </p>
-    </div>
+      in a single further update. R&#x2082;, now informed, commits to the 14-step
+      shortcut instead of the 20-step detour it would take under epistemic uncertainty.</figcaption>
+    </figure>
+
+    <figure class="fig-block">
+      <div class="math-block">
+        \[s \otimes E_{\mathrm{announce}(\Omega)} \;\models\; \bigwedge_{c \in \Omega}
+          \bigl(C_G\,\mathit{free}(c) \,\vee\, C_G\,\mathit{blocked}(c)\bigr)
+          \qquad \Omega = \mathit{obs}_1 \cup \mathit{obs}_2,\;\; G = \{R_1, R_2\}\]
+      </div>
+      <div class="legend">
+        <span><span class="lsq" style="background:#F1F3F1"></span>free</span>
+        <span><span class="lsq" style="background:#2B2B2B"></span>blocked</span>
+        <span><span class="lsq" style="background:repeating-linear-gradient(135deg,#D5D1CA 0 2px,#8F887E 2px 3px)"></span>unknown</span>
+        <span><span class="lsq" style="background:#BFE0F3"></span>learned from the announcement</span>
+        <span><span class="lsq" style="background:#009E73"></span>goal</span>
+        <span><span class="lsq" style="background:#D55E00;border-radius:50%"></span>R₁</span>
+        <span><span class="lsq" style="background:#7B3F9E;border-radius:50%"></span>R₂</span>
+      </div>
+      <div class="canvas-pair">
+        <div class="fig-unit">
+          <canvas id="cv-map-1"></canvas>
+          <span class="fig-sub">map held by R₁</span>
+        </div>
+        <div class="fig-unit">
+          <canvas id="cv-map-2"></canvas>
+          <span class="fig-sub">map held by R₂</span>
+        </div>
+      </div>
+      <div class="step-lbl-wrap"><span class="step-lbl">Two maps, link down</span></div>
+      <div class="fig-ctl">
+        <button type="button" class="btn-reset" data-do="play">pause</button>
+        <button type="button" class="btn-reset" data-do="again">↺ replay</button>
+        <input type="range" min="0" max="1" value="0" aria-label="State of the animation">
+      </div>
+      <figcaption class="fig-caption"><b>Figure 12.</b> Two maps and a public announcement. While the link is down each robot updates its own map from its
+        own observations, and neither knows what the other has observed. When the link returns, the
+        observations are announced: each map receives the cells the other robot observed, the two maps
+        agree, and the status of every announced cell is common knowledge. \(R_1\) then plans to a goal
+        in the part of the floor that only \(R_2\) has observed.</figcaption>
+    </figure>
 
   </div>
 </section>
 
 <!-- ─── EPISTEMIC PLANNING + ACTION TYPES ──────────────────────────────── -->
-<section>
+<section id="planning-system">
   <div class="container">
-    <p class="sec-label">Planning System</p>
+    <p class="sec-label"><span class="n">7</span> Planning System</p>
     <h3>Epistemic action types and the ALETHEIA planner<sup class="cite">[<a href="#ref-bolander2011" id="cite-bolander2011">9</a>,&#8202;<a href="#ref-epddl2026" id="cite-epddl2026">10</a>,&#8202;<a href="#ref-aletheia" id="cite-aletheia">11</a>]</sup>
       <a class="ext-chip" href="https://arxiv.org/abs/2601.20969" target="_blank" rel="noopener">
         <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
@@ -1488,39 +1845,30 @@ pre:has(> code){margin:1.3rem 0}
       that arise in multi-robot deployment.
     </p>
 
-    <div class="action-grid">
-      <div class="action-card">
-        <h4>Public announcement</h4>
-        <div class="action-formula">E* = {e},  Qi = E × E  (fully observable)</div>
-        <p>All agents learn \(\varphi\) simultaneously. The accessibility relation
+    <div class="tbl">
+      <table class="acts">
+        <caption><b>Table 2.</b> Core action types and their event models</caption>
+        <thead><tr><th scope="col">Action type</th><th scope="col">Event model</th><th scope="col">Effect and use</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Public announcement</th><td class="action-formula">E* = {e},  Qi = E × E <span>(fully observable)</span></td><td>All agents learn \(\varphi\) simultaneously. The accessibility relation
         collapses for \(\varphi\) across the group, establishing \(C_G\,\varphi\)
-        in a single product update. Used to model broadcasts, shared sensor readings,
-        and synchronisation points in multi-robot protocols.</p>
-      </div>
-      <div class="action-card">
-        <h4>Private sensing</h4>
-        <div class="action-formula">|E*| ≥ 2,  Qi ⊂ E × E  (partial observability)</div>
-        <p>The acting agent resolves its uncertainty about \(\varphi\); other agents
+        in a single product update when \(\varphi\) is a fact; an epistemic formula such as
+        &#8220;\(p\), and you do not know \(p\)&#8221; becomes false on being announced. Used to model broadcasts, shared sensor readings,
+        and synchronisation points in multi-robot protocols.</td></tr>
+          <tr><th scope="row">Private sensing</th><td class="action-formula">|E*| ≥ 2,  Qi ⊂ E × E <span>(partial observability)</span></td><td>The acting agent resolves its uncertainty about \(\varphi\); other agents
         observe that an action occurred but not its outcome. The product update
-        contracts \(R_i\) while leaving \(R_j\) for \(j \neq i\) unchanged, the fundamental asymmetry modelled by the split product update in ALETHEIA.</p>
-      </div>
-      <div class="action-card">
-        <h4>Ontic action</h4>
-        <div class="action-formula">post(e)(p) ≠ p,  |E*| = 1  (deterministic effect)</div>
-        <p>Modifies the physical world via postconditions on atoms. Uninformed agents
+        contracts \(R_i\) while leaving \(R_j\) for \(j \neq i\) unchanged, the fundamental asymmetry modelled by the split product update in ALETHEIA.</td></tr>
+          <tr><th scope="row">Ontic action</th><td class="action-formula">post(e)(p) ≠ p,  |E*| = 1 <span>(deterministic effect)</span></td><td>Modifies the physical world via postconditions on atoms. Uninformed agents
         retain their prior beliefs about the changed proposition; the actor and any
         witnesses whose accessibility relations include the affected worlds update
-        via the product update accordingly.</p>
-      </div>
-      <div class="action-card">
-        <h4>Semi-private announcement</h4>
-        <div class="action-formula">E* = {e},  Qi ≠ Qj  (group-dependent observability)</div>
-        <p>A subgroup \(G \subseteq \mathcal{A}\) learns \(\varphi\) while the
+        via the product update accordingly.</td></tr>
+          <tr><th scope="row">Semi-private announcement</th><td class="action-formula">E* = {e},  Qi ≠ Qj <span>(group-dependent observability)</span></td><td>A subgroup \(G \subseteq \mathcal{A}\) learns \(\varphi\) while the
         remainder observes only that some announcement occurred. Intermediate between
-        public and private: establishes \(C_G\,\varphi\) within the group without
+        public and private: for a fact \(\varphi\), establishes \(C_G\,\varphi\) within the group without
         informing outsiders of the content, modelling whisper actions and
-        side-channel communication.</p>
-      </div>
+        side-channel communication.</td></tr>
+        </tbody>
+      </table>
     </div>
 
     <p>
@@ -1538,27 +1886,21 @@ pre:has(> code){margin:1.3rem 0}
       directly reflect the structure of the action taxonomy above.
     </p>
 
-    <div class="feature-row">
-      <div class="feature-item">
-        <h5>Strategy selection</h5>
-        <p>Sensing domains (|E*| ≥ 2) are routed to iterative-deepening AO* for
+    <dl class="defs">
+      <div><dt>Strategy selection</dt>
+        <dd>Sensing domains (|E*| ≥ 2) are routed to iterative-deepening AO* for
         conditional plan construction; deterministic domains use GBFS or EHC
-        depending on state-space size and goal modal depth.</p>
-      </div>
-      <div class="feature-item">
-        <h5>Bisimulation contraction</h5>
-        <p>After every product update, the resulting Kripke model is reduced to its
+        depending on state-space size and goal modal depth.</dd></div>
+      <div><dt>Bisimulation contraction</dt>
+        <dd>After every product update, the resulting Kripke model is reduced to its
         coarsest bisimilar quotient via partition refinement, preserving the truth
         of all modal formulae while keeping world counts tractable across iterated
-        ontic and sensing sequences.</p>
-      </div>
-      <div class="feature-item">
-        <h5>Domain-aware heuristics</h5>
-        <p>Four heuristics (\(h_{ug}\), \(h_{ed}\), \(h_{ks}\), \(h_{wc}\)) target distinct goal structures: unsatisfied conjunct count, epistemic
+        ontic and sensing sequences.</dd></div>
+      <div><dt>Domain-aware heuristics</dt>
+        <dd>Four heuristics (\(h_{ug}\), \(h_{ed}\), \(h_{ks}\), \(h_{wc}\)) target distinct goal structures: unsatisfied conjunct count, epistemic
         distance in accessibility relations, knowledge-spread for Kw-goals,
-        and designated world count for uncertainty reduction.</p>
-      </div>
-    </div>
+        and designated world count for uncertainty reduction.</dd></div>
+    </dl>
 
     <p>
       The goal language includes \(K_i\,\varphi\), \(\mathrm{Kw}_i\,\varphi\), and
@@ -1583,69 +1925,73 @@ pre:has(> code){margin:1.3rem 0}
       difference a single observability condition makes can be watched.
     </p>
 
-    <div class="cta">
-      <div class="cta-txt">
-        <h4>Executing these policies on a robot</h4>
+    <ul class="ways">
+      <li>
+        <h4>Execution of epistemic policies on ROS&nbsp;2</h4>
         <p>
           A policy is not a sequence, and half its preconditions are about what an
           agent knows. How that runs on ROS 2: the behaviour tree, its
           knowledge guards and DEL updates, and the epistemic state they consult.
         </p>
-      </div>
-      <a class="cta-go" href="execution.html">
-        Execution layer
-        <svg width="11" height="11" viewBox="0 0 10 10" fill="none" aria-hidden="true">
-          <path d="M1 5h8M5.5 1.5L9 5l-3.5 3.5" stroke="currentColor" stroke-width="1.2"
-                stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-      </a>
-    </div>
-
-    <div class="cta">
-      <div class="cta-txt">
-        <h4>Watching a robot come to know something</h4>
+        <a class="go" href="execution.html">Execution layer &#8594;</a>
+      </li>
+      <li>
+        <h4>A survey mission with a knowledge goal</h4>
         <p>
           A recorded run of the whole stack: an EPDDL mission whose goal is
           knowledge, a policy that branches on an observation not yet made, and
           the observation itself supplied by a map the robot builds with its own
           laser while it drives.
         </p>
-      </div>
-      <a class="cta-go" href="six_room_survey.html">
-        The six-room survey
-        <svg width="11" height="11" viewBox="0 0 10 10" fill="none" aria-hidden="true">
-          <path d="M1 5h8M5.5 1.5L9 5l-3.5 3.5" stroke="currentColor" stroke-width="1.2"
-                stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-      </a>
-    </div>
-
-    <div class="cta">
-      <div class="cta-txt">
-        <h4>An exercise that assumed the answer away</h4>
+        <a class="go" href="six_room_survey.html">The six-room survey &#8594;</a>
+      </li>
+      <li>
+        <h4>Warehouse delivery with an uncertain pallet location</h4>
         <p>
           The RoboticsAcademy multi-robot Amazon warehouse exercise, on its own
           floor, with the uncertainty put back: the pallet is in one of two
           aisles, nobody knows which, and no sequence of actions delivers it.
           Solved for one robot, then two, then three.
         </p>
-      </div>
-      <a class="cta-go" href="warehouse_run.html">
-        The warehouse run
-        <svg width="11" height="11" viewBox="0 0 10 10" fill="none" aria-hidden="true">
-          <path d="M1 5h8M5.5 1.5L9 5l-3.5 3.5" stroke="currentColor" stroke-width="1.2"
-                stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-      </a>
+        <a class="go" href="warehouse_run.html">The warehouse run &#8594;</a>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════ DOMAINS -->
+<section id="domains">
+  <div class="container">
+    <p class="sec-label"><span class="n">8</span> Domains</p>
+    <h3>Domain catalogue</h3>
+    <div class="tbl">
+      <table class="list">
+        <caption><b>Table 3.</b> Pages on the planning domains</caption>
+        <thead><tr><th scope="col">Page</th><th scope="col">Subject</th></tr></thead>
+        <tbody>
+          <tr><td><a href="domain_catalogue.html">All domains</a></td><td>One agent or several, knowledge or belief</td></tr>
+          <tr><td><a href="domain_entries.html">The thirty-four domains</a></td><td>Each domain, stated and measured</td></tr>
+        </tbody>
+        <tbody>
+          <tr class="grp"><th colspan="2" scope="rowgroup">One agent</th></tr>
+          <tr><td><a href="single_agent_knows.html">One agent knows</a></td><td>S5 &#183; lone-inspector</td></tr>
+          <tr><td><a href="single_agent_believes.html">One agent believes</a></td><td>KD45 &#183; remote-door</td></tr>
+        </tbody>
+        <tbody>
+          <tr class="grp"><th colspan="2" scope="rowgroup">A fleet</th></tr>
+          <tr><td><a href="domains.html">A fleet knows</a></td><td>S5n &#183; ugv-coordination</td></tr>
+          <tr><td><a href="fleet_believes.html">A fleet believes</a></td><td>KD45n &#183; five domains</td></tr>
+        </tbody>
+      </table>
     </div>
   </div>
 </section>
 
 <!-- ═══════════════════════════════════════════════ DEMONSTRATIONS -->
-<section>
+<section id="demonstrations">
   <div class="container">
-    <p class="sec-label">Demonstrations</p>
-    <h3>The stack running</h3>
+    <p class="sec-label"><span class="n">9</span> Demonstrations</p>
+    <h3>Recorded executions</h3>
     <p>
       Every demonstration below is a recorded execution: an EPDDL domain
       grounded by plank, solved by Aletheia, executed by ePlanSys over ROS&nbsp;2,
@@ -1704,14 +2050,105 @@ pre:has(> code){margin:1.3rem 0}
       </div>
     </details>
 
-    <p style="margin-top:1.1rem">
+    <div class="tbl" id="demo-index" hidden>
+      <table class="list">
+        <caption><b>Table 4.</b> Demonstrations grouped by epistemic notion</caption>
+        <thead><tr><th scope="col">Demonstration</th><th scope="col">Subject</th></tr></thead>
+      </table>
+    </div>
+
+    <p>
       <a href="demos.html">All demonstrations &#8594;</a>
     </p>
   </div>
 </section>
 
+<!-- ═══════════════════════════════════════════════ REPORTS -->
+<section id="reports" hidden>
+  <div class="container">
+    <p class="sec-label"><span class="n">10</span> Reports (PDF)</p>
+    <h3>Technical reports</h3>
+    <div class="tbl" id="report-index">
+      <table class="list">
+        <caption><b>Table 5.</b> Technical reports grouped by epistemic notion</caption>
+        <thead><tr><th scope="col">Report</th><th scope="col">Subject</th></tr></thead>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════ SOFTWARE -->
+<section id="software">
+  <div class="container">
+    <p class="sec-label"><span class="n">11</span> Software</p>
+    <h3>Software components</h3>
+    <div class="tbl">
+      <table class="list">
+        <caption><b>Table 6.</b> Components of a recorded run</caption>
+        <thead><tr><th scope="col">Component</th><th scope="col">Role</th></tr></thead>
+        <tbody>
+          <tr><td><a href="https://arxiv.org/abs/2601.20969">EPDDL</a></td><td>Language in which the domains are written</td></tr>
+          <tr><td><a href="https://github.com/a-burigana/plank">plank</a></td><td>Grounding of the EPDDL domain</td></tr>
+          <tr><td><a href="https://github.com/HanielUlises/Aletheia">ALETHEIA</a></td><td>Explicit-state DEL epistemic planner</td></tr>
+          <tr><td><a href="execution.html">ePlanSys</a></td><td>Execution of the policy over ROS&nbsp;2</td></tr>
+          <tr><td><a href="https://github.com/HanielUlises/epistemic-robotics">epistemic-robotics</a></td><td>Repository of this project</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════ NEXT PHASES -->
+<section id="next-phases">
+  <div class="container">
+    <p class="sec-label"><span class="n">12</span> Next phases</p>
+    <h3>Planned extensions</h3>
+    <div class="tbl">
+      <table class="list">
+        <caption><b>Table 7.</b> Page on the next phases of the project</caption>
+        <thead><tr><th scope="col">Page</th><th scope="col">Subject</th></tr></thead>
+        <tbody>
+          <tr><td><a href="next_phases.html">Next phases</a></td><td>Simplicial models, 3D perception, vision-language models</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════ PROJECT LEAD AND CONTACT -->
+<section id="contact">
+  <div class="container">
+    <p class="sec-label"><span class="n">13</span> Project lead, collaboration and contact</p>
+    <h3>Haniel Ulises Vasquez Morales</h3>
+    <p>
+      Project lead and principal maintainer of the projects listed in Table&nbsp;8.
+    </p>
+    <dl class="defs">
+      <div><dt>E-mail</dt>
+        <dd><a href="mailto:hanielulises2003@gmail.com">hanielulises2003@gmail.com</a></dd></div>
+      <div><dt>GitHub</dt>
+        <dd><a href="https://github.com/HanielUlises">HanielUlises</a></dd></div>
+    </dl>
+    <p>
+      Dr.&nbsp;Everardo B&aacute;rcenas, collaboration in the research of the Epistemic Robotics Project.
+    </p>
+    <div class="tbl">
+      <table class="list led">
+        <caption><b>Table 8.</b> Projects led by Haniel Ulises Vasquez Morales</caption>
+        <thead><tr><th scope="col">Project</th><th scope="col">Description</th><th scope="col">Repository</th></tr></thead>
+        <tbody>
+          <tr><td>The Epistemic Robotics Project</td><td>Multi-agent task planning under partial observability in Dynamic Epistemic Logic, validated in simulation.</td><td><a href="https://github.com/HanielUlises/Epistemic-Robotics">HanielUlises/<wbr>Epistemic-Robotics</a></td></tr>
+          <tr><td>ePlanSys</td><td>Epistemic planning system for ROS&nbsp;2, with EPDDL domains and S5 and KD45 models. It is a fork of <a href="https://github.com/PlanSys2/ros2_planning_system">PlanSys2</a>, originally developed by Francisco Mart&iacute;n Rico, Jonatan Gin&eacute;s Clavero, Francisco J. Rodr&iacute;guez Lera and Vicente Matell&aacute;n Olivera.</td><td><a href="https://github.com/ePlanSys/eplansys">ePlanSys/<wbr>eplansys</a></td></tr>
+          <tr><td>eplansys-rmf</td><td>Open-RMF execution interface for ePlanSys. Epistemic policies are dispatched as fleet-level tasks, and the observations of the robots are returned to the epistemic state.</td><td><a href="https://github.com/ePlanSys/eplansys-rmf">ePlanSys/<wbr>eplansys-rmf</a></td></tr>
+          <tr><td>del-planner</td><td>Planner for tasks in Dynamic Epistemic Logic over S5 and KD45 frames, written in C++23. Formerly Aletheia.</td><td><a href="https://github.com/HanielUlises/del-planner">HanielUlises/<wbr>del-planner</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
 <!-- ═══════════════════════════════════════════════ REFERENCES -->
-<section>
+<section id="references">
   <div class="container">
     <p class="sec-label">References</p>
     <h3>Works cited</h3>
@@ -1727,126 +2164,59 @@ pre:has(> code){margin:1.3rem 0}
       <li id="ref-bolander2011">T.&nbsp;Bolander and M.&nbsp;B. Andersen. <em>Epistemic Planning for Single- and Multi-Agent Systems</em>. Journal of Applied Non-Classical Logics, 21(1):9&#8211;34, 2011.</li>
       <li id="ref-epddl2026">A.&nbsp;Burigana and F.&nbsp;Fabiano. <em>The Epistemic Planning Domain Definition Language: Official Guideline</em>. Reference for the Epistemic Planning Track at IPC&nbsp;2026.</li>
       <li id="ref-aletheia">ALETHEIA: an explicit-state DEL epistemic planner. Software, <a href="https://github.com/HanielUlises/Aletheia">github.com/HanielUlises/Aletheia</a>.</li>
+      <li id="ref-paige1987">R.&nbsp;Paige and R.&nbsp;E. Tarjan. <em>Three Partition Refinement Algorithms</em>. SIAM Journal on Computing, 16(6):973&#8211;989, 1987. <a href="https://doi.org/10.1137/0216062">doi:10.1137/0216062</a>.</li>
     </ol>
   </div>
 </section>
 
+</div>
+</main>
+
 <footer>
   <div class="container">
     <div class="ftr">
-      <span class="ftr-l">
-        <a href="execution.html">Execution layer</a>
-        &nbsp;&middot;&nbsp;
-        <a href="six_room_survey.html">The six-room survey</a>
-        &nbsp;&middot;&nbsp;
-        <a href="https://github.com/HanielUlises/epistemic-robotics">epistemic-robotics</a>
-        &nbsp;·&nbsp;
-        <a href="https://github.com/HanielUlises/Aletheia">ALETHEIA</a>
-        &nbsp;·&nbsp;
-        <a href="https://github.com/a-burigana/plank">plank</a>
-      </span>
+      <p class="ftr-t">The Epistemic Robotics Project</p>
+      <nav aria-label="Pages">
+        <h2>Pages</h2>
+        <ul>
+          <li><a href="index.html">Overview</a></li>
+          <li><a href="domain_catalogue.html">Domains</a></li>
+          <li><a href="demos.html">Demonstrations</a></li>
+          <li><a href="execution.html">Execution</a></li>
+          <li><a href="next_phases.html">Next phases</a></li>
+        </ul>
+      </nav>
+      <nav aria-label="Newest demonstrations">
+        <h2>Newest demonstrations</h2>
+        <ul>
+          <li><a href="faulty_sensor.html">A faulty sensor in the fleet</a></li>
+          <li><a href="mixed_fleet.html">Belief revision in a mixed fleet</a></li>
+          <li><a href="belief_revision.html">Belief revision in a changing ward</a></li>
+        </ul>
+      </nav>
+      <nav aria-label="Software">
+        <h2>Software</h2>
+        <ul>
+          <li><a href="https://github.com/HanielUlises/epistemic-robotics">epistemic-robotics</a></li>
+          <li><a href="https://github.com/HanielUlises/Aletheia">ALETHEIA</a></li>
+          <li><a href="https://github.com/a-burigana/plank">plank</a></li>
+        </ul>
+      </nav>
+      <div class="ftr-c">
+        <h2>Contact</h2>
+        <ul>
+          <li><a href="index.html#contact">Haniel Ulises Vasquez Morales</a></li>
+          <li>Project lead and principal maintainer</li>
+          <li><a href="mailto:hanielulises2003@gmail.com">hanielulises2003@gmail.com</a></li>
+          <li>With the collaboration of<br> Dr.&nbsp;Everardo B&aacute;rcenas</li>
+        </ul>
+      </div>
     </div>
   </div>
 </footer>
 
 
 <!-- ═══════════════════════════════════════════════════════════════ SCRIPTS -->
-<!--
-  CHANGES IN THIS VERSION (see chat for full explanation):
-
-  1. PALETTE: replaced the red-path-on-green-fill scheme everywhere with an
-     Okabe-Ito colorblind-safe set, so "explored/safe" vs "path/robot" never
-     relies on a red/green distinction:
-       SAT (certified-safe / explored)   green -> blue   #0072B2
-       PATH / ROBOT (extracted route)    red   -> vermillion #D55E00
-       GOAL1 (primary goal)              ->    teal       #009E73
-       GOAL2 (secondary goal)            ->    purple     #7B3F9E
-       UNK (unknown)                     -> neutral warm gray + "?" glyph
-                                             (never relies on hue alone)
-       FRONTIER (Map 4 boundary)         -> gold #E6B800 (reads against blue)
-     Blue / vermillion / teal / purple remain distinguishable under
-     protanopia, deuteranopia and tritanopia, unlike the old red/green pair.
-
-  2. BUG FIX, Map 0: (pathbuild): the dividing wall at col 7 had no gap at
-     all (rows 1-11 solid), so even after the unknown corridor was revealed
-     the robot still could not reach the goal, the path silently failed to
-     draw. Rebuilt as a single dividing wall with the *unknown region itself*
-     as the only gap, verified reachable-after / unreachable-before by BFS.
-
-  3. BUG FIX, Map 4: (νX safety): the erosion rule removed any safe cell
-     touching an unknown cell *or* touching an already-removed cell, with no
-     bound, which converges to zero safe cells on this map's geometry
-     (verified: 105 -> 0 over 6 iterations). Replaced with a bounded
-     2-round erosion (a safety margin around the unknown regions) so the
-     fixed point is non-empty and the frontier is visible.
-
-  4. Map 1 previously recomputed the *same full* reachable zone on every
-     animation frame while the label claimed a growing wavefront, i.e. it
-     never actually animated. Rebuilt with real per-frame shell expansion
-     from both goals, mirroring the Map 0 style. Also removed ~80 lines of
-     abandoned grid-layout attempts that were left as dead code.
-
-  Maps 2 and 3 were already geometrically correct (verified by BFS +
-  adjacency checks), only restyled to the new palette, logic untouched.
--->
-<script>
-/* ── Goal strip ─────────────────────────────────────────────── */
-(function () {
-  'use strict';
-const GOALS = [
-  { natural: 'Robot R\u2081 must know whether the corridor ahead is blocked.',
-    formal: '\\(\\mathrm{Kw}_{R_1}(\\mathit{blocked}(c_1))\\)' },
-  { natural: 'All robots in the fleet must share common knowledge that the mission is complete.',
-    formal: '\\(C_{\\mathcal{A}}\\,(\\mathit{mission\\_complete})\\)' },
-  { natural: 'Robot R\u2082 does not yet know the current location of R\u2081.',
-    formal: '\\(\\neg K_{R_2}(\\mathit{at}(R_1, \\ell)) \\;\\text{ for all } \\ell\\)' },
-  { natural: 'R\u2081 knows that R\u2082 believes the package has been delivered.',
-    formal: '\\(K_{R_1} K_{R_2}(\\mathit{delivered}(p))\\)' },
-  { natural: 'Every robot knows whether its assigned task has been completed.',
-    formal: '\\(\\bigwedge_{i \\in \\mathcal{A}} \\mathrm{Kw}_i(\\mathit{done}(\\tau_i))\\)' },
-  { natural: 'No robot knows the identity of the adversarial agent, and every robot knows this.',
-    formal: '\\(C_{\\mathcal{A}}\\bigl(\\bigwedge_{i \\in \\mathcal{A}} \\neg K_i(\\mathit{adv}(j))\\bigr)\\)' },
-  { natural: 'After the gossip round, every robot knows what every other robot last observed.',
-    formal: '\\(\\bigwedge_{i,j \\in \\mathcal{A}} K_i K_j(\\mathit{obs}_j^{(t)})\\)' },
-  { natural: 'R\u2081 knows that R\u2082 does not know that R\u2081 has already visited sector \u03b2.',
-    formal: '\\(K_{R_1}\\neg K_{R_2}(\\mathit{visited}(R_1, \\beta))\\)' },
-  { natural: 'The product update of the current epistemic state with the sensing action is bisimilar to the goal state at modal depth two.',
-    formal: '\\(s_0 \\otimes E_{\\mathrm{sense}} \\;\\leftrightarrows_2\\; s_g\\)' },
-  { natural: 'The planner has resolved all uncertainty: the world count of the resulting epistemic state equals one.',
-    formal: '\\(|W_{s_g}| = 1\\)' }
-];
-  function shuffle(arr) {
-    const a = arr.slice();
-    for (let i = a.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [a[i], a[j]] = [a[j], a[i]];
-    }
-    return a;
-  }
-  const goals = shuffle(GOALS);
-  const strip = document.getElementById('goal-strip');
-  goals.forEach((g, idx) => {
-    const slide = document.createElement('div');
-    slide.className = 'goal-slide' + (idx === 0 ? ' active' : '');
-    const nat = document.createElement('div');
-    nat.className = 'goal-natural'; nat.textContent = g.natural;
-    const form = document.createElement('div');
-    form.className = 'goal-formal'; form.innerHTML = g.formal;
-    slide.appendChild(nat); slide.appendChild(form);
-    strip.appendChild(slide);
-  });
-  const slides = strip.querySelectorAll('.goal-slide');
-  let current = 0, timer;
-  function go(idx) {
-    slides[current].classList.remove('active');
-    current = ((idx % slides.length) + slides.length) % slides.length;
-    slides[current].classList.add('active');
-  }
-  function startAuto() { clearInterval(timer); timer = setInterval(() => go(current + 1), 4200); }
-  startAuto();
-})();
-</script>
-
 <script>
 /* ── SVG Kripke reach animation ─────────────────────────────── */
 (function () {
@@ -1937,867 +2307,484 @@ const GOALS = [
 </script>
 
 <script>
-/* ── Canvas grid maps ────────────────────────────────────────── */
+/* ── Occupancy grid maps ─────────────────────────────────────────
+   Every map is a list of states. The player shows one state after another,
+   blends the cells that change between two of them and moves the robots
+   continuously; a figure states only its floor, its states and its labels.
+   All sets, shells and paths are computed here from the floor. */
 (function () {
 'use strict';
 
-const COLS = 18, ROWS = 13, CELL = 22;
-const W = COLS * CELL, H = ROWS * CELL;
+const COLS = 18, ROWS = 13, CELL = 22, LEFT = 17, FOOT = 15;
+const W = LEFT + COLS*CELL + 1, H = ROWS*CELL + FOOT;
+const HOLD = 3400;
+const X = c => LEFT + (c + .5)*CELL, Y = r => (ROWS - r - .5)*CELL;
+const at = (c, r) => r*COLS + c, col = i => i % COLS, row = i => Math.floor(i/COLS);
+const ALL = Array.from({length: COLS*ROWS}, (_, i) => i);
+const NB = ALL.map(i => [[1,0],[-1,0],[0,1],[0,-1]]
+  .map(([a, b]) => [col(i) + a, row(i) + b])
+  .filter(([c, r]) => c >= 0 && c < COLS && r >= 0 && r < ROWS).map(([c, r]) => at(c, r)));
 
-/* Okabe-Ito derived palette. Hue + lightness + (for UNK) a glyph all carry
-   the distinction, so no pairing here depends on hue alone the way the old
-   red-path-on-green-fill scheme did. */
-const C = {
-  FREE:'#EEF1F0',      // known free space
-  OCC:'#262626',       // obstacle / wall
-  UNK:'#9C958C',       // unknown: neutral warm gray, always paired with "?" glyph
-  GOAL1:'#009E73',      // primary goal: teal
-  GOAL2:'#7B3F9E',      // secondary goal: purple
-  SAT:'#0072B2',        // certified-safe / explored backward-reachable region: blue
-  PATH:'#D55E00',       // extracted path: vermillion
-  ROBOT:'#D55E00',      // robot marker: vermillion (matches path)
-  GRID:'#CFCFCF',
-  FRONTIER:'#E6B800',   // boundary of a fixed point: gold
-};
+/* Okabe-Ito colours. The unknown is hatched, shells carry their index and a
+   cell in two sets is split, so nothing depends on hue alone. */
+const C = { free:'#F1F3F1', wall:'#2B2B2B', unk:'#D5D1CA', hatch:'#A39C92', goal1:'#009E73', goal2:'#7B3F9E',
+  sat:'#5FA6D1', satFar:[222,235,244], satNear:[47,134,190], altFar:[238,229,244], altNear:[140,86,172],
+  path:'#D55E00', r2:'#7B3F9E', frontier:'#E6B800', got:'#BFE0F3', worlds:'#D3BBE2', ring:'#1F6FA3' };
+const FLAT = {'.':C.free, '#':C.wall, G:C.goal1, H:C.goal2, F:C.frontier, S:C.sat, x:'#A9CFE6', y:'#CDB3DD', R:C.got, w:C.worlds};
 
-function makeG(fill){ return Array.from({length:ROWS},()=>new Array(COLS).fill(fill)); }
-function initCanvas(id){
-  const el=document.getElementById(id); if(!el)return null;
-  el.width=W; el.height=H; return el.getContext('2d');
+/* ── the floor, wavefronts, sight ── */
+const floor = () => ALL.map(i => !col(i) || !row(i) || col(i) === COLS-1 || row(i) === ROWS-1 ? '#' : '.');
+function box(w, c0, c1, r0, r1, ch){
+  for(let r = r0; r <= r1; r++) for(let c = c0; c <= c1; c++) w[at(c, r)] = ch;
+  return w;
 }
-function drawCell(ctx,c,r,color){
-  ctx.fillStyle=color;
-  ctx.fillRect(c*CELL,(ROWS-1-r)*CELL,CELL,CELL);
+const known = ch => ch !== '#' && ch !== '?';
+function wave(w, sources, open){            // least number of steps to a source; -1 outside the fixed point
+  const d = ALL.map(() => -1), queue = sources.slice();
+  sources.forEach(s => { d[s] = 0; });
+  for(let q = 0; q < queue.length; q++)
+    NB[queue[q]].forEach(j => { if(d[j] < 0 && open(w[j], j)){ d[j] = d[queue[q]] + 1; queue.push(j); } });
+  return d;
 }
-function drawUnknownGlyph(ctx,c,r){
-  ctx.save();
-  ctx.font="bold 9px Arial,Helvetica,sans-serif";
-  ctx.fillStyle='#5b564e'; ctx.textAlign='center';
-  ctx.fillText('?', c*CELL+CELL/2, (ROWS-1-r)*CELL+CELL/2+3);
-  ctx.restore();
+function descend(d, from){                  // the path that goes down the shells
+  const p = [from];
+  for(let i = from; d[i] > 0; p.push(i)) i = NB[i].find(j => d[j] === d[i] - 1);
+  return p;
 }
-function drawGridLines(ctx){
-  ctx.strokeStyle=C.GRID; ctx.lineWidth=.4;
-  for(let c=0;c<=COLS;c++){ctx.beginPath();ctx.moveTo(c*CELL,0);ctx.lineTo(c*CELL,H);ctx.stroke();}
-  for(let r=0;r<=ROWS;r++){ctx.beginPath();ctx.moveTo(0,r*CELL);ctx.lineTo(W,r*CELL);ctx.stroke();}
-}
-function drawRobot(ctx,col,row,color){
-  const x=col*CELL+CELL/2,y=(ROWS-1-row)*CELL+CELL/2,R=CELL*.28;
-  ctx.fillStyle=color||C.ROBOT;
-  ctx.beginPath();ctx.arc(x,y,R,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#fff';
-  ctx.beginPath();ctx.arc(x+R*.35,y-R*.3,R*.25,0,Math.PI*2);ctx.fill();
-}
-function renderGrid(ctx,grid,robots){
-  ctx.clearRect(0,0,W,H);
-  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)drawCell(ctx,c,r,grid[r][c]);
-  drawGridLines(ctx);
-  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++) if(grid[r][c]===C.UNK) drawUnknownGlyph(ctx,c,r);
-  if(robots)robots.forEach(({col,row,color})=>drawRobot(ctx,col,row,color));
-}
-function drawArrow(ctx,x1,y1,x2,y2,color,lw){
-  ctx.save();
-  ctx.strokeStyle=color;ctx.lineWidth=lw||2.5;
-  ctx.lineCap='round';
-  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
-  const ang=Math.atan2(y2-y1,x2-x1),hs=7;
-  ctx.fillStyle=color;
-  ctx.beginPath();
-  ctx.moveTo(x2,y2);
-  ctx.lineTo(x2-hs*Math.cos(ang-.4),y2-hs*Math.sin(ang-.4));
-  ctx.lineTo(x2-hs*Math.cos(ang+.4),y2-hs*Math.sin(ang+.4));
-  ctx.closePath();ctx.fill();
-  ctx.restore();
-}
-
-/* Generic single-source backward BFS over a grid, returning both the
-   cumulative satisfied set and the shell-by-shell expansion (used for
-   step-by-step fixed-point animations). `treatUnkAsFree` lets a caller
-   simulate "after sensing". */
-function bfsShellsFrom(g, goalC, goalR, treatUnkAsFree){
-  const dist=Array.from({length:ROWS},()=>new Int16Array(COLS).fill(-1));
-  dist[goalR][goalC]=0;
-  const shells=[[[goalC,goalR]]];
-  let frontier=[[goalC,goalR]];
-  while(frontier.length){
-    const next=[];
-    for(const[fc,fr] of frontier){
-      for(const[dr,dc] of [[-1,0],[1,0],[0,-1],[0,1]]){
-        const nr=fr+dr, nc=fc+dc;
-        if(nr<0||nr>=ROWS||nc<0||nc>=COLS) continue;
-        if(dist[nr][nc]>=0) continue;
-        const cell=g[nr][nc];
-        if(cell===C.OCC) continue;
-        if(cell===C.UNK && !treatUnkAsFree) continue;
-        dist[nr][nc]=dist[fr][fc]+1;
-        next.push([nc,nr]);
-      }
-    }
-    if(next.length) shells.push(next);
-    frontier=next;
+function sees(w, a, b, range){              // straight line of sight, stopped by a wall
+  const dx = col(b) - col(a), dy = row(b) - row(a), n = 4*Math.max(Math.abs(dx), Math.abs(dy));
+  if(Math.hypot(dx, dy) > range) return false;
+  for(let k = 1; k < n; k++){
+    const m = at(Math.round(col(a) + dx*k/n), Math.round(row(a) + dy*k/n));
+    if(m !== a && m !== b && w[m] === '#') return false;
   }
-  return {dist, shells};
+  return true;
 }
-
-function extractPath(dist, robotC, robotR, goalC, goalR){
-  let c=robotC, r=robotR;
-  if(dist[r][c]<0) return [[c,r]];
-  const path=[[c,r]];
-  for(let iter=0;iter<400;iter++){
-    if(c===goalC&&r===goalR) break;
-    let bc=c,br=r,bd=dist[r][c];
-    for(const[dr,dc] of [[-1,0],[1,0],[0,-1],[0,1]]){
-      const nr=r+dr, nc=c+dc;
-      if(nr<0||nr>=ROWS||nc<0||nc>=COLS) continue;
-      const d=dist[nr][nc];
-      if(d>=0&&d<bd){bd=d;bc=nc;br=nr;}
-    }
-    if(bc===c&&br===r) break;
-    c=bc; r=br;
-    path.push([c,r]);
+const view = (w, a, range) => ALL.filter(b => sees(w, a, b, range));
+/* sense, then drive one cell toward the nearest known free cell with an unknown neighbor */
+function explore(w, here, range, allowed, limit){
+  const map = ALL.map(() => '?'), out = [];
+  for(let k = 0; k <= limit; k++){
+    view(w, here, range).forEach(i => { map[i] = w[i]; });
+    const edge = ALL.filter(i => map[i] === '.' && allowed(i) && NB[i].some(j => map[j] === '?'));
+    out.push({at: here, map: map.slice(), edge});
+    const d = wave(map, edge, (ch, j) => ch === '.' && allowed(j));
+    if(!edge.length || d[here] <= 0) break;
+    here = descend(d, here)[1];
   }
-  return path;
+  return out;
 }
 
-/* ═══════════════════════════════════════════════════
-   MAP 0: Animated path-building, 3 phases
-   FIXED LAYOUT: a single dividing wall at col 9 spans the whole map; its
-   only gap (rows 3–4) is the UNKNOWN region itself, so "is the gap open"
-   *is* the epistemic question. Verified by BFS: robot at (2,6) is
-   unreachable from goal (16,6) while the gap is unknown, and reachable
-   with a clean bent path once it is sensed as free.
-   ═══════════════════════════════════════════════════ */
+/* ── drawing ── */
+const mix = (a, b, t) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v)*t)).join(',')})`;
+function words(x, s, px, py, font, colour, align){
+  x.font = font + ' Arial,Helvetica,sans-serif'; x.fillStyle = colour; x.textAlign = align || 'center'; x.textBaseline = 'middle';
+  x.fillText(s, px, py);
+}
+function paint(x, code, i, top){
+  const px = LEFT + col(i)*CELL, py = (ROWS - 1 - row(i))*CELL, kind = code[0];
+  const fill = s => { x.fillStyle = s; x.fillRect(px, py, CELL, CELL); };
+  if(kind === 'a' || kind === 'b'){         // a shell of the least fixed point, with its index
+    const n = +code.slice(1), t = Math.min(1, n/top);
+    fill(kind === 'a' ? mix(C.satNear, C.satFar, t) : mix(C.altNear, C.altFar, t));
+    words(x, n, px + CELL/2, py + CELL/2 + .5, '9px', t < .4 ? '#fff' : '#2A3B47');
+  } else if(kind === '?'){
+    fill(C.unk);
+    x.save(); x.beginPath(); x.rect(px, py, CELL, CELL); x.clip();
+    x.strokeStyle = C.hatch; x.lineWidth = .8; x.beginPath();
+    for(let k = -CELL; k < CELL; k += 5.5){ x.moveTo(px + k, py + CELL); x.lineTo(px + k + CELL, py); }
+    x.stroke(); x.restore();
+  } else if(kind === 'D'){                  // in both sets
+    fill(FLAT.x); x.fillStyle = FLAT.y;
+    x.beginPath(); x.moveTo(px + CELL, py); x.lineTo(px + CELL, py + CELL); x.lineTo(px, py + CELL); x.fill();
+  } else if(kind === 'X'){                  // about to be removed
+    fill('#F6E3DC'); x.strokeStyle = '#B4441A'; x.lineWidth = 1.2; x.beginPath();
+    x.moveTo(px + 7, py + 7); x.lineTo(px + 15, py + 15); x.moveTo(px + 15, py + 7); x.lineTo(px + 7, py + 15); x.stroke();
+  } else fill(FLAT[kind]);
+}
+function ground(x, a, b, f, top){
+  x.clearRect(0, 0, W, H);
+  ALL.forEach(i => {
+    if(a[i] === b[i] || f >= 1){ paint(x, b[i], i, top); return; }
+    paint(x, a[i], i, top); x.globalAlpha = f; paint(x, b[i], i, top); x.globalAlpha = 1;
+  });
+  x.strokeStyle = 'rgba(20,20,20,.16)'; x.lineWidth = .5; x.beginPath();
+  for(let c = 0; c <= COLS; c++){ x.moveTo(LEFT + c*CELL, 0); x.lineTo(LEFT + c*CELL, ROWS*CELL); }
+  for(let r = 0; r <= ROWS; r++){ x.moveTo(LEFT, r*CELL); x.lineTo(LEFT + COLS*CELL, r*CELL); }
+  x.stroke();
+  for(let c = 0; c < COLS; c += 2) words(x, c, X(c), ROWS*CELL + 9, '9px', '#666');
+  for(let r = 0; r < ROWS; r += 2) words(x, r, LEFT - 5, Y(r), '9px', '#666', 'right');
+}
+function along(p, s){                       // the point s steps along a path of cells
+  s = Math.max(0, Math.min(p.length - 1, s));
+  const k = Math.floor(s), a = p[k], b = p[Math.min(k + 1, p.length - 1)], f = s - k;
+  return [X(col(a)) + (X(col(b)) - X(col(a)))*f, Y(row(a)) + (Y(row(b)) - Y(row(a)))*f];
+}
+function trail(x, p, s, colour, width, dash){
+  if(s <= 0) return;
+  s = Math.min(s, p.length - 1);
+  x.save(); x.strokeStyle = colour; x.lineWidth = width || 3; x.lineCap = x.lineJoin = 'round'; if(dash) x.setLineDash(dash);
+  x.beginPath(); x.moveTo(...along(p, 0));
+  for(let k = 1; k <= Math.floor(s); k++) x.lineTo(...along(p, k));
+  x.lineTo(...along(p, s));
+  if(!dash){ x.lineWidth += 2.4; x.strokeStyle = 'rgba(255,255,255,.85)'; x.stroke(); x.lineWidth -= 2.4; x.strokeStyle = colour; }
+  x.stroke(); x.restore();
+}
+function robot(x, p, colour, name){
+  x.beginPath(); x.arc(p[0], p[1], 7.4, 0, 7); x.fillStyle = '#fff'; x.fill();
+  x.beginPath(); x.arc(p[0], p[1], 6.2, 0, 7); x.fillStyle = colour; x.fill();
+  if(name) words(x, name, p[0], p[1] + .5, 'bold 9px', '#fff');
+}
+function ring(x, p, radius, colour, alpha, dash){
+  x.save(); x.beginPath(); x.rect(LEFT, 0, COLS*CELL, ROWS*CELL); x.clip();
+  x.globalAlpha = alpha; x.strokeStyle = colour; x.lineWidth = 1.5; if(dash) x.setLineDash(dash);
+  x.beginPath(); x.arc(p[0], p[1], Math.max(0, radius), 0, 7); x.stroke(); x.restore();
+}
+
+/* ── the player ── */
+const still = window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+const ends = [];
+window.addEventListener('beforeprint', () => ends.forEach(f => f()));
+function play(ids, fig){                    // fig: last, ms(k), draw(contexts, k, f, p), label(k)
+  const els = ids.map(i => document.getElementById(i));
+  if(els.some(e => !e)) return;
+  const xs = els.map(e => { e.width = 2*W; e.height = 2*H; const x = e.getContext('2d'); x.scale(2, 2); return x; });
+  const box = els[0].closest('figure'), text = box.querySelector('.step-lbl'), bar = box.querySelector('input');
+  const go = box.querySelector('[data-do=play]'), again = box.querySelector('[data-do=again]');
+  let k = still ? fig.last : 0, t0 = 0, on = !still, seen = false, id = 0, said = '';
+  bar.max = fig.last;
+  function show(p){                         // p runs evenly from state k-1 to state k, f eases in and out
+    fig.draw(xs, k, p*p*(3 - 2*p), p);
+    const s = fig.label(k);
+    if(s !== said) text.textContent = said = s;
+    bar.value = k;
+  }
+  function loop(now){
+    id = 0;
+    if(!on || !seen) return;
+    if(!t0) t0 = now;
+    const t = now - t0, ms = fig.ms(k);
+    show(Math.min(1, t/ms));
+    if(t >= ms + (k === fig.last ? HOLD : 0)){ k = k === fig.last ? 0 : k + 1; t0 = now; }
+    id = requestAnimationFrame(loop);
+  }
+  function run(){ if(on && seen && !id){ t0 = 0; id = requestAnimationFrame(loop); } }
+  function set(v){ on = v; go.textContent = on ? 'pause' : 'play'; if(on) run(); else show(1); }
+  go.onclick = () => { if(!on) k = k === fig.last ? 0 : k + 1; set(!on); };
+  again.onclick = () => { k = 0; t0 = 0; set(true); };
+  bar.oninput = () => { k = +bar.value; set(false); };
+  ends.push(() => { k = fig.last; set(false); });
+  show(1); go.textContent = on ? 'pause' : 'play';
+  if('IntersectionObserver' in window)
+    new IntersectionObserver(e => { seen = e[e.length-1].isIntersecting; run(); }, {threshold:.25}).observe(els[0]);
+  else { seen = true; run(); }
+}
+const sub = n => String(n).replace(/\d/g, d => '₀₁₂₃₄₅₆₇₈₉'[d]);
+const before = (S, k) => S[Math.max(0, Math.min(k - 1, S.length - 1))], now = (S, k) => S[Math.min(k, S.length - 1)];
+
+/* A gap that has to be sensed: the wavefront stops at it, a sensing event
+   opens it, the wavefront goes on and the path is read off the shells. */
+function gap(w, goal, start, side){
+  const cells = ALL.filter(i => w[i] === '?'), open = w.map(ch => ch === '?' ? '.' : ch);
+  const d1 = wave(w, [goal], known), d2 = wave(open, [goal], known), path = descend(d2, start);
+  const n1 = Math.max(...d1), fresh = d2.filter((d, i) => d >= 0 && d1[i] < 0), first = Math.min(...fresh);
+  const sense = n1 + 1, walk = sense + Math.max(...fresh) - first + 1, last = walk + path.length - 1, top = Math.max(...d2);
+  const S = Array.from({length: walk + 1}, (_, k) => ALL.map(i => {
+    if(i === goal) return 'G';
+    if(d1[i] >= 0) return d1[i] <= k ? 'a' + d1[i] : w[i];
+    return k > sense && d2[i] >= 0 && d2[i] - first < k - sense ? 'a' + d2[i] : k >= sense ? open[i] : w[i];
+  }));
+  const mean = f => cells.reduce((s, i) => s + f(i), 0)/cells.length, mid = [mean(i => X(col(i))), mean(i => Y(row(i)))];
+  return { n1, sense, walk, last, path, first,
+    ms: k => k === sense ? 1100 : k > walk ? 230 : 150,
+    draw(x, k, f, p){
+      ground(x, before(S, k), now(S, k), k > walk ? 1 : f, top);
+      if(k >= sense) ring(x, mid, side*CELL*(k === sense ? p : 1), '#555', .9, [3,3]);
+      const s = k > walk ? k - walk - 1 + p : 0;
+      trail(x, path, s, C.path); robot(x, along(path, s), C.path);
+    },
+    halted(x, k, f){
+      ground(x, S[Math.max(0, Math.min(k - 1, n1))], S[Math.min(k, n1)], k > n1 ? 1 : f, top);
+      robot(x, along(path, 0), C.path);
+    } };
+}
+
+/* extraction of a plan in three phases */
 (function(){
-  const ctx=initCanvas('cv-pathbuild'); if(!ctx)return;
-
-  const ROBOT_C=2, ROBOT_R=6;
-  const GOAL_C=16, GOAL_R=6;
-  const GAP_ROWS=[3,4]; // the unknown gap in the dividing wall, at col 9
-
-  function makeBase(){
-    const g=makeG(C.FREE);
-    for(let c=0;c<COLS;c++){g[0][c]=C.OCC;g[ROWS-1][c]=C.OCC;}
-    for(let r=0;r<ROWS;r++){g[r][0]=C.OCC;g[r][COLS-1]=C.OCC;}
-    // single dividing wall, col 9, full height, with the unknown gap embedded
-    for(let r=1;r<=11;r++) g[r][9] = GAP_ROWS.includes(r) ? C.UNK : C.OCC;
-    // a second, unrelated obstacle purely for visual texture
-    for(let r=8;r<=10;r++) g[r][13]=C.OCC;
-    g[GOAL_R][GOAL_C]=C.GOAL1;
-    return g;
-  }
-
-  // Phase 1: unknown gap treated as blocked
-  const gBase=makeBase();
-  const phase1=bfsShellsFrom(gBase, GOAL_C, GOAL_R, false);
-
-  // Phase 2: gap sensed and revealed free
-  const gRevealed=makeBase();
-  GAP_ROWS.forEach(r => gRevealed[r][9]=C.FREE);
-  const phase2=bfsShellsFrom(gRevealed, GOAL_C, GOAL_R, false);
-
-  const satSet1=new Set(phase1.shells.flat().map(([c,r])=>`${c},${r}`));
-  const newShells=[];
-  for(const shell of phase2.shells){
-    const novel=shell.filter(([c,r])=>!satSet1.has(`${c},${r}`));
-    if(novel.length) newShells.push(novel);
-  }
-
-  const PATH=extractPath(phase2.dist, ROBOT_C, ROBOT_R, GOAL_C, GOAL_R);
-
-  const PHASE1_END=phase1.shells.length;
-  const SENSE_FRAME=PHASE1_END;
-  const PHASE2_START=SENSE_FRAME+1;
-  const PHASE2_END=PHASE2_START+newShells.length;
-  const PATH_START=PHASE2_END;
-  const TOTAL=PATH_START+PATH.length+1;
-
-  let frame=0, animTimer=null;
-  const STEP_MS=140, SENSE_HOLD=950, HOLD_MS=2800;
-
-  const senseX=9*CELL+CELL/2, senseY=(ROWS-1-3.5)*CELL+CELL/2;
-
-  function drawFrame(f){
-    const g=makeBase();
-    const satNow=new Set();
-    let isSenseFrame=false;
-    let pathProgress=0;
-
-    if(f<=PHASE1_END){
-      for(let i=0;i<Math.min(f,phase1.shells.length);i++)
-        phase1.shells[i].forEach(([c,r])=>satNow.add(`${c},${r}`));
-      if(f===SENSE_FRAME) isSenseFrame=true;
-    } else if(f<PATH_START){
-      phase1.shells.flat().forEach(([c,r])=>satNow.add(`${c},${r}`));
-      const nNew=f-PHASE2_START;
-      for(let i=0;i<Math.min(nNew,newShells.length);i++)
-        newShells[i].forEach(([c,r])=>satNow.add(`${c},${r}`));
-      GAP_ROWS.forEach(r => { if(g[r][9]===C.UNK) g[r][9]=C.FREE; });
-    } else {
-      phase2.shells.flat().forEach(([c,r])=>satNow.add(`${c},${r}`));
-      GAP_ROWS.forEach(r => { if(g[r][9]===C.UNK) g[r][9]=C.FREE; });
-      pathProgress=f-PATH_START;
-    }
-
-    for(const k of satNow){
-      const[c,r]=k.split(',').map(Number);
-      if(g[r][c]===C.FREE) g[r][c]=C.SAT;
-    }
-
-    ctx.clearRect(0,0,W,H);
-    for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++) drawCell(ctx,c,r,g[r][c]);
-    drawGridLines(ctx);
-    for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++) if(g[r][c]===C.UNK) drawUnknownGlyph(ctx,c,r);
-
-    if(pathProgress>0){
-      const seg=PATH.slice(0,pathProgress+1);
-      for(let i=0;i<seg.length-1;i++){
-        const[c1,r1]=seg[i],[c2,r2]=seg[i+1];
-        drawArrow(ctx,
-          c1*CELL+CELL/2,(ROWS-1-r1)*CELL+CELL/2,
-          c2*CELL+CELL/2,(ROWS-1-r2)*CELL+CELL/2,
-          C.PATH,3);
-      }
-    }
-
-    if(isSenseFrame||f>SENSE_FRAME){
-      ctx.save();
-      ctx.strokeStyle='#777';ctx.lineWidth=1.1;ctx.setLineDash([3,2]);
-      ctx.beginPath();
-      ctx.arc(senseX,senseY,CELL*2.2,0,Math.PI*2);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      if(isSenseFrame){
-        ctx.font="italic 8.5px Arial,Helvetica,sans-serif";
-        ctx.fillStyle='#555';ctx.textAlign='center';
-        ctx.fillText('E_sense', senseX, senseY-CELL*2.4);
-      }
-      ctx.restore();
-    }
-
-    drawRobot(ctx,ROBOT_C,ROBOT_R);
-
-    const lbl=document.getElementById('step-lbl-pathbuild');
-    if(lbl){
-      if(f<PHASE1_END) lbl.textContent=`Phase 1: µX backward shell S${f} (gap unknown, treated as blocked)`;
-      else if(f===SENSE_FRAME) lbl.textContent='Phase 2: private sensing event resolves the gap';
-      else if(f<PATH_START) lbl.textContent=`Phase 2: wavefront resumes through the gap (S${f-SENSE_FRAME} new shells)`;
-      else if(pathProgress<PATH.length) lbl.textContent=`Phase 3: path step ${pathProgress+1}/${PATH.length-1}`;
-      else lbl.textContent='µX certified path extracted';
-    }
-  }
-
-  function tick(){
-    drawFrame(frame);
-    if(frame>=TOTAL-1){animTimer=setTimeout(()=>{frame=0;tick();},HOLD_MS);return;}
-    const delay=(frame===SENSE_FRAME)?SENSE_HOLD:STEP_MS;
-    frame++;
-    animTimer=setTimeout(tick,delay);
-  }
-  function start(){clearTimeout(animTimer);frame=0;tick();}
-  function stop(){clearTimeout(animTimer);}
-
-  const el=document.getElementById('cv-pathbuild');
-  if('IntersectionObserver'in window){
-    const obs=new IntersectionObserver(e=>{e[0].isIntersecting?start():stop();},{threshold:.2});
-    obs.observe(el);
-  }else{start();}
-  document.getElementById('btn-reset-pathbuild').onclick=()=>{stop();start();};
+  const w = box(box(box(floor(), 9, 9, 1, 11, '#'), 13, 13, 8, 10, '#'), 9, 9, 3, 4, '?');
+  const g = gap(w, at(16,6), at(2,6), 2.2), steps = g.path.length - 1;
+  play(['cv-pathbuild'], { last: g.last, ms: g.ms, draw: ([x], k, f, p) => g.draw(x, k, f, p),
+    label: k => k <= g.n1 ? `Phase 1: µX backward shell X${sub(k)} (gap unknown, treated as blocked)`
+      : k === g.sense ? 'Phase 2: private sensing event resolves the gap'
+      : k <= g.walk ? `Phase 2: wavefront resumes through the gap, shell X${sub(g.first + k - g.sense - 1)}`
+      : k < g.last ? `Phase 3: path step ${k - g.walk}/${steps}` : `µX certified path extracted, ${steps} steps` });
 })();
 
-
-/* ═══════════════════════════════════════════════════
-   MAP 1: Branching µX/µY, two goals, non-linear plan
-   FIXED: this previously recomputed the same full reachable zone on every
-   frame while the label claimed a growing wavefront, so it never actually
-   animated. Now both goals expand shell-by-shell, frame by frame, and the
-   branch arrows + junction are only drawn once both fixed points settle.
-   Geometry (junction at col 4, branches up/down) was already verified
-   correct by BFS/adjacency check, so it is unchanged.
-   ═══════════════════════════════════════════════════ */
+/* two goals, one fixed point, a plan that branches */
+const lanes = box(box(floor(), 1, 16, 7, 7, '#'), 1, 16, 5, 5, '#');
+lanes[at(4,7)] = lanes[at(4,5)] = '.';
+const GA = at(16,10), GB = at(16,3), FORK = at(4,6), dA = wave(lanes, [GA], known), dB = wave(lanes, [GB], known);
+const stem = descend(wave(lanes, [FORK], known), at(2,6)), armA = descend(dA, FORK), armB = descend(dB, FORK);
+const MOVES = stem.length - 1 + Math.max(armA.length, armB.length) - 1;
 (function(){
-  const ctx=initCanvas('cv-branch'); if(!ctx)return;
-
-  function makeGrid(){
-    const g=makeG(C.FREE);
-    for(let c=0;c<COLS;c++){g[0][c]=C.OCC;g[ROWS-1][c]=C.OCC;}
-    for(let r=0;r<ROWS;r++){g[r][0]=C.OCC;g[r][COLS-1]=C.OCC;}
-    // wall row 7, cols 1-16, gap at col 4 (junction)
-    for(let c=1;c<=16;c++) if(c!==4) g[7][c]=C.OCC;
-    // wall row 5, cols 1-16, gap at col 4 (junction)
-    for(let c=1;c<=16;c++) if(c!==4) g[5][c]=C.OCC;
-    g[10][16]=C.GOAL1;
-    g[3][16]=C.GOAL2;
-    return g;
-  }
-
-  const ROBOT_C=2, ROBOT_R=6;
-  const SHARED = [[2,6],[3,6],[4,6]];
-  const BRANCH_TOP = [[4,6],[4,7],[4,8],[4,9],[4,10],[5,10],[6,10],[7,10],[8,10],[9,10],[10,10],[11,10],[12,10],[13,10],[14,10],[15,10],[16,10]];
-  const BRANCH_BOT = [[4,6],[4,5],[4,4],[4,3],[5,3],[6,3],[7,3],[8,3],[9,3],[10,3],[11,3],[12,3],[13,3],[14,3],[15,3],[16,3]];
-
-  const gridStatic = makeGrid();
-  const top = bfsShellsFrom(gridStatic, 16, 10, false);
-  const bot = bfsShellsFrom(gridStatic, 16, 3, false);
-  const maxShells = Math.max(top.shells.length, bot.shells.length);
-  const HOLD_FRAMES = 6; // extra frames at the end to show the settled fixed point + arrows
-  const TOTAL = maxShells + HOLD_FRAMES;
-
-  let frame=0, animTimer=null;
-  const STEP_MS=420, HOLD_MS=2800;
-
-  function drawFrame(f){
-    const g=makeGrid();
-    const sat1=new Set(), sat2=new Set();
-    for(let i=0;i<Math.min(f+1,top.shells.length);i++) top.shells[i].forEach(([c,r])=>sat1.add(`${c},${r}`));
-    for(let i=0;i<Math.min(f+1,bot.shells.length);i++) bot.shells[i].forEach(([c,r])=>sat2.add(`${c},${r}`));
-
-    for(let r=1;r<ROWS-1;r++) for(let c=1;c<COLS-1;c++){
-      if(g[r][c]!==C.FREE) continue;
-      const k=`${c},${r}`;
-      const in1=sat1.has(k), in2=sat2.has(k);
-      if(in1&&in2) g[r][c]='#7a8a86';      // overlap: shared approach
-      else if(in1)  g[r][c]='#5aa8d4';      // µX only (upper, lighter blue tint)
-      else if(in2)  g[r][c]='#b894d4';      // µY only (lower, lighter purple tint)
-    }
-
-    renderGrid(ctx,g,[]);
-
-    const settled = f>=maxShells-1;
-    if(settled){
-      for(let i=0;i<SHARED.length-1;i++){
-        const[c1,r1]=SHARED[i],[c2,r2]=SHARED[i+1];
-        drawArrow(ctx,c1*CELL+CELL/2,(ROWS-1-r1)*CELL+CELL/2,
-                     c2*CELL+CELL/2,(ROWS-1-r2)*CELL+CELL/2,C.PATH,3);
-      }
-      for(let i=0;i<BRANCH_TOP.length-1;i++){
-        const[c1,r1]=BRANCH_TOP[i],[c2,r2]=BRANCH_TOP[i+1];
-        drawArrow(ctx,c1*CELL+CELL/2,(ROWS-1-r1)*CELL+CELL/2,
-                     c2*CELL+CELL/2,(ROWS-1-r2)*CELL+CELL/2,C.SAT,2.5);
-      }
-      for(let i=0;i<BRANCH_BOT.length-1;i++){
-        const[c1,r1]=BRANCH_BOT[i],[c2,r2]=BRANCH_BOT[i+1];
-        drawArrow(ctx,c1*CELL+CELL/2,(ROWS-1-r1)*CELL+CELL/2,
-                     c2*CELL+CELL/2,(ROWS-1-r2)*CELL+CELL/2,C.GOAL2,2.5);
-      }
-      ctx.save();
-      ctx.font="italic 8.5px Arial,Helvetica,sans-serif";
-      ctx.textAlign='left';
-      ctx.fillStyle=C.SAT;
-      ctx.fillText('R₁ (µX)',5*CELL,(ROWS-1-9)*CELL-3);
-      ctx.fillStyle=C.GOAL2;
-      ctx.fillText('R₂ (µY)',5*CELL,(ROWS-1-4)*CELL-3);
-      ctx.fillStyle=C.PATH;
-      ctx.fillText('shared',1*CELL+4,(ROWS-1-6)*CELL-4);
-      ctx.fillStyle='#333';ctx.textAlign='center';
-      ctx.fillText('junction',4*CELL+CELL/2,(ROWS-1-6)*CELL+CELL+12);
-      ctx.restore();
-    }
-
-    drawRobot(ctx,ROBOT_C,ROBOT_R);
-
-    const lbl=document.getElementById('step-lbl-branch');
-    if(lbl){
-      lbl.textContent = settled
-        ? 'µX ∧ µY = fixed point · branching plan extracted'
-        : `S${f}: backward wavefront from both goals`;
-    }
-  }
-
-  function tick(){
-    drawFrame(frame);
-    if(frame>=TOTAL-1){animTimer=setTimeout(()=>{frame=0;tick();},HOLD_MS);return;}
-    frame++;
-    animTimer=setTimeout(tick,STEP_MS);
-  }
-  function start(){clearTimeout(animTimer);frame=0;tick();}
-  function stop(){clearTimeout(animTimer);}
-
-  const el=document.getElementById('cv-branch');
-  if('IntersectionObserver'in window){
-    const obs=new IntersectionObserver(e=>{e[0].isIntersecting?start():stop();},{threshold:.2});
-    obs.observe(el);
-  }else{start();}
-  document.getElementById('btn-reset-branch').onclick=()=>{stop();start();};
+  const d = wave(lanes, [GA, GB], known), n = Math.max(...d);
+  const S = Array.from({length: n + 1}, (_, k) => ALL.map(i => i === GA ? 'G' : i === GB ? 'H'
+    : d[i] >= 0 && d[i] <= k ? (dA[i] <= dB[i] ? 'a' : 'b') + d[i] : lanes[i]));
+  play(['cv-branch'], { last: n + MOVES, ms: k => k <= n ? 170 : 230,
+    draw([x], k, f, p){
+      ground(x, before(S, k), now(S, k), k > n ? 1 : f, n);
+      const s = k > n ? k - n - 1 + p : 0, t = s - (stem.length - 1);
+      trail(x, armA, t, C.path); trail(x, armB, t, C.path); trail(x, stem, s, C.path);
+      robot(x, along(stem, 0), C.path);
+    },
+    label: k => k <= n ? `X${sub(k)}: backward wavefront from both goals` : k < n + MOVES ? 'Plan tree: one branch for each goal' : 'µX fixed point reached, branching plan extracted' });
 })();
 
-
-/* ═══════════════════════════════════════════════════
-   MAP 2: Sensing-blocked µX, before/after pair
-   Geometry and hardcoded path verified correct by BFS + adjacency check
-   (row-7 wall gap at cols 8–9, unknown rows 4–6 sit just above it). Logic
-   unchanged, only restyled to the new palette and given the "?" glyph.
-   ═══════════════════════════════════════════════════ */
+/* the same map before and after a sensing event */
 (function(){
-  const ctxB=initCanvas('cv-sense-before'), ctxA=initCanvas('cv-sense-after');
-  if(!ctxB||!ctxA) return;
-
-  const ROBOT_C=5, ROBOT_R=3;
-  const GOAL_C=14, GOAL_R=9;
-
-  function makeBase(){
-    const g=makeG(C.FREE);
-    for(let c=0;c<COLS;c++){g[0][c]=C.OCC;g[ROWS-1][c]=C.OCC;}
-    for(let r=0;r<ROWS;r++){g[r][0]=C.OCC;g[r][COLS-1]=C.OCC;}
-    for(let c=1;c<=16;c++) if(c!==8&&c!==9) g[7][c]=C.OCC;
-    for(let r=4;r<=6;r++) for(let c=8;c<=9;c++) g[r][c]=C.UNK;
-    g[GOAL_R][GOAL_C]=C.GOAL1;
-    return g;
-  }
-
-  function bfsBack(g){
-    const vis=Array.from({length:ROWS},()=>new Uint8Array(COLS));
-    vis[GOAL_R][GOAL_C]=1;
-    const q=[[GOAL_R,GOAL_C]];
-    const sat=new Set([`${GOAL_C},${GOAL_R}`]);
-    while(q.length){
-      const[r,c]=q.shift();
-      for(const[dr,dc] of [[-1,0],[1,0],[0,-1],[0,1]]){
-        const nr=r+dr, nc=c+dc;
-        if(nr<0||nr>=ROWS||nc<0||nc>=COLS||vis[nr][nc]) continue;
-        const cell=g[nr][nc];
-        if(cell===C.FREE||cell===C.GOAL1){
-          vis[nr][nc]=1; sat.add(`${nc},${nr}`); q.push([nr,nc]);
-        }
-      }
-    }
-    return sat;
-  }
-
-  // ── Before ──
-  {
-    const g=makeBase();
-    const sat=bfsBack(g);
-    for(let r=1;r<ROWS-1;r++) for(let c=1;c<COLS-1;c++){
-      if(g[r][c]===C.FREE&&sat.has(`${c},${r}`)) g[r][c]=C.SAT;
-    }
-    renderGrid(ctxB,g,[{col:ROBOT_C,row:ROBOT_R}]);
-  }
-
-  // ── After ──
-  {
-    const g=makeBase();
-    for(let r=4;r<=6;r++) for(let c=8;c<=9;c++) g[r][c]=C.FREE;
-    const sat=bfsBack(g);
-    for(let r=1;r<ROWS-1;r++) for(let c=1;c<COLS-1;c++){
-      if(g[r][c]===C.FREE&&sat.has(`${c},${r}`)) g[r][c]=C.SAT;
-    }
-    renderGrid(ctxA,g,[{col:ROBOT_C,row:ROBOT_R}]);
-
-    const path=[
-      [5,3],[6,3],[7,3],[8,3],
-      [8,4],[8,5],[8,6],[8,7],
-      [8,8],[9,8],[10,8],[11,8],[12,8],[13,8],[14,8],[14,9]
-    ];
-    for(let i=0;i<path.length-1;i++){
-      const[c1,r1]=path[i],[c2,r2]=path[i+1];
-      drawArrow(ctxA,c1*CELL+CELL/2,(ROWS-1-r1)*CELL+CELL/2,
-                     c2*CELL+CELL/2,(ROWS-1-r2)*CELL+CELL/2,C.PATH,2.5);
-    }
-    ctxA.save();
-    ctxA.strokeStyle='#777'; ctxA.lineWidth=1; ctxA.setLineDash([3,2]);
-    ctxA.beginPath();
-    ctxA.arc(8.5*CELL,(ROWS-1-5)*CELL+CELL/2,CELL*1.6,0,Math.PI*2);
-    ctxA.stroke();
-    ctxA.setLineDash([]);
-    ctxA.restore();
-  }
+  const w = box(box(box(floor(), 1, 16, 7, 7, '#'), 8, 9, 7, 7, '.'), 8, 9, 4, 6, '?');
+  const g = gap(w, at(14,9), at(5,3), 2.1);
+  play(['cv-sense-before', 'cv-sense-after'], { last: g.last, ms: g.ms,
+    draw([x, y], k, f, p){ g.halted(x, k, f); g.draw(y, k, f, p); },
+    label: k => k <= g.n1 ? `Shell X${sub(k)}, the same on both maps` : k === g.sense ? 'Sensing event at the corridor: its cells are revealed free'
+      : k <= g.walk ? `Shell X${sub(g.first + k - g.sense - 1)} on the right, no further shell on the left`
+      : k < g.last ? `Path step ${k - g.walk}/${g.path.length - 1}` : 'Goal reachable only after the sensing event' });
 })();
 
-
-/* ═══════════════════════════════════════════════════
-   MAP 3: Dual-branch patrol (µX ∧ µY), static
-   Geometry identical to (and shares the verified arrays from) Map 1.
-   Restyled only.
-   ═══════════════════════════════════════════════════ */
+/* two fixed points in conjunction, two robots */
 (function(){
-  const ctx=initCanvas('cv-dual'); if(!ctx)return;
-
-  const g = makeG(C.FREE);
-  for(let c=0;c<COLS;c++){g[0][c]=C.OCC;g[ROWS-1][c]=C.OCC;}
-  for(let r=0;r<ROWS;r++){g[r][0]=C.OCC;g[r][COLS-1]=C.OCC;}
-  for(let c=1;c<=16;c++) if(c!==4) g[7][c]=C.OCC;
-  for(let c=1;c<=16;c++) if(c!==4) g[5][c]=C.OCC;
-  g[10][16]=C.GOAL1;
-  g[3][16]=C.GOAL2;
-
-  function bfsFrom(goalR,goalC){
-    const vis=Array.from({length:ROWS},()=>new Uint8Array(COLS));
-    vis[goalR][goalC]=1;
-    const q=[[goalR,goalC]];
-    const sat=new Set([`${goalC},${goalR}`]);
-    while(q.length){
-      const[r,c]=q.shift();
-      for(const[dr,dc] of [[-1,0],[1,0],[0,-1],[0,1]]){
-        const nr=r+dr, nc=c+dc;
-        if(nr<0||nr>=ROWS||nc<0||nc>=COLS||vis[nr][nc]) continue;
-        if(g[nr][nc]===C.OCC) continue;
-        vis[nr][nc]=1; sat.add(`${nc},${nr}`); q.push([nr,nc]);
-      }
-    }
-    return sat;
-  }
-
-  const sat1=bfsFrom(10,16);
-  const sat2=bfsFrom(3,16);
-
-  for(let r=1;r<ROWS-1;r++) for(let c=1;c<COLS-1;c++){
-    if(g[r][c]!==C.FREE) continue;
-    const k=`${c},${r}`;
-    const in1=sat1.has(k), in2=sat2.has(k);
-    if(in1&&in2)      g[r][c]='#7a8a86';
-    else if(in1)      g[r][c]='#5aa8d4';
-    else if(in2)      g[r][c]='#b894d4';
-  }
-
-  renderGrid(ctx,g,[]);
-
-  const SHARED=[[2,6],[3,6],[4,6]];
-  const BRANCH_TOP=[[4,6],[4,7],[4,8],[4,9],[4,10],
-                    [5,10],[6,10],[7,10],[8,10],[9,10],[10,10],
-                    [11,10],[12,10],[13,10],[14,10],[15,10],[16,10]];
-  const BRANCH_BOT=[[4,6],[4,5],[4,4],[4,3],
-                    [5,3],[6,3],[7,3],[8,3],[9,3],[10,3],
-                    [11,3],[12,3],[13,3],[14,3],[15,3],[16,3]];
-
-  for(let i=0;i<SHARED.length-1;i++){
-    const[c1,r1]=SHARED[i],[c2,r2]=SHARED[i+1];
-    drawArrow(ctx,c1*CELL+CELL/2,(ROWS-1-r1)*CELL+CELL/2,
-                 c2*CELL+CELL/2,(ROWS-1-r2)*CELL+CELL/2,C.PATH,3);
-  }
-  for(let i=0;i<BRANCH_TOP.length-1;i++){
-    const[c1,r1]=BRANCH_TOP[i],[c2,r2]=BRANCH_TOP[i+1];
-    drawArrow(ctx,c1*CELL+CELL/2,(ROWS-1-r1)*CELL+CELL/2,
-                 c2*CELL+CELL/2,(ROWS-1-r2)*CELL+CELL/2,C.SAT,2.5);
-  }
-  for(let i=0;i<BRANCH_BOT.length-1;i++){
-    const[c1,r1]=BRANCH_BOT[i],[c2,r2]=BRANCH_BOT[i+1];
-    drawArrow(ctx,c1*CELL+CELL/2,(ROWS-1-r1)*CELL+CELL/2,
-                 c2*CELL+CELL/2,(ROWS-1-r2)*CELL+CELL/2,C.GOAL2,2.5);
-  }
-
-  drawRobot(ctx,2,6);
-
-  ctx.save();
-  ctx.font="italic 8.5px Arial,Helvetica,sans-serif";
-  ctx.textAlign='left';
-  ctx.fillStyle=C.SAT;
-  ctx.fillText('R₁ (µX)', 5*CELL, (ROWS-1-9)*CELL-2);
-  ctx.fillStyle=C.GOAL2;
-  ctx.fillText('R₂ (µY)', 5*CELL, (ROWS-1-4)*CELL-2);
-  ctx.fillStyle=C.PATH;
-  ctx.fillText('shared', 1*CELL+3, (ROWS-1-6)*CELL-3);
-  ctx.fillStyle='#555'; ctx.textAlign='center';
-  ctx.fillText('junction', 4*CELL+CELL/2, (ROWS-1-6)*CELL+CELL+12);
-  ctx.restore();
+  const n = Math.max(...dA, ...dB), last = n + MOVES, p1 = stem.concat(armA.slice(1)), p2 = stem.concat(armB.slice(1));
+  const S = Array.from({length: n + 1}, (_, k) => ALL.map(i => {
+    const a = dA[i] >= 0 && dA[i] <= k, b = dB[i] >= 0 && dB[i] <= k;
+    return i === GA ? 'G' : i === GB ? 'H' : a && b ? 'D' : a ? 'x' : b ? 'y' : lanes[i];
+  }));
+  play(['cv-dual'], { last, ms: k => k <= n ? 150 : 260,
+    draw([x], k, f, p){
+      ground(x, before(S, k), now(S, k), k > n ? 1 : f, n);
+      const s = k > n ? k - n - 1 + p : 0, a = along(p1, s), b = along(p2, s), e = 5.5*Math.max(0, 1 - Math.max(0, s - stem.length + 1));
+      trail(x, p1, s, C.ring); trail(x, p2, s, C.r2); trail(x, stem, s, C.path);
+      if(k >= n){ x.beginPath(); x.arc(X(col(FORK)), Y(row(FORK)), 4, 0, 7); x.fillStyle = C.path; x.fill(); }
+      robot(x, [a[0], a[1] - e], C.ring, '1'); robot(x, [b[0], b[1] + e], C.r2, '2');
+    },
+    label: k => k < n ? `Shell ${k} of µX and of µY` : k === n ? 'Both fixed points reached: the start satisfies µX ∧ µY'
+      : k - n < stem.length ? 'Common prefix of the plan' : k < last ? 'R₁ follows the µX branch, R₂ the µY branch' : 'Both conjuncts satisfied' });
 })();
 
-
-/* ═══════════════════════════════════════════════════
-   MAP 4: νX safety, greatest fixed point
-   FIXED: the old erosion rule ("remove a safe cell if it touches an
-   unknown cell OR a just-removed cell", repeated to a fixpoint) cascades
-   through this map's connected free region and converges to ZERO safe
-   cells, verified 105 -> 0 over 6 iterations, i.e. it silently drew
-   nothing. Replaced with a bounded 2-round erosion: a safety margin
-   around each unknown region, which is still an iterative fixed-point
-   computation but settles on a non-empty, legible safe core with a
-   visible frontier.
-   ═══════════════════════════════════════════════════ */
+/* the greatest fixed point of known_free ∧ □X: the region closed off by the
+   wall at column 6 survives, the region open to the unknown is expelled */
 (function(){
-  const ctx=initCanvas('cv-safe'); if(!ctx)return;
-
-  const g = makeG(C.FREE);
-  for(let c=0;c<COLS;c++){g[0][c]=C.OCC;g[ROWS-1][c]=C.OCC;}
-  for(let r=0;r<ROWS;r++){g[r][0]=C.OCC;g[r][COLS-1]=C.OCC;}
-  for(let r=4;r<=7;r++) g[r][6]=C.OCC;
-  for(let c=6;c<=10;c++) g[4][c]=C.OCC;
-  for(let r=8;r<=10;r++) g[r][12]=C.OCC;
-  for(let c=12;c<=15;c++) g[8][c]=C.OCC;
-  for(let r=7;r<=11;r++) for(let c=7;c<=11;c++) g[r][c]=C.UNK;
-  for(let r=1;r<=3;r++) for(let c=13;c<=16;c++) g[r][c]=C.UNK;
-  for(let r=9;r<=11;r++) for(let c=13;c<=16;c++) g[r][c]=C.UNK;
-  for(let r=1;r<=2;r++) for(let c=1;c<=4;c++) g[r][c]=C.UNK;
-
-  const ROUNDS = 2; // bounded safety-margin depth around unknown regions
-
-  let safeSet = new Set();
-  for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++)
-    if(g[r][c]===C.FREE) safeSet.add(`${c},${r}`);
-
-  // round 0: seed the frontier with cells touching an unknown region
-  let removedThisRound = new Set();
-  for(const k of safeSet){
-    const[c,r]=k.split(',').map(Number);
-    for(const[dr,dc] of [[-1,0],[1,0],[0,-1],[0,1]]){
-      const nr=r+dr, nc=c+dc;
-      if(nr<0||nr>=ROWS||nc<0||nc>=COLS) continue;
-      if(g[nr][nc]===C.UNK){ removedThisRound.add(k); break; }
-    }
+  const w = floor();
+  box(w, 6, 6, 1, 11, '#'); box(w, 2, 4, 7, 7, '#'); box(w, 3, 3, 2, 4, '#'); box(w, 10, 10, 4, 8, '#');
+  box(w, 13, 16, 8, 11, '?'); box(w, 14, 16, 1, 2, '?');
+  const S = [w.map(ch => ch === '.' ? 'S' : ch)], lost = [];
+  let safe = new Set(ALL.filter(i => w[i] === '.')), edge = null;
+  for(;;){
+    const out = [...safe].filter(i => NB[i].some(j => w[j] !== '#' && !safe.has(j)));
+    edge = edge || new Set(out);
+    out.forEach(i => safe.delete(i)); lost.push(out.length);
+    S.push(ALL.map(i => safe.has(i) ? 'S' : edge.has(i) ? 'F' : out.includes(i) ? 'X' : w[i]));
+    if(!out.length) break;
   }
-  for(const k of removedThisRound) safeSet.delete(k);
-  let frontier = removedThisRound;
-
-  for(let round=1; round<ROUNDS; round++){
-    const next=new Set();
-    for(const k of safeSet){
-      const[c,r]=k.split(',').map(Number);
-      for(const[dr,dc] of [[-1,0],[1,0],[0,-1],[0,1]]){
-        const nr=r+dr, nc=c+dc;
-        if(nr<0||nr>=ROWS||nc<0||nc>=COLS) continue;
-        if(frontier.has(`${nc},${nr}`)){ next.add(k); break; }
-      }
-    }
-    for(const k of next) safeSet.delete(k);
-    frontier = next;
-    if(next.size===0) break;
-  }
-
-  for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++){
-    drawCell(ctx,c,r,
-      g[r][c]===C.FREE
-        ? (safeSet.has(`${c},${r}`) ? C.SAT : C.FREE)
-        : g[r][c]);
-  }
-  drawGridLines(ctx);
-  for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++) if(g[r][c]===C.UNK) drawUnknownGlyph(ctx,c,r);
-
-  // highlight the frontier of the fixed point: safe cells adjacent to a
-  // cell that was eroded away (this map's actual νX boundary).
-  for(const k of safeSet){
-    const[c,r]=k.split(',').map(Number);
-    for(const[dr,dc] of [[-1,0],[1,0],[0,-1],[0,1]]){
-      const nr=r+dr, nc=c+dc;
-      if(nr<0||nr>=ROWS||nc<0||nc>=COLS) continue;
-      const neighborKey=`${nc},${nr}`;
-      const neighborWasFree = g[nr][nc]===C.FREE;
-      if(g[nr][nc]===C.UNK || (neighborWasFree && !safeSet.has(neighborKey))){
-        drawCell(ctx,c,r,C.FRONTIER); break;
-      }
-    }
-  }
-  drawGridLines(ctx);
-  drawRobot(ctx,3,6);
+  const last = S.length - 1;
+  play(['cv-safe'], { last, ms: () => 1100,
+    label: k => k === 0 ? 'S₁: the known free cells' : k === 1 ? `S₂: the frontier, ${lost[0]} cells with an unknown neighbor, is expelled`
+      : k < last ? `S${sub(k + 1)}: ${lost[k-1]} ${lost[k-1] === 1 ? 'cell' : 'cells'} with an expelled successor expelled` : `S${sub(k + 1)} = S${sub(k)}: fixed point νX, ${safe.size} cells`,
+    draw([x], k, f, p){ const q = Math.min(1, 1.8*p); ground(x, before(S, k), S[k], q*q*(3 - 2*q), 1); robot(x, along([at(8,5)], 0), C.path); } });
 })();
 
-/* ═══════════════════════════════════════════════════
-   MAP 5: Multi-agent notify: scouting + public announcement
-   R1 walks to an unknown gap and scouts it. R2 is sitting at a decision
-   point and, lacking that information, can only commit to the long way
-   around (verified 21 steps). Once R1 broadcasts what it found, R2 is
-   informed and commits to the short way (verified 14 steps shorter, 15
-   total). This is the "public announcement" / common-knowledge case from
-   the goal strip, as opposed to Map 0's private sensing.
-   Geometry verified by BFS: R2 unreachable-via-shortcut before notify,
-   21-step detour available throughout; 15-step path available after.
-   ═══════════════════════════════════════════════════ */
+/* exploration until the frontier is empty */
 (function(){
-  const ctx=initCanvas('cv-notify'); if(!ctx)return;
-
-  const R2_C=2, R2_R=6;
-  const GOAL_C=16, GOAL_R=6;
-  const R1_START_C=8, R1_START_R=4;
-  const GAP_SHORT=[5,6];   // unknown shortcut gap, col 9, the thing R1 scouts
-  const GAP_LONG=[9,10];   // always-known detour gap, col 9
-  const GAP_SCOUT_C=9, GAP_SCOUT_R=5; // exact cell R1 walks into to resolve it
-
-  function makeBase(){
-    const g=makeG(C.FREE);
-    for(let c=0;c<COLS;c++){g[0][c]=C.OCC;g[ROWS-1][c]=C.OCC;}
-    for(let r=0;r<ROWS;r++){g[r][0]=C.OCC;g[r][COLS-1]=C.OCC;}
-    for(let r=1;r<=11;r++){
-      if(GAP_SHORT.includes(r)) g[r][9]=C.UNK;
-      else if(GAP_LONG.includes(r)) g[r][9]=C.FREE;
-      else g[r][9]=C.OCC;
-    }
-    g[GOAL_R][GOAL_C]=C.GOAL1;
-    return g;
-  }
-
-  const R1_COLOR = C.ROBOT;   // vermillion: scout / mover
-  const R2_COLOR = C.GOAL2;   // purple: second agent (matches R2 convention in maps 1/3)
-  const NOTIFY_COLOR = '#56B4E9'; // sky blue: communication signal, distinct from every fill already in use
-
-  const gUninformed = makeBase();
-  const gInformed = makeBase();
-  GAP_SHORT.forEach(r => gInformed[r][9]=C.FREE);
-
-  // R1's walk to the gap: it intentionally enters the unknown cell to resolve it
-  const r1ToGap = bfsShellsFrom(gUninformed, GAP_SCOUT_C, GAP_SCOUT_R, true);
-  const R1_PATH = extractPath(r1ToGap.dist, R1_START_C, R1_START_R, GAP_SCOUT_C, GAP_SCOUT_R);
-
-  // R2's two plans: long way (always known-safe) and short way (only known after notify)
-  const distLong  = bfsShellsFrom(gUninformed, GOAL_C, GOAL_R, false).dist;
-  const distShort = bfsShellsFrom(gInformed,  GOAL_C, GOAL_R, true).dist;
-  const LONG_PATH  = extractPath(distLong,  R2_C, R2_R, GOAL_C, GOAL_R);
-  const SHORT_PATH = extractPath(distShort, R2_C, R2_R, GOAL_C, GOAL_R);
-
-  const R1_WALK_N = R1_PATH.length;          // frames 0..N-1: R1 walking
-  const SENSE_FRAME = R1_WALK_N;             // R1 has arrived, gap resolves
-  const NOTIFY_START = SENSE_FRAME + 1;
-  const NOTIFY_FRAMES = 6;                   // ring growth frames
-  const MOVE_START = NOTIFY_START + NOTIFY_FRAMES;
-  const MOVE_FRAMES = SHORT_PATH.length;     // frames 0..N-1: R2 walking the shortcut
-  const TOTAL = MOVE_START + MOVE_FRAMES + 1;
-
-  const gapPx = { x:(GAP_SCOUT_C+0.5)*CELL, y:(ROWS-1-GAP_SCOUT_R)*CELL+CELL/2 };
-  const r2Px  = { x:(R2_C+0.5)*CELL, y:(ROWS-1-R2_R)*CELL+CELL/2 };
-  const ringMaxRadius = Math.hypot(gapPx.x-r2Px.x, gapPx.y-r2Px.y) * 1.08;
-
-  let frame=0, animTimer=null;
-  const STEP_MS=260, NOTIFY_STEP_MS=220, HOLD_MS=2900;
-
-  function drawFrame(f){
-    const informed = f>=SENSE_FRAME+1;
-    const g = informed ? gInformed : gUninformed;
-
-    ctx.clearRect(0,0,W,H);
-    for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++) drawCell(ctx,c,r,g[r][c]);
-    drawGridLines(ctx);
-    for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++) if(g[r][c]===C.UNK) drawUnknownGlyph(ctx,c,r);
-
-    // R1 position
-    let r1c=R1_START_C, r1r=R1_START_R;
-    if(f<R1_WALK_N){ [r1c,r1r]=R1_PATH[f]; }
-    else { [r1c,r1r]=R1_PATH[R1_PATH.length-1]; }
-
-    // sensing pulse while R1 is at the gap, just before/at resolution
-    if(f>=SENSE_FRAME-1 && f<=SENSE_FRAME+1){
-      ctx.save();
-      ctx.strokeStyle='#777'; ctx.lineWidth=1.1; ctx.setLineDash([3,2]);
-      ctx.beginPath(); ctx.arc(gapPx.x,gapPx.y,CELL*1.8,0,Math.PI*2); ctx.stroke();
-      ctx.setLineDash([]);
-      if(f===SENSE_FRAME){
-        ctx.font="italic 8.5px Arial,Helvetica,sans-serif";
-        ctx.fillStyle='#555'; ctx.textAlign='center';
-        ctx.fillText('E_sense', gapPx.x, gapPx.y-CELL*2);
-      }
-      ctx.restore();
-    }
-
-    // notify ring expanding from the gap
-    let r2Informed = informed && f>=MOVE_START; // becomes informed only once ring has covered it
-    if(f>=NOTIFY_START && f<MOVE_START){
-      const i = f-NOTIFY_START;
-      const radius = ringMaxRadius*(i+1)/NOTIFY_FRAMES;
-      ctx.save();
-      ctx.strokeStyle=NOTIFY_COLOR; ctx.lineWidth=1.6; ctx.setLineDash([5,4]);
-      ctx.globalAlpha=0.85;
-      ctx.beginPath(); ctx.arc(gapPx.x,gapPx.y,radius,0,Math.PI*2); ctx.stroke();
-      ctx.setLineDash([]); ctx.globalAlpha=1;
-      ctx.font="italic 8.5px Arial,Helvetica,sans-serif";
-      ctx.fillStyle=NOTIFY_COLOR; ctx.textAlign='center';
-      ctx.fillText('notify(gap free)', gapPx.x, gapPx.y-CELL*2);
-      ctx.restore();
-      r2Informed = radius >= Math.hypot(gapPx.x-r2Px.x, gapPx.y-r2Px.y);
-    }
-
-    // R2 position + state
-    let r2c=R2_C, r2r=R2_R, pathDrawn=null, pathColor=C.GOAL2;
-    if(f<MOVE_START){
-      // still deciding: idle at start, "?" thought bubble
-      r2c=R2_C; r2r=R2_R;
-    } else {
-      const step = Math.min(f-MOVE_START, SHORT_PATH.length-1);
-      [r2c,r2r]=SHORT_PATH[step];
-      pathDrawn = SHORT_PATH.slice(0, step+1);
-    }
-
-    if(pathDrawn && pathDrawn.length>1){
-      for(let i=0;i<pathDrawn.length-1;i++){
-        const[c1,r1]=pathDrawn[i],[c2,r2x]=pathDrawn[i+1];
-        drawArrow(ctx, c1*CELL+CELL/2,(ROWS-1-r1)*CELL+CELL/2,
-                       c2*CELL+CELL/2,(ROWS-1-r2x)*CELL+CELL/2, pathColor, 3);
-      }
-    }
-
-    // R1's own short walk-arrows (so its motion reads clearly too)
-    if(f>0 && f<=R1_WALK_N-1){
-      for(let i=0;i<Math.min(f,R1_PATH.length-1);i++){
-        const[c1,r1y]=R1_PATH[i],[c2,r2y]=R1_PATH[i+1];
-        drawArrow(ctx, c1*CELL+CELL/2,(ROWS-1-r1y)*CELL+CELL/2,
-                       c2*CELL+CELL/2,(ROWS-1-r2y)*CELL+CELL/2, R1_COLOR, 2);
-      }
-    }
-
-    drawRobot(ctx, r1c, r1r, R1_COLOR);
-    drawRobot(ctx, r2c, r2r, R2_COLOR);
-
-    // thought / notify bubble above R2
-    ctx.save();
-    ctx.font="bold 10px Arial,Helvetica,sans-serif";
-    ctx.textAlign='center';
-    if(f<MOVE_START){
-      ctx.fillStyle = (f>=NOTIFY_START) ? NOTIFY_COLOR : '#9C958C';
-      ctx.fillText('?', r2c*CELL+CELL/2, (ROWS-1-r2r)*CELL-4);
-    }
-    ctx.restore();
-
-    // agent labels
-    ctx.save();
-    ctx.font="italic 8px Arial,Helvetica,sans-serif"; ctx.textAlign='center';
-    ctx.fillStyle=R1_COLOR; ctx.fillText('R₁ (scout)', r1c*CELL+CELL/2, (ROWS-1-r1r)*CELL+CELL+10);
-    ctx.fillStyle=R2_COLOR; ctx.fillText('R₂', R2_C*CELL+CELL/2, (ROWS-1-R2_R)*CELL+CELL+10+ (f<MOVE_START?0:0));
-    ctx.restore();
-
-    const lbl = document.getElementById('step-lbl-notify');
-    if(lbl){
-      if(f<R1_WALK_N){
-        lbl.textContent = `R₁ moves toward the unknown gap (step ${f+1}/${R1_WALK_N-1})`;
-      } else if(f===SENSE_FRAME){
-        lbl.textContent = 'R₁ scouts the gap: privately resolves blocked(gap)';
-      } else if(f<MOVE_START){
-        lbl.textContent = `R₁ broadcasts: public announcement reaches R₂ (${f-NOTIFY_START+1}/${NOTIFY_FRAMES})`;
-      } else if(f<MOVE_START+MOVE_FRAMES-1){
-        lbl.innerHTML = `\\(C_G(\\neg\\mathit{blocked}(c_{\\mathrm{gap}}))\\) established. R₂ commits to shortcut (step ${f-MOVE_START+1}/${MOVE_FRAMES-1})`;
-        MathJax.typesetPromise([lbl]);
-      } else {
-        lbl.innerHTML = `\\(C_G\\) resolved: 15-step shortcut vs. 21-step detour without notify`;
-        MathJax.typesetPromise([lbl]);
-      }
-    }
-  }
-
-  function tick(){
-    drawFrame(frame);
-    if(frame>=TOTAL-1){ animTimer=setTimeout(()=>{frame=0;tick();},HOLD_MS); return; }
-    const inNotify = frame>=NOTIFY_START && frame<MOVE_START;
-    frame++;
-    animTimer=setTimeout(tick, inNotify?NOTIFY_STEP_MS:STEP_MS);
-  }
-  function start(){ clearTimeout(animTimer); frame=0; tick(); }
-  function stop(){ clearTimeout(animTimer); }
-
-  const el=document.getElementById('cv-notify');
-  if('IntersectionObserver' in window){
-    const obs=new IntersectionObserver(e=>{ e[0].isIntersecting?start():stop(); },{threshold:.2});
-    obs.observe(el);
-  } else { start(); }
-  const btn=document.getElementById('btn-reset-notify');
-  if(btn) btn.onclick=()=>{ stop(); start(); };
+  const w = floor(), RANGE = 3.5;
+  box(w, 6, 6, 1, 7, '#'); box(w, 7, 11, 7, 7, '#'); box(w, 12, 12, 4, 11, '#'); box(w, 1, 3, 8, 8, '#'); box(w, 14, 14, 3, 6, '#');
+  w[at(6,3)] = w[at(10,7)] = w[at(12,9)] = '.';
+  const run = explore(w, at(2,2), RANGE, () => true, 200), route = run.map(s => s.at), last = run.length - 1;
+  const S = run.map(s => { const e = new Set(s.edge); return s.map.map((ch, i) => e.has(i) ? 'F' : ch); });
+  const left = run.map(s => s.map.filter(ch => ch === '?').length);
+  play(['cv-explore'], { last, ms: k => k ? 210 : 900,
+    draw([x], k, f, p){
+      const s = k ? k - 1 + p : 0, here = along(route, s);
+      ground(x, before(S, k), S[k], f, 1);
+      trail(x, route, s, C.path, 1.8); ring(x, here, RANGE*CELL, C.ring, .6, [4,3]); robot(x, here, C.path);
+    },
+    label: k => k < last ? `Step ${k}: ${left[k]} cells unknown, ${run[k].edge.length} on the frontier` : `Frontier empty after ${k} steps: every reachable cell is known` });
 })();
 
-})(); // end canvas IIFE
+/* the positions another robot may have */
+(function(){
+  const w = floor(), RANGE = 4.5;
+  box(w, 6, 6, 1, 4, '#'); box(w, 6, 6, 8, 11, '#'); box(w, 12, 12, 1, 5, '#'); box(w, 12, 12, 9, 11, '#'); box(w, 8, 10, 6, 6, '#');
+  const tour = pts => pts.slice(1).reduce((p, b) => p.concat(descend(wave(w, [at(...b)], known), p[p.length-1]).slice(1)), [at(...pts[0])]);
+  const r1 = tour([[2,6],[9,8],[9,10],[14,8],[14,7],[14,10],[14,3],[14,7],[9,5],[9,2],[3,3]]), r2 = tour([[9,10],[9,9],[10,9],[11,9],[11,8],[11,7],[11,6],[11,5],[10,5],[10,4],[9,4],[9,3],[8,3],[7,3],[7,4],[8,4],[8,5],[7,5],[7,6],[6,6],[6,5],[5,5],[5,6],[4,6],[4,7],[5,7],[6,7],[7,7],[8,7],[8,8],[9,8],[9,7],[10,7]]), S = [], size = [], met = [];
+  let may = new Set([r2[0]]);
+  for(let k = 0; k < Math.min(r1.length, r2.length); k++){
+    if(k) may = new Set([...may].flatMap(i => [i, ...NB[i]]).filter(i => w[i] === '.'));
+    const seen = new Set(view(w, r1[k], RANGE));
+    met.push(seen.has(r2[k]));
+    may = met[k] ? new Set([r2[k]]) : new Set([...may].filter(i => !seen.has(i)));
+    S.push(ALL.map(i => may.has(i) ? 'w' : w[i])); size.push(may.size);
+    if(met[k] && k > 3) break;
+  }
+  const last = S.length - 1;
+  play(['cv-where'], { last, ms: k => k === 0 || k === last ? 900 : 330,
+    draw([x], k, f, p){
+      const s = k ? k - 1 + p : 0, a = along(r1, s), b = along(r2, s);
+      ground(x, before(S, k), S[k], f, 1);
+      ring(x, a, RANGE*CELL, C.ring, .6, [4,3]); robot(x, a, C.path, '1');
+      if(met[k] && p >= 1) robot(x, b, C.r2, '2'); else ring(x, b, 6.4, C.r2, 1, [3,2]);
+    },
+    label: k => met[k] ? `Step ${k}: R₂ in sight, one world left` : `Step ${k}: ${size[k]} positions of R₂ that R₁ cannot tell apart` });
+})();
+
+/* private sensing, then a public announcement */
+(function(){
+  const w = box(box(box(floor(), 9, 9, 1, 11, '#'), 9, 9, 9, 10, '.'), 9, 9, 5, 6, '?'), goal = at(16,6), from2 = at(2,6), spot = at(9,5);
+  w[goal] = 'G';
+  const open = w.map(ch => ch === '?' ? '.' : ch);
+  const p1 = descend(wave(w, [spot], ch => ch !== '#'), at(8,4)), long = descend(wave(w, [goal], known), from2), short = descend(wave(open, [goal], known), from2);
+  const a = p1.length - 1, sense = a + 1, tell = a + 2, last = tell + short.length - 1, reach = 1.05*CELL*Math.hypot(col(spot) - col(from2), row(spot) - row(from2));
+  play(['cv-notify'], { last, ms: k => k === 0 ? 900 : k === sense ? 1100 : k === tell ? 1700 : k < sense ? 420 : 260,
+    draw([x], k, f, p){
+      const s1 = k > a ? a : k ? k - 1 + p : 0, s2 = k > tell ? k - tell - 1 + p : 0, told = k > tell || k === tell && p > .92, me = along(p1, s1), it = along(short, s2);
+      ground(x, k <= sense ? w : open, k < sense ? w : open, f, 1);
+      trail(x, long, 99, told ? '#BDB8B0' : '#77706A', 1.8, [4,4]);
+      trail(x, p1, s1, C.path, 2); trail(x, short, s2, C.r2);
+      if(k === sense) ring(x, me, 1.8*CELL*p, '#555', 1, [3,3]);
+      if(k === tell) [0, .2, .4].forEach(e => { const q = (p - e)/.6; if(q > 0 && q <= 1) ring(x, me, reach*q, C.ring, 1 - .6*q); });
+      robot(x, me, C.path, '1'); robot(x, it, C.r2, '2');
+      if(!told) words(x, '?', it[0], it[1] - 14, 'bold 11px', '#444');
+    },
+    label: k => k <= a ? `R₁ moves toward the unknown gap; R₂ knows only the detour of ${long.length - 1} steps`
+      : k === sense ? 'R₁ scouts the gap: privately resolves blocked(gap)' : k === tell ? 'R₁ broadcasts: public announcement reaches R₂'
+      : k < last ? `The gap is common knowledge: R₂ takes the shortcut, step ${k - tell}/${short.length - 1}` : `Shortcut of ${short.length - 1} steps against a detour of ${long.length - 1}` });
+})();
+
+/* two maps and one announcement */
+(function(){
+  const w = floor(), RANGE = 3.2, LINK = 26, goal = at(15,10);
+  box(w, 9, 9, 1, 11, '#'); w[at(9,6)] = '.';
+  box(w, 3, 5, 4, 4, '#'); box(w, 6, 6, 8, 11, '#'); box(w, 12, 12, 1, 4, '#'); box(w, 13, 15, 8, 8, '#');
+  const A = explore(w, at(2,10), RANGE, i => col(i) < 9, LINK), B = explore(w, at(15,2), RANGE, i => col(i) > 9, LINK);
+  const T = Math.max(A.length, B.length) - 1, ra = A.map(s => s.at), rb = B.map(s => s.at), endA = now(A, T).map, endB = now(B, T).map;
+  const both = endA.map((ch, i) => ch !== '?' ? ch : endB[i]), flag = m => m.map((ch, i) => i === goal && ch !== '?' ? 'G' : ch);
+  const told = m => flag(both.map((ch, i) => m[i] === '?' && ch === '.' ? 'R' : ch)), count = m => m.filter(ch => ch !== '?').length;
+  const plan = descend(wave(both, [goal], known), ra[ra.length-1]), tell = T + 1, last = tell + plan.length - 1;
+  const steps = Array.from({length: T + 1}, (_, k) => [now(A, k).map, now(B, k).map]), n = steps.map(s => s.map(count));
+  const Sa = steps.map(s => flag(s[0])).concat([told(endA)]), Sb = steps.map(s => flag(s[1])).concat([told(endB)]);
+  play(['cv-map-1', 'cv-map-2'], { last, ms: k => k === 0 ? 900 : k === tell ? 1900 : 250,
+    draw([x, y], k, f, p){
+      const g = k > tell ? 1 : k === tell ? Math.max(0, 2*p - 1) : f, s = k > T ? T : k ? k - 1 + p : 0, t = k > tell ? k - tell - 1 + p : 0;
+      const a = t ? along(plan, t) : along(ra, s), b = along(rb, s);
+      ground(x, before(Sa, k), now(Sa, k), g, 1); ground(y, before(Sb, k), now(Sb, k), g, 1);
+      trail(x, ra, s, C.path, 1.6); trail(y, rb, s, C.r2, 1.6); trail(x, plan, t, C.path);
+      if(k === tell) [[x, b, C.r2], [y, a, C.path]].forEach(([z, q, c]) => [0, .25].forEach(e => { const u = (p - e)/.75; if(u > 0 && u <= 1) ring(z, q, 17*CELL*u, c, 1 - .7*u); }));
+      robot(x, a, C.path, '1'); robot(y, b, C.r2, '2');
+      if(k > tell || k === tell && p > .5){ robot(x, b, C.r2, '2'); robot(y, a, C.path, '1'); }
+    },
+    label: k => k <= T ? `Link down, step ${k}: R₁ knows ${n[k][0]} cells, R₂ knows ${n[k][1]}`
+      : k === tell ? 'Link up: the observations are announced and both maps become their union'
+      : k < last ? 'R₁ plans through cells that only R₂ has observed' : 'Goal reached on a map completed by the announcement' });
+})();
+
+})();
 </script>
 <script>
-/* Close the contents menu on Escape or on a click outside it. A <details>
-   stays open otherwise, which is wrong for a menu. */
+/* The lists of demonstrations and reports are read from the menu, which every
+   new page is entered in: a page listed there is listed here. */
+(function(){
+  var panel = document.getElementById('site-contents');
+  function folder(name){
+    var found = null;
+    Array.prototype.forEach.call(panel.children, function(d){
+      var t = d.querySelector(':scope > summary');
+      if(t && t.textContent.trim().indexOf(name) === 0) found = d;
+    });
+    return found;
+  }
+  function el(tag, text, attrs){
+    var e = document.createElement(tag);
+    if(text) e.textContent = text;
+    for(var k in attrs || {}) e.setAttribute(k, attrs[k]);
+    return e;
+  }
+  function fill(name, box){
+    var f = folder(name), table = document.querySelector(box + ' table');
+    if(!f || !table) return;
+    f.querySelectorAll('.nav-folder').forEach(function(g){
+      var body = el('tbody'), head = el('tr', '', {'class':'grp'}), th = el('th', '', {colspan:2, scope:'rowgroup'});
+      var title = g.querySelector('summary').textContent.trim();
+      head.appendChild(th); body.appendChild(head); th.textContent = title;
+      g.querySelectorAll('a').forEach(function(a){
+        var sub = a.querySelector('.sub'), href = a.getAttribute('href');
+        if(!sub){ th.textContent = ''; th.appendChild(el('a', title, {href:href})); return; }
+        var name = a.firstChild.textContent.replace(/^\s*\u00b7\s*/, '').trim();
+        var tr = el('tr'), td = el('td');
+        td.appendChild(el('a', name, {href:href}));
+        tr.appendChild(td); tr.appendChild(el('td', sub.textContent)); body.appendChild(tr);
+      });
+      table.appendChild(body);
+    });
+    var hid = document.querySelector(box).closest('[hidden]');
+    if(hid) hid.hidden = false;
+  }
+  fill('Demonstrations', '#demo-index');
+  fill('Reports', '#report-index');
+})();
+</script>
+<script>
+/* The menu as a bar: one panel open at a time, shut by Escape, by a click
+   outside it, or when the focus leaves it. On a phone the drawer script
+   below is in charge, and none of this applies. */
 (function(){
   var menu = document.querySelector('.nav-menu');
   if(!menu) return;
-  /* On a phone the <details> is kept permanently open (see the drawer script
-     below) and visibility is driven by the body class alone. Without this
-     guard, a click on the burger bubbles to this listener right after it
-     opens the drawer and, seeing the click land outside .nav-menu, closes
-     the <details> again -- the panel then renders empty behind a slid-in
-     shell, since a shut <details> hides everything but its summary. */
   var phone = window.matchMedia('(max-width:720px)');
+  var tops = Array.prototype.slice.call(menu.querySelectorAll('.nav-panel > .nav-folder'));
+  function shut(but){ tops.forEach(function(f){ if(f !== but) f.open = false; }); }
+  tops.forEach(function(f){
+    f.addEventListener('toggle', function(){
+      if(phone.matches || !f.open) return;
+      shut(f);
+      f.querySelectorAll('.nav-folder').forEach(function(g){ g.open = true; });
+    });
+  });
   document.addEventListener('click', function(e){
-    if(phone.matches) return;
-    if(menu.open && !menu.contains(e.target)) menu.open = false;
+    if(!phone.matches && !menu.contains(e.target)) shut();
+  });
+  menu.addEventListener('focusout', function(e){
+    if(!phone.matches && e.relatedTarget && !menu.contains(e.relatedTarget)) shut();
   });
   document.addEventListener('keydown', function(e){
-    if(phone.matches) return;
-    if(e.key === 'Escape' && menu.open){ menu.open = false; menu.querySelector('summary').focus(); }
+    if(phone.matches || e.key !== 'Escape') return;
+    var f = tops.filter(function(t){ return t.open; })[0];
+    if(f){ f.open = false; f.querySelector('summary').focus(); }
+  });
+})();
+</script>
+<script>
+/* The table of contents: marks the section being read, starts shut on a
+   narrow screen. For printing, the folded runs open. */
+(function(){
+  var toc = document.querySelector('.toc');
+  if(!toc) return;
+  var box = toc.querySelector('details'), narrow = window.matchMedia('(max-width:1000px)');
+  function fit(){ box.open = !narrow.matches; }
+  fit(); narrow.addEventListener('change', fit);
+  var links = Array.prototype.slice.call(toc.querySelectorAll('a'));
+  var marks = links.map(function(a){ return document.querySelector(a.getAttribute('href')); });
+  var due = false;
+  function mark(){
+    due = false;
+    var now = -1, end = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+    marks.forEach(function(m, i){ if(m && !m.hidden && m.getBoundingClientRect().top < 160) now = i; });
+    if(end) now = links.length - 1;
+    links.forEach(function(a, i){
+      if(i === now) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
+    });
+  }
+  window.addEventListener('scroll', function(){ if(!due){ due = true; requestAnimationFrame(mark); } }, {passive:true});
+  mark();
+  window.addEventListener('beforeprint', function(){
+    document.querySelectorAll('.dfolder').forEach(function(d){ d.open = true; });
   });
 })();
 </script>
@@ -2901,7 +2888,7 @@ function extractPath(dist, robotC, robotR, goalC, goalR){
   });
   phone.addEventListener('change', function(){
     open(false);
-    if(!phone.matches) menu.open = false;
+    menu.open = true;   // on a wide screen it is the bar, which stays
   });
   if(phone.matches) menu.open = true;
 })();
