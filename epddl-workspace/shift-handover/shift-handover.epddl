@@ -1,0 +1,306 @@
+;;
+;; THE SHIFT HANDOVER. Written by tools/model.py in shift_handover_demo; do not
+;; edit by hand.
+;;
+;; Pump B is on duty; A and C stand by. The day robot d has taken the relief valve off A
+;; or off C, or off neither, and its shift ends. The night robot n comes in, B trips, and
+;; n must start a standby pump. A pump started without its valve releases.
+;;
+;; (off-k) is a fact d knows and n does not. The rank atoms order n's worlds: that a
+;; valve is off is one degree less plausible than that none is. (checks) says whether n's
+;; round takes in the safety office, where d would leave a permit; n knows its own round
+;; and d does not. (spent) says that the one utterance the link loses has been lost; no
+;; robot knows that there is such a bound.
+
+(define (domain shift-handover)
+
+  (:requirements
+    :equality :partial-observability :ontic-actions :negative-preconditions :lists :list-comprehensions
+    :modal-preconditions :conditional-effects :disjunctive-preconditions
+  )
+
+  (:action-type-libraries intermediate shift-handover-lib)
+
+  (:predicates
+    (off-a) (off-c)            ; the relief valve of the pump is off
+    (rank0) (rank1)            ; the world's grade
+    (checks)                   ; n's round takes in the safety office
+    (card-a) (card-c)          ; a permit in the rack of suspended work
+    (taken)                    ; n has taken down what d said
+    (spent)                    ; the link has lost its one utterance
+    (tripped) (started) (released)
+    (stowed) (written) (rounded)
+    (day ?r - agent) (night ?r - agent)
+    (in ?r - agent) (met ?r - agent) (gone ?r - agent)
+  )
+
+  (:event nil)
+
+  ;;--------------------THE DAY SHIFT ENDS------------------
+
+  (:event e-stow
+    :parameters (?d - agent)
+    :precondition (and (day ?d) (not (stowed)) (not (gone ?d)))
+    :effects (stowed)
+  )
+
+  (:action stow
+    :parameters (?d - agent)
+    :action-type (public-ontic (e-stow ?d))
+    :observability-conditions (default Fully)
+  )
+
+  ;; The permit is left in the rack of suspended work, in the safety office. n knows that
+  ;; d leaves a permit for a valve that is off, and not whether there is one.
+  (:event e-write-a
+    :parameters (?d - agent)
+    :precondition (and (day ?d) (stowed) (not (written)) (not (gone ?d)) (off-a))
+    :effects (:and (written) (card-a))
+  )
+  (:event e-write-c
+    :parameters (?d - agent)
+    :precondition (and (day ?d) (stowed) (not (written)) (not (gone ?d)) (off-c))
+    :effects (:and (written) (card-c))
+  )
+  (:event e-write-none
+    :parameters (?d - agent)
+    :precondition (and (day ?d) (stowed) (not (written)) (not (gone ?d)) (and (not (off-a)) (not (off-c))))
+    :effects (written)
+  )
+
+  (:action write
+    :parameters (?d ?n - agent | (/= ?d ?n))
+    :action-type (private-outcome-3 (e-write-a ?d) (e-write-c ?d) (e-write-none ?d) (nil))
+    :observability-conditions (:and (?d Fully) (?n Partially))
+  )
+
+  (:event e-leave
+    :parameters (?d - agent)
+    :precondition (and (day ?d) (stowed) (not (gone ?d)))
+    :effects (gone ?d)
+  )
+
+  (:action leave
+    :parameters (?d - agent)
+    :action-type (public-ontic (e-leave ?d))
+    :observability-conditions (default Fully)
+  )
+
+  ;;--------------------THE NIGHT SHIFT COMES IN------------------
+
+  (:event e-arrive
+    :parameters (?n - agent)
+    :precondition (and (night ?n) (stowed) (not (in ?n)))
+    :effects (in ?n)
+  )
+
+  (:action arrive
+    :parameters (?n - agent)
+    :action-type (private-ontic (e-arrive ?n) (nil))
+    :observability-conditions (:forall (?i - agent) (?i (if (gone ?i) Oblivious else Fully)))
+  )
+
+  ;; n's round: the control room, and the safety office if its round takes it in.
+  (:event e-round-reads-a
+    :parameters (?d ?n - agent)
+    :precondition (and (night ?n) (in ?n) (gone ?d) (not (rounded)) (checks) (card-a))
+    :effects (rounded)
+  )
+  (:event e-round-reads-c
+    :parameters (?d ?n - agent)
+    :precondition (and (night ?n) (in ?n) (gone ?d) (not (rounded)) (checks) (card-c))
+    :effects (rounded)
+  )
+  (:event e-round-reads-none
+    :parameters (?d ?n - agent)
+    :precondition (and (night ?n) (in ?n) (gone ?d) (not (rounded)) (checks) (not (card-a)) (not (card-c)))
+    :effects (rounded)
+  )
+  (:event e-round-passes
+    :parameters (?d ?n - agent)
+    :precondition (and (night ?n) (in ?n) (gone ?d) (not (rounded)) (not (checks)))
+    :effects (rounded)
+  )
+
+  (:action round
+    :parameters (?d ?n - agent | (/= ?d ?n))
+    :action-type (private-outcome-4 (e-round-reads-a ?d ?n) (e-round-reads-c ?d ?n) (e-round-reads-none ?d ?n)
+                                    (e-round-passes ?d ?n) (nil))
+    :observability-conditions (:and (?n Fully) (?d Oblivious))
+  )
+
+  ;;--------------------THE EXCHANGE------------------
+  ;;
+  ;; The two robots stand face to face, within reach of a link that loses at most one
+  ;; utterance of the shift. The bound is the link's, not the robots': neither knows
+  ;; it, and each holds a loss possible every time.
+
+  (:event e-meet
+    :parameters (?r - agent)
+    :precondition (and (stowed) (not (gone ?r)) (not (met ?r)) (or (day ?r) (in ?r)))
+    :effects (met ?r)
+  )
+
+  (:action meet
+    :parameters (?r - agent)
+    :action-type (private-ontic (e-meet ?r) (nil))
+    :observability-conditions (:forall (?i - agent) (?i (if (gone ?i) Oblivious else Fully)))
+  )
+
+  ;; d says in which state it leaves the hall. One action for the three states: were there
+  ;; one for each, n would know the state from seeing which was done, heard or not.
+  (:event e-tell-a
+    :parameters (?d ?n - agent)
+    :precondition (and (day ?d) (night ?n) (met ?d) (met ?n) (not (gone ?d)) (or ([?d] (off-a)) ([?d] (off-c)) ([?d] (and (not (off-a)) (not (off-c))))) (off-a))
+    :effects (taken)
+  )
+  (:event e-tell-c
+    :parameters (?d ?n - agent)
+    :precondition (and (day ?d) (night ?n) (met ?d) (met ?n) (not (gone ?d)) (or ([?d] (off-a)) ([?d] (off-c)) ([?d] (and (not (off-a)) (not (off-c))))) (off-c))
+    :effects (taken)
+  )
+  (:event e-tell-none
+    :parameters (?d ?n - agent)
+    :precondition (and (day ?d) (night ?n) (met ?d) (met ?n) (not (gone ?d)) (or ([?d] (off-a)) ([?d] (off-c)) ([?d] (and (not (off-a)) (not (off-c))))) (and (not (off-a)) (not (off-c))))
+    :effects (taken)
+  )
+  (:event e-tell-lost
+    :parameters (?d ?n - agent)
+    :precondition (and (day ?d) (night ?n) (met ?d) (met ?n) (not (gone ?d)) (or ([?d] (off-a)) ([?d] (off-c)) ([?d] (and (not (off-a)) (not (off-c))))) (not (spent)))
+    :effects (spent)
+  )
+  (:event e-tell-maybe-lost
+    :parameters (?d ?n - agent)
+    :precondition (and (day ?d) (night ?n) (met ?d) (met ?n) (not (gone ?d)) (or ([?d] (off-a)) ([?d] (off-c)) ([?d] (and (not (off-a)) (not (off-c))))))
+  )
+
+  (:action tell
+    :parameters (?d ?n - agent | (/= ?d ?n))
+    :action-type (lossy-telling (e-tell-a ?d ?n) (e-tell-c ?d ?n) (e-tell-none ?d ?n) (e-tell-lost ?d ?n)
+                                 (e-tell-maybe-lost ?d ?n))
+    :observability-conditions (:and (?n Hearer) (?d Speaker))
+  )
+
+  ;; n reads back what it has taken down, if it has taken anything down.
+  (:event e-answer-heard
+    :parameters (?d ?n - agent)
+    :precondition (and (day ?d) (night ?n) (met ?d) (met ?n) (not (gone ?d)) (taken))
+  )
+  (:event e-answer-lost
+    :parameters (?d ?n - agent)
+    :precondition (and (day ?d) (night ?n) (met ?d) (met ?n) (not (gone ?d)) (taken) (not (spent)))
+    :effects (spent)
+  )
+  (:event e-answer-none
+    :parameters (?d ?n - agent)
+    :precondition (and (day ?d) (night ?n) (met ?d) (met ?n) (not (gone ?d)) (not (taken)))
+  )
+  (:event e-answer-maybe-lost
+    :parameters (?d ?n - agent)
+    :precondition (and (day ?d) (night ?n) (met ?d) (met ?n) (not (gone ?d)) (taken))
+  )
+
+  (:action answer
+    :parameters (?d ?n - agent | (/= ?d ?n))
+    :action-type (read-back (e-answer-heard ?d ?n) (e-answer-lost ?d ?n) (e-answer-none ?d ?n)
+                             (e-answer-maybe-lost ?d ?n))
+    :observability-conditions (:and (?d Asker) (?n Answerer))
+  )
+
+  ;;--------------------THE NIGHT------------------
+
+  ;; Pump B trips in the night, when the day shift has left.
+  (:event e-trip
+    :parameters (?d ?n - agent)
+    :precondition (and (day ?d) (gone ?d) (night ?n) (in ?n) (not (tripped)))
+    :effects (tripped)
+  )
+
+  (:action trip
+    :parameters (?d ?n - agent | (/= ?d ?n))
+    :action-type (private-ontic (e-trip ?d ?n) (nil))
+    :observability-conditions (:and (?n Fully) (?d Oblivious))
+  )
+
+  ;; n looks at pump A's valve from the service alley, the only place it is seen from. It may
+  ;; do so as soon as its shift has begun, before any trip.
+  (:event e-inspect-a-off
+    :parameters (?d ?n - agent)
+    :precondition (and (day ?d) (gone ?d) (night ?n) (in ?n) (not (started)) (off-a))
+  )
+  (:event e-inspect-a-fitted
+    :parameters (?d ?n - agent)
+    :precondition (and (day ?d) (gone ?d) (night ?n) (in ?n) (not (started)) (not (off-a)))
+  )
+
+  (:action inspect-a
+    :parameters (?d ?n - agent | (/= ?d ?n))
+    :action-type (private-sensing (e-inspect-a-off ?d ?n) (e-inspect-a-fitted ?d ?n) (nil))
+    :observability-conditions (:and (?n Fully) (?d Oblivious))
+  )
+
+  ;; n starts pump A if it believes the valve fitted.
+  (:event e-start-a-runs
+    :parameters (?n - agent)
+    :precondition (and (night ?n) (in ?n) (tripped) (not (started)) (not (off-a))
+                      (or (and (not ([?n] (not (rank0)))) ([?n] (imply (rank0) (not (off-a)))))
+                          (and ([?n] (not (rank0))) ([?n] (not (off-a))))))
+    :effects (started)
+  )
+  (:event e-start-a-releases
+    :parameters (?n - agent)
+    :precondition (and (night ?n) (in ?n) (tripped) (not (started)) (off-a)
+                      (or (and (not ([?n] (not (rank0)))) ([?n] (imply (rank0) (not (off-a)))))
+                          (and ([?n] (not (rank0))) ([?n] (not (off-a))))))
+    :effects (:and (started) (released))
+  )
+
+  (:action start-a
+    :parameters (?n - agent)
+    :action-type (open-outcome-2 (e-start-a-runs ?n) (e-start-a-releases ?n) (nil))
+    :observability-conditions (:forall (?i - agent) (?i (if (gone ?i) Oblivious else Fully)))
+  )
+
+  ;; n looks at pump C's valve from the service alley, the only place it is seen from. It may
+  ;; do so as soon as its shift has begun, before any trip.
+  (:event e-inspect-c-off
+    :parameters (?d ?n - agent)
+    :precondition (and (day ?d) (gone ?d) (night ?n) (in ?n) (not (started)) (off-c))
+  )
+  (:event e-inspect-c-fitted
+    :parameters (?d ?n - agent)
+    :precondition (and (day ?d) (gone ?d) (night ?n) (in ?n) (not (started)) (not (off-c)))
+  )
+
+  (:action inspect-c
+    :parameters (?d ?n - agent | (/= ?d ?n))
+    :action-type (private-sensing (e-inspect-c-off ?d ?n) (e-inspect-c-fitted ?d ?n) (nil))
+    :observability-conditions (:and (?n Fully) (?d Oblivious))
+  )
+
+  ;; n starts pump C if it believes the valve fitted, and does not believe A's fitted: the standing order starts A first.
+  (:event e-start-c-runs
+    :parameters (?n - agent)
+    :precondition (and (night ?n) (in ?n) (tripped) (not (started)) (not (off-c))
+                      (or (and (not ([?n] (not (rank0)))) ([?n] (imply (rank0) (not (off-c)))))
+                          (and ([?n] (not (rank0))) ([?n] (not (off-c)))))
+                      (not (or (and (not ([?n] (not (rank0)))) ([?n] (imply (rank0) (not (off-a)))))
+                          (and ([?n] (not (rank0))) ([?n] (not (off-a)))))))
+    :effects (started)
+  )
+  (:event e-start-c-releases
+    :parameters (?n - agent)
+    :precondition (and (night ?n) (in ?n) (tripped) (not (started)) (off-c)
+                      (or (and (not ([?n] (not (rank0)))) ([?n] (imply (rank0) (not (off-c)))))
+                          (and ([?n] (not (rank0))) ([?n] (not (off-c)))))
+                      (not (or (and (not ([?n] (not (rank0)))) ([?n] (imply (rank0) (not (off-a)))))
+                          (and ([?n] (not (rank0))) ([?n] (not (off-a)))))))
+    :effects (:and (started) (released))
+  )
+
+  (:action start-c
+    :parameters (?n - agent)
+    :action-type (open-outcome-2 (e-start-c-runs ?n) (e-start-c-releases ?n) (nil))
+    :observability-conditions (:forall (?i - agent) (?i (if (gone ?i) Oblivious else Fully)))
+  )
+)

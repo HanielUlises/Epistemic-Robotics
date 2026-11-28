@@ -1,0 +1,74 @@
+(define (action-type-library shift-handover-lib)
+
+  ;; Four types the intermediate library does not have. Variables are ?x, not ?e:
+  ;; plank substitutes a library's relation variables as text.
+
+  (:requirements
+    :lists :list-comprehensions :equality
+    :partial-observability :multi-pointed-models :events-conditions
+  )
+
+  ;; Something is said over a link that may lose it: the hearer knows what came, or
+  ;; that nothing did; the speaker does not know which. ?x0 is a loss that happens, ?y0
+  ;; one that nobody can rule out and that does not happen: it is not designated.
+  (:action-type lossy-telling
+    :events     (?x1 ?x2 ?x3 ?x0 ?y0)
+    :observability-types (Hearer Speaker)
+    :relations  (Hearer  (:and (?x1 ?x1) (?x2 ?x2) (?x3 ?x3) (?x0 ?x0) (?x0 ?y0) (?y0 ?x0) (?y0 ?y0))
+                 Speaker (:forall (?x ?y - event) (?x ?y)))
+    :designated (?x1 ?x2 ?x3 ?x0)
+    :conditions (?x1 (:non-trivial-postconditions) ?x2 (:non-trivial-postconditions)
+                 ?x3 (:non-trivial-postconditions) ?x0 (:non-trivial-postconditions)
+                 ?y0 (:trivial-postconditions))
+  )
+
+  ;; What was said is read back over the same link, if it was taken down: the asker
+  ;; hears it (?x1) or hears nothing, because it was lost (?x2, and ?y2 as above) or
+  ;; because there was nothing to read back (?x3); the one that answers knows whether it
+  ;; spoke, and not whether it was heard.
+  (:action-type read-back
+    :events     (?x1 ?x2 ?x3 ?y2)
+    :observability-types (Asker Answerer)
+    :relations  (Asker    (:and (?x1 ?x1) (?x2 ?x2) (?x2 ?x3) (?x2 ?y2) (?x3 ?x2) (?x3 ?x3) (?x3 ?y2)
+                                (?y2 ?x2) (?y2 ?x3) (?y2 ?y2))
+                 Answerer (:and (?x3 ?x3) (?x1 ?x1) (?x1 ?x2) (?x1 ?y2) (?x2 ?x1) (?x2 ?x2) (?x2 ?y2)
+                                (?y2 ?x1) (?y2 ?x2) (?y2 ?y2)))
+    :designated (?x1 ?x2 ?x3)
+    :conditions (?x1 (:trivial-postconditions) ?x2 (:non-trivial-postconditions) ?x3 (:trivial-postconditions)
+                 ?y2 (:trivial-postconditions))
+  )
+
+  ;; Something is done or read that turns out one of several ways: who does it knows
+  ;; which, who stands by knows that it was done, who is away learns nothing.
+  (:action-type private-outcome-3
+    :events     (?x1 ?x2 ?x3 ?x0)
+    :observability-types (Fully Partially Oblivious)
+    :relations  (Fully     (:forall (?x - event) (?x ?x))
+                 Partially (:and (?x0 ?x0) (?x1 ?x1) (?x1 ?x2) (?x1 ?x3) (?x2 ?x1) (?x2 ?x2) (?x2 ?x3)
+                                 (?x3 ?x1) (?x3 ?x2) (?x3 ?x3))
+                 Oblivious (:forall (?x - event) (?x ?x0)))
+    :designated (?x1 ?x2 ?x3)
+    :conditions (?x1 (:non-trivial-postconditions) ?x2 (:non-trivial-postconditions)
+                 ?x3 (:non-trivial-postconditions) ?x0 (:trivial-event))
+  )
+
+  (:action-type private-outcome-4
+    :events     (?x1 ?x2 ?x3 ?x4 ?x0)
+    :observability-types (Fully Oblivious)
+    :relations  (Fully     (:forall (?x - event) (?x ?x))
+                 Oblivious (:forall (?x - event) (?x ?x0)))
+    :designated (?x1 ?x2 ?x3 ?x4)
+    :conditions (?x1 (:non-trivial-postconditions) ?x2 (:non-trivial-postconditions)
+                 ?x3 (:non-trivial-postconditions) ?x4 (:non-trivial-postconditions) ?x0 (:trivial-event))
+  )
+
+  ;; An outcome of two that whoever is in the hall sees and whoever is away does not.
+  (:action-type open-outcome-2
+    :events     (?x1 ?x2 ?x0)
+    :observability-types (Fully Oblivious)
+    :relations  (Fully     (:forall (?x - event) (?x ?x))
+                 Oblivious (:forall (?x - event) (?x ?x0)))
+    :designated (?x1 ?x2)
+    :conditions (?x1 (:non-trivial-postconditions) ?x2 (:non-trivial-postconditions) ?x0 (:trivial-event))
+  )
+)
