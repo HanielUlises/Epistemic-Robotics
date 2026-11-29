@@ -35,512 +35,25 @@ MathJax = {
 };
 </script>
 <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
-<style>
-@view-transition{navigation:auto}
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-@keyframes pageIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-body{animation:pageIn .38s ease-out both}
-::view-transition-old(root){animation:fadeOut .22s ease-in both}
-::view-transition-new(root){animation:pageIn .32s ease-out both}
-@keyframes fadeOut{to{opacity:0}}
-:root{
-  --black:#111111; --red:#C8102E; --gray:#5A5A5A;
-  --border:#D6D6D6; --code-bg:#F4F4F4;
-  --steel:#1A52A0; --panel:#FAFAFA;
-  --sg:Arial,Helvetica,sans-serif;
-  --ss:Arial,Helvetica,sans-serif;
-  --mono:'Courier New',Courier,monospace;
-}
-html{font-size:16px;scroll-behavior:smooth;overflow-x:hidden}
-body{background:#fff;color:var(--black);overflow-x:hidden;
-  font-family:var(--ss);
-  font-weight:400;line-height:1.6}
-/* One content width, for prose and for figures alike.
-   The site was built on two -- an 800px measure for text and a 1040px band for
-   anything that would not fit in it -- and the result reads as a column that
-   keeps widening and narrowing as you scroll past each diagram. Both selectors
-   now resolve to the same width, so every left and right edge on the page
-   lines up, and a figure is simply a block in the column instead of an
-   excursion out of it. */
-.container,.container-wide{max-width:1040px;margin:0 auto;padding:0 2.2rem}
-/* Running text takes the same width as everything else, and is justified so
-   that it does. Capped to a shorter measure it sat against the left edge of a
-   column the figures filled, which read as though the page had come loose;
-   flush on both edges it reads as one column. Hyphenation is what keeps
-   justification at this measure from opening rivers between the words. */
-.container p,.container .note,.container .pull,
-.container ul,.container ol{text-align:justify;
-  -webkit-hyphens:auto;hyphens:auto}
-/* Headings, captions and anything already set to a deliberate measure are
-   left alone: a justified two-line heading is a heading with a hole in it. */
-.container h3,.container h4,.container .fig-cap,
-.container figcaption,.hero-p{text-align:left;hyphens:manual}
-
-header{border-bottom:2px solid var(--black);padding:2.6rem 0 1.5rem}
-.hdr-inner{display:flex;align-items:baseline;gap:1.2rem;flex-wrap:wrap}
-.site-tag{font-family:var(--mono);font-size:.66rem;
-  color:var(--red);white-space:nowrap}
-header h1{font-family:var(--sg);font-size:1.18rem;
-  font-weight:500;letter-spacing:-.01em}
-header h1 a{color:inherit;text-decoration:none}
-header h1 a:hover{color:var(--red)}
-.hdr-nav{margin-left:auto;display:flex;align-items:center;gap:.25rem;flex-wrap:wrap}
-.hdr-nav a{font-family:var(--sg);font-size:.76rem;font-weight:500;color:var(--gray);
-  text-decoration:none;padding:.24rem .6rem;border:1px solid transparent;border-radius:2px;
-  transition:color .18s,border-color .18s,background .18s;white-space:nowrap}
-.hdr-nav a:hover{color:var(--black);border-color:var(--border)}
-.hdr-nav a[aria-current="page"]{color:var(--black);border-color:var(--border);background:#FAFAFA}
-.hdr-nav a[aria-current="page"]::before{content:"";display:inline-block;width:5px;height:5px;
-  border-radius:50%;background:var(--red);margin-right:.42rem;vertical-align:middle}
-@media(max-width:560px){.hdr-nav{width:100%;margin:.6rem 0 0}}
-/* Contents menu: one control listing every page and report, instead of a row
-   of buttons that grows each time something is written. */
-.nav-menu{margin-left:auto;position:relative}
-.nav-menu>summary{list-style:none;cursor:pointer;font-family:var(--sg);font-size:.76rem;
-  font-weight:500;color:var(--gray);border:1px solid var(--border);border-radius:2px;
-  padding:.24rem .7rem;white-space:nowrap;user-select:none;
-  transition:color .18s,background .18s}
-.nav-menu>summary::-webkit-details-marker{display:none}
-.nav-menu>summary::after{content:"\25BE";margin-left:.45rem;font-size:.72em;vertical-align:.06em}
-/* Hover opens the menu on a pointer, so the other pages are one gesture away.
-   Click still works, and touch devices, which have no hover, are unaffected. */
-@media (hover:hover) and (pointer:fine){
-  .nav-menu:hover>.nav-panel{display:block}
-  .nav-menu:hover>summary{color:var(--black);background:#FAFAFA}
-}
-.nav-menu>summary:hover,.nav-menu[open]>summary{color:var(--black);background:#FAFAFA}
-.nav-panel{position:absolute;right:0;top:calc(100% + .32rem);z-index:60;
-  min-width:20.5rem;background:#fff;border:1px solid var(--border);border-radius:2px;
-  padding:.45rem 0;box-shadow:0 2px 7px rgba(0,0,0,.08)}
-.nav-panel h6{font-family:var(--sg);font-size:.62rem;font-weight:500;color:var(--gray);
-  padding:.4rem .9rem .18rem}
-.nav-panel a{display:block;font-family:var(--sg);font-size:.75rem;line-height:1.35;
-  color:var(--black);text-decoration:none;padding:.28rem .9rem}
-.nav-panel a:hover{background:#F4F4F4}
-.nav-panel a[aria-current="page"]{font-weight:600}
-.nav-panel a[aria-current="page"]::before{content:"";display:inline-block;width:5px;height:5px;
-  border-radius:50%;background:var(--red);margin-right:.42rem;vertical-align:middle}
-/* The demonstrations sit under Execution: they are that layer running, not
-   separate destinations, so the menu keeps three ways in. */
-.nav-sub{margin:0 0 .1rem;border-left:1px solid var(--rule,#E2E2E2);margin-left:.72rem;padding-left:.1rem}
-.nav-sub a{padding-left:.62rem}
-.nav-panel .sub{display:block;color:var(--gray);font-size:.66rem;line-height:1.3}
-/* Folders in the contents menu. The list of demonstrations grows with every
-   run recorded, and a panel that shows all of them at once buries the four
-   top-level pages. Each group is a <details>, shut until it is asked for. */
-.nav-folder{margin:0}
-.nav-folder>summary{list-style:none;cursor:pointer;display:block;
-  font-family:var(--sg);font-size:.75rem;line-height:1.35;color:var(--black);
-  padding:.3rem .55rem;border-radius:2px;user-select:none;
-  transition:background .15s}
-.nav-folder>summary::-webkit-details-marker{display:none}
-.nav-folder>summary::before{content:"\25B8";display:inline-block;width:.8em;
-  margin-right:.3rem;font-size:.72em;color:var(--gray);
-  transition:transform .16s ease}
-.nav-folder[open]>summary::before{transform:rotate(90deg)}
-.nav-folder>summary:hover{background:#F4F4F4}
-.nav-folder .nav-sub{margin-left:.55rem;padding-left:.5rem;
-  border-left:1px solid var(--border)}
-.nav-folder .nav-folder>summary{color:var(--gray);font-size:.72rem}
-.nav-panel hr{border:0;border-top:1px solid var(--border);margin:.38rem 0}
-/* ── the small-screen drawer ────────────────────────────────────────────
-   On a phone the header keeps the title and nothing else; the contents move
-   behind a button and arrive as a panel from the right. The panel is the
-   same <details> the wide layout uses, so there is one menu in the markup
-   and two presentations of it. */
-.nav-burger{display:none;margin-left:auto;width:40px;height:34px;padding:0;
-  background:none;border:1px solid var(--border);border-radius:3px;
-  cursor:pointer;position:relative;flex:0 0 auto;
-  transition:border-color .18s,background .18s}
-.nav-burger:hover{border-color:var(--black);background:#FAFAFA}
-.nav-burger span{position:absolute;left:9px;right:9px;height:1.5px;
-  background:var(--black);border-radius:2px;
-  transition:transform .28s cubic-bezier(.4,.01,.2,1),opacity .18s ease}
-.nav-burger span:nth-child(1){top:11px}
-.nav-burger span:nth-child(2){top:16px}
-.nav-burger span:nth-child(3){top:21px}
-body.drawer-open .nav-burger span:nth-child(1){transform:translateY(5px) rotate(45deg)}
-body.drawer-open .nav-burger span:nth-child(2){opacity:0;transform:scaleX(.4)}
-body.drawer-open .nav-burger span:nth-child(3){transform:translateY(-5px) rotate(-45deg)}
-.nav-scrim{position:fixed;inset:0;background:rgba(17,17,17,.34);z-index:70;
-  opacity:0;pointer-events:none;transition:opacity .3s ease;
-  -webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
-body.drawer-open .nav-scrim{opacity:1;pointer-events:auto}
-
-@media(max-width:720px){
-  .hdr-inner{flex-wrap:nowrap;align-items:center;gap:.7rem}
-  .site-tag{display:none}
-  header h1{font-size:1.02rem;line-height:1.25;margin:0}
-  .nav-burger{display:block}
-
-  /* The menu becomes the drawer. It is always "open" as a details element on
-     a phone, and the body class is what slides it in, so no script has to
-     keep two open-states agreeing. */
-  .nav-menu{position:fixed;top:0;right:0;bottom:0;left:auto;width:min(84vw,320px);
-    margin:0;z-index:80;background:#FFFFFF;border-left:1px solid var(--border);
-    box-shadow:-14px 0 34px rgba(17,17,17,.10);
-    transform:translateX(102%);transition:transform .34s cubic-bezier(.4,.01,.2,1);
-    display:flex;flex-direction:column;overflow:hidden}
-  body.drawer-open .nav-menu{transform:translateX(0)}
-  .nav-menu>summary{display:block;flex:0 0 auto;border:0;border-bottom:1px solid var(--border);
-    border-radius:0;padding:1rem 1.1rem;font-size:.7rem;letter-spacing:.09em;
-    text-transform:uppercase;color:var(--gray);background:#FAFAFA;cursor:default}
-  .nav-menu>summary::after{display:none}
-  .nav-panel{position:static;display:block;width:auto;min-width:0;border:0;
-    box-shadow:none;padding:.5rem .55rem 2rem;overflow-y:auto;flex:1 1 auto;
-    -webkit-overflow-scrolling:touch}
-  .nav-panel a{padding:.52rem .6rem;font-size:.86rem}
-  .nav-panel .sub{font-size:.72rem}
-  .nav-folder>summary{padding:.52rem .6rem;font-size:.86rem}
-  .nav-panel h6{padding:.5rem .6rem .2rem}
-
-  /* Each row eases in behind the panel, which reads as the drawer filling
-     instead of appearing all at once. */
-  body.drawer-open .nav-panel>*{animation:rowIn .34s ease-out both}
-  body.drawer-open .nav-panel>*:nth-child(2){animation-delay:.04s}
-  body.drawer-open .nav-panel>*:nth-child(3){animation-delay:.07s}
-  body.drawer-open .nav-panel>*:nth-child(4){animation-delay:.10s}
-  body.drawer-open .nav-panel>*:nth-child(5){animation-delay:.13s}
-  body.drawer-open .nav-panel>*:nth-child(6){animation-delay:.16s}
-  body.drawer-open{overflow:hidden}
-}
-@keyframes rowIn{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){
-  .nav-menu,.nav-burger span,.nav-scrim{transition:none}
-  body.drawer-open .nav-panel>*{animation:none}
-}
-
-.hero{padding:4.2rem 0 3rem;border-bottom:1px solid var(--border)}
-.eyebrow{font-family:var(--mono);font-size:.67rem;color:var(--gray);
-  letter-spacing:.1em;margin-bottom:1.3rem}
-.hero h2{font-family:var(--sg);
-  font-size:clamp(2rem,4.5vw,2.7rem);font-weight:600;
-  line-height:1.15;letter-spacing:-.035em;max-width:660px}
-.hero h2 em{font-style:italic;font-weight:300;color:var(--gray)}
-.rule{width:2.2rem;height:2px;background:var(--red);margin:2rem 0}
-.hero-p{font-size:1.03rem;max-width:620px;color:#2C2C2C}
-
-section{padding:3.4rem 0;border-bottom:1px solid var(--border)}
-section:last-of-type{border-bottom:none}
-.sec-label{font-family:var(--mono);font-size:.66rem;
-  color:var(--red);margin-bottom:1.6rem}
-h3{font-family:var(--sg);font-size:1.2rem;font-weight:500;
-  letter-spacing:-.02em;margin-bottom:.9rem}
-h4{font-family:var(--sg);font-size:.95rem;font-weight:500;
-  letter-spacing:-.01em;margin:2rem 0 .7rem}
-p{margin-bottom:1.05rem}
-p:last-child{margin-bottom:0}
-em.term{font-style:italic;color:#333}
-
-.math-block{
-  background:var(--code-bg);
-  border-left:2.5px solid var(--red);
-  padding:1rem 1.3rem;margin:1.5rem 0;overflow-x:auto;line-height:2.2;
-}
-.pull{border-left:2.5px solid var(--black);padding:.3rem 0 .3rem 1.2rem;
-  margin:1.8rem 0;font-style:italic;font-size:1.03rem;color:#333}
-.note{font-size:.83rem;color:var(--gray);line-height:1.65}
-
-.ext-chip{
-  display:inline-flex;align-items:center;gap:.35rem;
-  font-family:var(--mono);font-size:.67rem;
-  border:1px solid var(--border);padding:.25rem .6rem;border-radius:2px;
-  text-decoration:none;color:var(--gray);transition:color .18s,border-color .18s;
-  margin-left:.4rem;white-space:nowrap;
-}
-.ext-chip:hover{color:var(--black);border-color:var(--black)}
-
-/* ── figure shells ─────────────────────────────────────────── */
-.fig{border:1px solid var(--border);background:var(--panel);
-  margin:1.8rem 0;border-radius:2px;overflow:hidden}
-.fig-head{display:flex;align-items:center;justify-content:space-between;
-  gap:1rem;flex-wrap:wrap;
-  padding:.75rem 1.1rem;border-bottom:1px solid var(--border);background:#fff}
-.fig-title{font-family:var(--sg);font-size:.82rem;font-weight:500}
-.fig-body{padding:1.1rem;overflow-x:auto}
-.fig-cap{padding:.75rem 1.1rem;border-top:1px solid var(--border);
-  font-size:.79rem;color:var(--gray);line-height:1.65;background:#fff}
-.fig-cap b{color:#333;font-weight:600}
-
-/* ── controls ──────────────────────────────────────────────── */
-.ctrls{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
-.btn{font-family:var(--sg);font-size:.74rem;font-weight:500;letter-spacing:.01em;
-  border:1px solid var(--border);background:#fff;color:#333;
-  padding:.32rem .7rem;border-radius:2px;cursor:pointer;
-  transition:border-color .15s,color .15s,background .15s}
-.btn:hover{border-color:var(--black);color:var(--black)}
-.btn.primary{border-color:var(--red);color:var(--red)}
-.btn.primary:hover{background:var(--red);color:#fff}
-.btn[aria-pressed="true"]{background:var(--black);color:#fff;border-color:var(--black)}
-.seg{display:inline-flex;border:1px solid var(--border);border-radius:2px;overflow:hidden}
-.seg .btn{border:none;border-right:1px solid var(--border);border-radius:0}
-.seg .btn:last-child{border-right:none}
-.ctrl-label{font-family:var(--sg);font-size:.7rem;color:var(--gray);
-  letter-spacing:.1em;margin-right:.15rem}
-
-/* ── theatre layout ───────────────────────────────────────── */
-.theatre{display:grid;grid-template-columns:1fr 268px;gap:1.1rem}
-@media(max-width:860px){.theatre{grid-template-columns:1fr}}
-.panel{border:1px solid var(--border);background:#fff;border-radius:2px;padding:.8rem .9rem}
-.panel h5{font-family:var(--sg);font-size:.68rem;
-  color:var(--gray);font-weight:400;margin-bottom:.6rem}
-.kw-row{display:flex;align-items:center;gap:.5rem;font-family:var(--sg);
-  font-size:.72rem;padding:.22rem 0;border-bottom:1px dotted var(--border)}
-.kw-row:last-child{border-bottom:none}
-.kw-dot{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--gray);
-  background:#fff;transition:background .3s,border-color .3s;flex-shrink:0}
-.kw-dot.on{background:var(--red);border-color:var(--red)}
-.kw-name{font-weight:500;color:#333;width:1.9rem}
-.kw-state{color:var(--gray);font-size:.68rem}
-.kw-row.ck{margin-top:.45rem;padding-top:.5rem;border-top:1px solid var(--border)}
-.kw-row.ck .kw-dot.on{background:var(--black);border-color:var(--black)}
-
-.steplist{font-family:var(--sg);font-size:.72rem;line-height:1.55}
-.steplist div{padding:.22rem .4rem;color:#888;border-left:2px solid transparent;
-  transition:color .2s,border-color .2s,background .2s}
-.steplist div.done{color:#555}
-.steplist div.cur{color:var(--black);border-left-color:var(--red);background:#FFF4F5}
-.step-formal{font-family:var(--ss);font-style:italic;font-size:.75rem;color:var(--gray);
-  margin-top:.5rem;line-height:1.5;min-height:2.6rem}
-
-/* ── map / model pair ─────────────────────────────────────── */
-.mm-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:1.2rem;align-items:start}
-@media(max-width:760px){.mm-grid{grid-template-columns:1fr}}
-.mm-cap{font-family:var(--sg);font-size:.68rem;
-  color:var(--gray);margin-bottom:.5rem}
-.mm-read{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem;margin-top:1rem;
-  border-top:1px solid var(--border);padding-top:.8rem}
-@media(max-width:640px){.mm-read{grid-template-columns:1fr;gap:.35rem}}
-.mm-read>div{display:flex;flex-direction:column;gap:.15rem;font-family:var(--sg);font-size:.8rem;color:#333}
-.mm-k{font-size:.63rem;letter-spacing:.1em;color:var(--gray)}
-.mm-act{margin-top:.75rem;font-family:var(--ss);font-style:italic;font-size:.84rem;color:var(--gray);
-  border-left:2.5px solid var(--red);padding-left:.75rem}
-.bot{transition:transform .85s cubic-bezier(.42,.03,.28,1)}
-@media(prefers-reduced-motion:reduce){.bot{transition:none}}
-
-/* ── domain cards ─────────────────────────────────────────── */
-.dom-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.1rem;margin:1.8rem 0}
-@media(max-width:640px){.dom-grid{grid-template-columns:1fr}}
-.dom-card{border:1px solid var(--border);border-top:2.5px solid var(--red);
-  padding:1rem 1.05rem .9rem;background:var(--panel)}
-.dom-card h4{font-family:var(--sg);font-size:.87rem;font-weight:600;margin:0 0 .3rem}
-.dom-card .sig{font-family:var(--sg);font-size:.73rem;color:#555;
-  margin-bottom:.5rem;line-height:1.55}
-.dom-card p{font-size:.83rem;color:#444;margin:0;line-height:1.62}
-
-pre.code{background:var(--code-bg);border-left:2.5px solid var(--border);
-  padding:.85rem 1.1rem;margin:1.3rem 0;overflow-x:auto;
-  font-family:var(--mono);font-size:.7rem;line-height:1.6;color:#333;font-weight:400}
-pre.code .k{color:var(--steel);font-weight:500}
-pre.code .c{color:var(--gray);font-style:italic}
-
-/* ── tables ───────────────────────────────────────────────── */
-table.data{width:100%;border-collapse:collapse;margin:1.5rem 0;font-size:.8rem}
-table.data th{font-family:var(--sg);font-size:.7rem;letter-spacing:.04em;
-  color:var(--gray);font-weight:400;
-  text-align:right;padding:.45rem .55rem;border-bottom:1.5px solid var(--black)}
-table.data th:first-child{text-align:left}
-table.data td{padding:.42rem .55rem;text-align:right;border-bottom:1px solid var(--border);
-  font-family:var(--sg);font-size:.78rem;color:#333}
-table.data td:first-child{text-align:left;font-family:var(--ss);font-size:.85rem}
-table.data tr:last-child td{border-bottom:none}
-table.data tr.sum td{border-top:1.5px solid var(--black);border-bottom:none;font-weight:500}
-
-.warn{border:1px solid var(--border);border-left:2.5px solid var(--red);
-  background:#FFF8F8;padding:1rem 1.2rem;margin:1.6rem 0}
-.warn h4{margin:0 0 .5rem;font-size:.88rem}
-.warn p{font-size:.87rem;margin-bottom:.7rem}
-
-footer{border-top:2px solid var(--black);padding:2.2rem 0}
-.ftr{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.8rem}
-.ftr-l{font-family:var(--sg);font-size:.8rem;font-weight:500}
-.ftr-r{font-family:var(--mono);font-size:.63rem;color:var(--gray);}
-footer a{color:var(--black);text-decoration:underline;text-underline-offset:3px}
-footer a:hover{color:var(--red)}
-
-/* ── svg animation primitives ─────────────────────────────── */
-.ugv{transition:transform .62s cubic-bezier(.45,.05,.3,1)}
-.wave{opacity:0}
-.wave.go{animation:pulse 1.15s ease-out}
-@keyframes pulse{
-  0%{opacity:.55;r:6}
-  100%{opacity:0;r:150}
-}
-.scanring{opacity:0}
-.scanring.go{animation:scanp .95s ease-out}
-@keyframes scanp{
-  0%{opacity:.85;r:10}
-  100%{opacity:0;r:40}
-}
-.wnode{transition:opacity .5s,fill .4s,stroke .4s}
-.wnode.dead{opacity:.16}
-.wedge{transition:opacity .5s,stroke .4s}
-.wedge.cut{opacity:.12}
-.bar{transition:width .9s cubic-bezier(.3,.8,.4,1)}
-@media(prefers-reduced-motion:reduce){
-  body{animation:none}
-  ::view-transition-old(root),::view-transition-new(root){animation:none}
-  .ugv{transition:none}
-  .wave.go,.scanring.go{animation:none}
-  .bar{transition:none}
-  html{scroll-behavior:auto}
-}
-
-/* ── page-local: inline monospace, used for field and package names ── */
-.mono-inline{font-family:var(--mono);font-size:.82em;color:#333;
-  background:var(--code-bg);padding:.06em .3em;border-radius:2px}
-table.data td .mono-inline{font-size:.78em}
-.hero-p a,.note a,section p a{color:var(--steel);text-decoration:none;
-  border-bottom:1px solid var(--border)}
-.hero-p a:hover,.note a:hover,section p a:hover{border-bottom-color:var(--steel)}
-.ftr-l a{color:inherit;text-decoration:none;border-bottom:1px solid var(--border)}
-.ftr-l a:hover{border-bottom-color:var(--black)}
-footer{padding:2.2rem 0 3rem;border-top:2px solid var(--black)}
-
-/* ── stepped accessibility figure ──────────────────────────── */
-.kfig svg{display:block;width:100%;height:auto}
-.kpanel{fill:var(--panel,#FAFAFA);stroke:var(--border);stroke-width:1}
-.kagent{font-family:var(--sg);font-size:13px;font-weight:bold;fill:var(--black)}
-.kframe{font-family:var(--sg);font-size:11.5px;fill:var(--gray)}
-.kframe.wrong{fill:var(--red)}
-.kworld{transition:opacity .45s ease}
-.kworld.dead{opacity:.12}
-.kdot{fill:#FFFFFF;stroke:var(--gray);stroke-width:1.4;
-  transition:stroke .4s ease,stroke-width .4s ease}
-.kworld.des .kdot{stroke:var(--red);stroke-width:2.6}
-.kwid{font-family:var(--mono);font-size:11px;fill:var(--black)}
-.katom{font-family:var(--mono);font-size:9.5px;fill:var(--gray)}
-.kedge{stroke:var(--steel);stroke-width:1.3;fill:none;
-  transition:opacity .45s ease}
-.kedge.cut{opacity:0}
-.kbar{display:flex;align-items:center;gap:.5rem;margin-top:.75rem;flex-wrap:wrap}
-.kbtn{font-family:var(--sg);font-size:.76rem;padding:.3rem .62rem;cursor:pointer;
-  background:#FFFFFF;border:1px solid var(--border);border-radius:3px;
-  color:var(--black);line-height:1.3}
-.kbtn:hover{border-color:var(--red);color:var(--red)}
-.kstep{font-family:var(--mono);font-size:.7rem;color:var(--gray);margin-left:.3rem}
-@media(prefers-reduced-motion:reduce){
-  .kworld,.kdot,.kedge{transition:none}
-}
-
-/* ── code blocks, and the button that copies them ──────────── */
-pre > code{display:block;background:var(--code-bg);
-  border-left:2.5px solid var(--border);padding:.85rem 1.1rem;
-  overflow-x:auto;font-family:var(--mono);font-size:.7rem;line-height:1.6;
-  color:#333;font-weight:400;white-space:pre}
-pre:has(> code){margin:1.3rem 0}
-.codewrap{position:relative}
-.codewrap > pre{margin-top:0}
-.copybtn{position:absolute;top:.5rem;right:.5rem;z-index:2;
-  font-family:var(--sg);font-size:.66rem;letter-spacing:.03em;
-  padding:.24rem .5rem;cursor:pointer;border-radius:3px;
-  background:#FFFFFF;border:1px solid var(--border);color:var(--gray);
-  opacity:0;transition:opacity .18s ease,color .18s ease,border-color .18s ease}
-.codewrap:hover .copybtn,.copybtn:focus{opacity:1}
-.copybtn:hover{color:var(--red);border-color:var(--red)}
-.copybtn.done{opacity:1;color:var(--steel);border-color:var(--steel)}
-@media(hover:none){.copybtn{opacity:1}}
-</style>
-
-<style>
-/* The warehouse run */
-.demo-figure{margin:2rem 0 2.4rem}
-.demo-figure video{display:block;width:100%;height:auto;border-radius:10px;
-  background:#0d0d0f;box-shadow:0 10px 40px rgba(0,0,0,.28)}
-.demo-figure figcaption{margin-top:.75rem;font-size:.92rem;opacity:.72;
-  line-height:1.5}
-/* The node graph is wider than the prose column and scrolls inside itself
-   instead of making the page scroll sideways. */
-.graph-wrap{margin:1.8rem 0 2.2rem;overflow-x:auto;border:1px solid var(--border);
-  border-radius:2px;background:#fff;padding:.6rem}
-.graph{display:block;min-width:820px}
-/* The log-timing table reads as prose, so its middle column is left-aligned;
-   the default right-alignment is for numbers. */
-table.logtab td:nth-child(2),table.logtab th:nth-child(2){text-align:left}
-table.logtab td:first-child,table.logtab th:first-child{
-  text-align:right;font-family:var(--sg);width:4.5rem;padding-right:1.1rem}
-
-/* References. A numbered list with a hanging indent, and superscript markers
-   that link both ways so a citation can be followed and come back. */
-.ref-list{list-style:none;counter-reset:ref;margin:1.4rem 0 0;padding:0;
-  max-width:none;text-align:left}
-.ref-list li{counter-increment:ref;position:relative;padding-left:2.6rem;
-  margin-bottom:.75rem;font-size:.88rem;line-height:1.6;color:#2C2C2C}
-.ref-list li::before{content:"[" counter(ref) "]";position:absolute;left:0;
-  font-family:var(--mono);font-size:.76rem;color:var(--gray);top:.15rem}
-.ref-list li:target{background:#F4F4F4;border-radius:2px;
-  box-shadow:0 0 0 .45rem #F4F4F4}
-sup.cite{font-size:.7em;line-height:0;margin-left:.1em;white-space:nowrap}
-sup.cite a{color:var(--red);text-decoration:none;padding:0 .05em}
-sup.cite a:hover{text-decoration:underline}
-</style>
-  <link rel="canonical" href="https://hanielulises.github.io/Epistemic-Robotics/next_phases.html">
-
-<style>
-/* A display formula wider than a phone scrolls inside its own box. */
-mjx-container[display="true"]{overflow-x:auto;overflow-y:hidden;max-width:100%}
-</style>
-<style>
-/* The pass-through page's components, reused by the coordinated-attack page. */
-/* Tables of prose are read left to right; the site default right-aligns for numbers. */
-table.ca-left th,table.ca-left td{text-align:left}
-.ev-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1.6rem 0}
-.ev-grid figure{border:1px solid var(--border);border-radius:2px;background:#fff}
-.ev-grid img{display:block;width:100%;height:auto}
-@media(max-width:700px){.ev-grid{grid-template-columns:1fr}}
-.pt-theatre{grid-template-columns:1.35fr 1fr}
-.pt-theatre svg{width:100%;height:auto;background:#fff;border:1px solid var(--border);border-radius:2px}
-table.pt-k{margin:.2rem 0 0;font-size:.8rem}
-table.pt-k td,table.pt-k th{text-align:center}
-table.pt-k td:first-child{text-align:left;font-weight:600}
-.pt-cap{min-height:3.2rem}
-/* The findings band: wider than the column, and the first thing after the
-   film, so the page opens onto what it found. */
-.pt-findings{background:#F7F7F5;border-top:1px solid var(--border);border-bottom:1px solid var(--border);
-  padding:3.6rem 0 3rem}
-.pt-findings-inner{max-width:1280px;margin:0 auto;padding:0 2.2rem}
-.pt-findings-title{font-size:clamp(1.4rem,2.6vw,1.9rem);font-weight:600;letter-spacing:-.03em;margin-bottom:1.8rem}
-.pt-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:1.3rem}
-@media(max-width:980px){.pt-cards{grid-template-columns:1fr}}
-.pt-card{display:flex;flex-direction:column;background:#fff;border:1px solid #DDDDDD;border-radius:3px;
-  text-decoration:none;color:inherit;overflow:hidden;transition:border-color .25s ease,box-shadow .25s ease}
-.pt-card:hover{border-color:#BBBBBB;box-shadow:0 8px 24px rgba(0,0,0,.06)}
-.pt-card .pt-card-img{display:block;height:230px;overflow:hidden;background:#FFFFFF;border-bottom:1px solid #EEEEEE}
-.pt-card img{display:block;width:100%;height:100%;object-fit:cover;object-position:center;
-  transition:transform .5s ease}
-.pt-card:hover img{transform:scale(1.025)}
-.pt-card-k{font-family:var(--mono);font-size:.62rem;color:var(--gray);letter-spacing:.08em;
-  text-transform:uppercase;padding:1.05rem 1.2rem 0}
-.pt-card-h{font-size:1.1rem;font-weight:600;letter-spacing:-.02em;padding:.4rem 1.2rem 0;line-height:1.3}
-.pt-card-p{font-size:.86rem;color:#4A4A4A;padding:.55rem 1.2rem 0;line-height:1.58;flex:1}
-.pt-card-go{font-size:.8rem;font-weight:500;color:var(--black);padding:1rem 1.2rem 1.15rem}
-.pt-card-go span{display:inline-block;transition:transform .25s ease}
-.pt-card:hover .pt-card-go span{transform:translateX(4px)}
-.pt-toc{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:2rem}
-.pt-toc a{font-size:.76rem;color:#333;text-decoration:none;border:1px solid var(--border);
-  background:#fff;padding:.3rem .7rem;border-radius:2px;transition:border-color .18s,color .18s}
-.pt-toc a:hover{border-color:var(--red);color:var(--red)}
-.pt-hero-fig{max-width:1280px;margin:1.6rem auto 1.8rem;padding:0 2.2rem}
-.pt-hero-fig img{display:block;width:100%;height:auto;border:1px solid var(--border);border-radius:2px;background:#fff}
-section[id^="pt-"]{scroll-margin-top:1rem}
-table.pt-run td:first-child{white-space:nowrap;font-family:var(--mono);font-size:.74rem;padding-right:1.2rem}
-table.pt-run td:nth-child(2),table.pt-run th:nth-child(2){text-align:left}
-@media(prefers-reduced-motion:reduce){.pt-card{transition:none}.pt-card:hover{transform:none}}
-</style>
+<link rel="canonical" href="https://hanielulises.github.io/Epistemic-Robotics/next_phases.html">
+<link rel="stylesheet" href="site.css">
 </head>
-<body>
+<body class="portal">
+<a class="skip" href="#content">Skip to the text</a>
 
 <header>
   <div class="container">
     <div class="hdr-inner">
-      <span class="site-tag">epistemic-robotics</span>
-      <h1><a href="index.html">The Epistemic Robotics Project</a></h1>
+      <div class="mast">
+        <h1><a href="index.html">The Epistemic Robotics Project</a></h1>
+        <p>Research on epistemic planning for autonomous multi-robot systems</p>
+      </div>
       <button class="nav-burger" type="button" aria-label="Contents"
               aria-expanded="false" aria-controls="site-contents">
         <span></span><span></span><span></span>
       </button>
       <div class="nav-scrim"></div>
-      <details class="nav-menu">
+      <details class="nav-menu" open>
         <summary>Contents</summary>
         <div class="nav-panel" id="site-contents">
           <h6>Pages</h6>
@@ -566,7 +79,7 @@ table.pt-run td:nth-child(2),table.pt-run th:nth-child(2){text-align:left}
           </details>
             </div>
           </details>
-          <details class="nav-folder" open>
+          <details class="nav-folder">
             <summary>Demonstrations</summary>
             <div class="nav-sub">
           <a href="demos.html">All demonstrations<span class="sub">Every run, grouped by what it demonstrates</span></a>
@@ -614,7 +127,7 @@ table.pt-run td:nth-child(2),table.pt-run th:nth-child(2){text-align:left}
           <a href="faulty_sensor.html">&#183; A faulty sensor in the fleet<span class="sub">Readings that may be wrong, belief of degree 2 as a guard, four robots</span></a>
             </div>
           </details>
-          <details class="nav-folder" open>
+          <details class="nav-folder">
             <summary>Communication and coordination</summary>
             <div class="nav-sub">
           <a href="demos.html#communication">All communication and coordination demos</a>
@@ -706,27 +219,11 @@ table.pt-run td:nth-child(2),table.pt-run th:nth-child(2){text-align:left}
   </div>
 </header>
 
-<style>
-/* ── next phases: a roadmap page, in the site's typeface, laid out apart from the demonstrations ── */
-.xp{--ink:#111111;--soft:#5A5A5A;--hair:#E3E3E3;--tint:#F6F6F6;font-family:var(--sg);color:var(--ink)}
-.xp-wrap{max-width:1120px;margin:0 auto;padding:0 2rem}
-.xp a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--red);
-  text-decoration-thickness:1px;text-underline-offset:3px}
-.xp a:hover{color:var(--red)}
-.xp sup.cite a{text-decoration:none;color:var(--red)}
 
-/* hero */
-.xp-hero{padding:3.4rem 0 2.6rem;border-bottom:1px solid var(--hair)}
-.xp-hero-grid{display:grid;grid-template-columns:1.12fr .88fr;gap:3rem;align-items:center}
-.xp h1{font-family:var(--sg);font-size:clamp(2.7rem,5.8vw,4.3rem);font-weight:700;
-  letter-spacing:-.05em;line-height:1;margin:0 0 1.3rem}
-.xp-dek{font-size:1.16rem;line-height:1.62;color:#2B2B2B;max-width:33rem;margin:0}
-.xp-actions{display:flex;gap:.7rem;flex-wrap:wrap;margin-top:1.9rem}
-.xp .xp-btn{font-size:.84rem;font-weight:700;text-decoration:none;padding:.74rem 1.2rem;
-  border-radius:3px;border:1px solid var(--ink);color:var(--ink);background:#fff;
-  transition:background .2s,color .2s,border-color .2s}
-.xp .xp-btn.solid{background:var(--ink);color:#fff}
-.xp .xp-btn:hover{background:var(--red);border-color:var(--red);color:#fff}
+<style>
+.xp{--ink:#111111;--soft:#5A5A5A;--hair:#E3E3E3}
+.xp .xp-scene{max-width:33rem;margin:1.6rem auto 0}
+
 .xp-scene{position:relative}
 .xp-scene canvas{position:absolute;left:0;top:0;width:100%;height:100%}
 .xp-scene svg{position:relative;display:block;width:100%;height:auto}
@@ -740,55 +237,6 @@ table.pt-run td:nth-child(2),table.pt-run th:nth-child(2){text-align:left}
 .xp-road-list{display:none;list-style:none;margin:0;padding:0}
 .xp-road-list li{padding:.7rem 0;border-bottom:1px solid var(--hair);font-size:.92rem;line-height:1.5;color:var(--soft)}
 .xp-road-list b{color:var(--ink);margin-right:.4rem}
-
-/* body: a contents rail beside the main column */
-.xp-body{display:grid;grid-template-columns:190px minmax(0,800px);gap:58px;padding:3.2rem 0 1rem}
-.xp-rail{position:sticky;top:1.4rem;align-self:start}
-.xp-rail p{font-size:.66rem;font-weight:700;letter-spacing:.13em;text-transform:uppercase;
-  color:var(--soft);margin:0 0 .8rem}
-.xp-rail ol{list-style:none;margin:0;padding:0;border-left:1px solid var(--hair)}
-.xp .xp-rail a{display:flex;gap:.65rem;padding:.45rem 0 .45rem .9rem;margin-left:-1px;
-  border-left:2px solid transparent;color:var(--soft);text-decoration:none;font-size:.8rem;line-height:1.35}
-.xp-rail a b{min-width:.9rem;color:#B9B9B9}
-.xp .xp-rail a:hover{color:var(--ink)}
-.xp .xp-rail a.on{color:var(--ink);border-left-color:var(--red)}
-.xp-rail a.on b{color:var(--red)}
-.xp-main{min-width:0}
-
-/* sections and text */
-.xp section.xp-sec{padding:0 0 3.4rem;border-bottom:0;scroll-margin-top:1rem}
-.xp section.xp-sec + section.xp-sec{border-top:1px solid var(--ink);padding-top:3.2rem}
-.xp-label{font-size:.7rem;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--red);margin:0 0 .7rem}
-.xp h2{font-family:var(--sg);font-size:clamp(1.75rem,3vw,2.25rem);font-weight:700;
-  letter-spacing:-.04em;line-height:1.1;margin:0 0 1.4rem}
-.xp-text{max-width:680px}
-.xp-text p{font-size:1.04rem;line-height:1.76;margin:0 0 1.15rem;color:#1D1D1D;
-  text-align:left;-webkit-hyphens:auto;hyphens:auto}
-.xp-text h3{font-family:var(--sg);font-size:1.1rem;font-weight:700;letter-spacing:-.015em;margin:2.3rem 0 .65rem}
-.xp-math{margin:1.5rem 0 1.7rem;padding:1rem 1.2rem;background:var(--tint);border-radius:3px;overflow-x:auto}
-.xp-key{margin:2.2rem 0 0;padding:1.3rem 1.5rem 1.4rem;border-left:3px solid var(--red);background:var(--tint);max-width:680px}
-.xp-key span{display:block;font-size:.66rem;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--red);margin-bottom:.5rem}
-.xp-key p{font-size:1.26rem;line-height:1.45;letter-spacing:-.015em;margin:0;color:var(--ink)}
-
-/* phase heads */
-.xp-phead{display:grid;grid-template-columns:auto 1fr;gap:1.5rem;align-items:start}
-.xp-pnum{font-size:5.4rem;font-weight:700;line-height:.8;letter-spacing:-.07em;color:#E1E1E1;padding-top:.15rem}
-.xp-phead h2{margin-bottom:.55rem}
-.xp-pq{font-size:1.08rem;line-height:1.5;color:var(--soft);margin:0}
-.xp-meta{display:grid;grid-template-columns:repeat(3,1fr);margin:1.9rem 0 2.3rem;
-  border-top:1px solid var(--hair);border-bottom:1px solid var(--hair)}
-.xp-meta div{padding:.9rem 1rem 1rem 0}
-.xp-meta div+div{padding-left:1rem;border-left:1px solid var(--hair)}
-.xp-meta dt{font-size:.64rem;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--soft);margin-bottom:.4rem}
-.xp-meta dd{margin:0;font-size:.85rem;line-height:1.52;color:#222}
-
-/* figures */
-.xp-fig{margin:2.3rem 0 2.7rem}
-.xp-fig .frame{border-top:1px solid var(--ink);padding-top:1.1rem}
-.xp-fig svg{display:block;width:100%;height:auto}
-.xp-fig figcaption{margin-top:1rem;padding-top:.8rem;border-top:1px solid var(--hair);
-  font-size:.83rem;line-height:1.62;color:var(--soft);max-width:680px}
-.xp-fig figcaption b{color:var(--ink);margin-right:.25rem}
 .xp svg text{font-family:Arial,Helvetica,sans-serif}
 .xp svg .h{font-size:10.5px;font-weight:700;letter-spacing:.14em;fill:#5A5A5A}
 .xp svg .t{font-size:13px;fill:#111}
@@ -797,49 +245,17 @@ table.pt-run td:nth-child(2),table.pt-run th:nth-child(2){text-align:left}
 .xp svg .m{font-family:'Courier New',Courier,monospace;font-size:13px;fill:#111}
 .xp svg .n{font-size:10.5px;font-weight:700;fill:#fff;text-anchor:middle}
 .xp svg .tag{font-size:12px;fill:#fff}
+@media(max-width:820px){.xp-road svg{display:none}.xp-road-list{display:block}}</style>
 
-/* contribute */
-.xp-roles{display:grid;grid-template-columns:repeat(3,1fr);gap:1.1rem;margin:1.9rem 0 2rem}
-.xp-role{border:1px solid var(--hair);border-top:3px solid var(--ink);border-radius:2px;padding:1.1rem 1.1rem 1.15rem;background:#fff}
-.xp-role .k{font-size:.64rem;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--red);margin:0}
-.xp-role h4{font-family:var(--sg);font-size:1rem;font-weight:700;letter-spacing:-.01em;margin:.45rem 0 .55rem}
-.xp-role p{font-size:.87rem;line-height:1.6;color:#333;margin:0 0 .75rem;text-align:left}
-.xp-role p.start{font-size:.8rem;color:var(--soft);border-top:1px solid var(--hair);padding-top:.65rem;margin:0}
-.xp-repos{font-size:.82rem;line-height:1.7;color:var(--soft);margin:1.3rem 0 0}
-.xp .ref-list{columns:2;column-gap:2.4rem;margin-top:.6rem}
-.xp .ref-list li{break-inside:avoid;font-size:.82rem}
-
-@media(max-width:1000px){.xp-body{grid-template-columns:minmax(0,1fr);gap:0}.xp-rail{display:none}}
-@media(max-width:820px){
-  .xp-wrap{padding:0 16px}
-  .xp-hero-grid{grid-template-columns:1fr;gap:1.6rem}.xp-hero-fig{max-width:400px}
-  .xp-road svg{display:none}.xp-road-list{display:block}
-  .xp-phead{grid-template-columns:1fr;gap:.3rem}.xp-pnum{font-size:3.4rem}
-  .xp-meta{grid-template-columns:1fr}.xp-meta div+div{border-left:0;padding-left:0;border-top:1px solid var(--hair)}
-  .xp-roles{grid-template-columns:1fr}.xp .ref-list{columns:1}
-  .xp-fig .frame{overflow-x:auto}.xp-fig svg{min-width:620px}
-}
-</style>
-
-<article class="xp">
-
-<!-- ══════════════════════════════ HERO -->
-<div class="xp-hero">
-  <div class="xp-wrap">
-    <div class="xp-hero-grid">
-      <div>
-        <h1>What comes next</h1>
-        <p class="xp-dek">Belief revision closed the first gap this project set itself. Three
-          phases follow: reading the robots' epistemic states as shapes, seeing in three
-          dimensions, and taking advice from a model that may be wrong. Each is open, and
-          each is looking for people.</p>
-        <div class="xp-actions">
-          <a class="xp-btn solid" href="#xp-p1">Read the phases</a>
-          <a class="xp-btn" href="#xp-join">How to contribute</a>
-        </div>
-      </div>
-      <div class="xp-hero-fig">
-        <div class="xp-scene">
+<main class="sheet" id="content">
+<div class="front">
+    <h2>What comes next</h2>
+    <h3>Abstract</h3>
+    <p class="hero-p">Belief revision closed the first gap this project set itself. Three
+          phases follow: the representation of the robots' epistemic states as simplicial complexes, perception in three dimensions, and the use of reports from a model that may be wrong. Each is open to contributions.</p>
+    <p class="note"><a href="#xp-p1">Read the phases</a> &#183; <a href="#xp-join">How to contribute</a></p>
+    <div class="xp">
+    <div class="xp-scene">
           <canvas aria-hidden="true"></canvas>
           <svg viewBox="0 0 460 380" role="img" aria-label="A TurtleBot3 Burger drives through a room and a warehouse, mapping what it passes with a 3D range sensor, takes a report, and exchanges messages with a second robot; its epistemic state is updated">
             <image id="xp-fallback" href="media/next-phases-turtlebot.png" x="0" y="0" width="92.8" height="114.4"/>
@@ -882,9 +298,6 @@ table.pt-run td:nth-child(2),table.pt-run th:nth-child(2){text-align:left}
             <circle id="xp-pul-k" class="xp-pulse" r="0" cx="134" cy="91" fill="#C8102E"/>
           </svg>
         </div>
-      </div>
-    </div>
-
     <nav class="xp-road" aria-label="Roadmap">
       <svg viewBox="0 0 1056 130" role="img" aria-label="Roadmap: four results built, three phases open">
         <text class="h" x="40" y="22">BUILT</text>
@@ -925,36 +338,36 @@ table.pt-run td:nth-child(2),table.pt-run th:nth-child(2){text-align:left}
         <li><b><a href="#xp-p3">3 &#183; Vision-language models</a></b>answers weighed by trust</li>
       </ol>
     </nav>
-  </div>
+    </div>
 </div>
 
-<div class="xp-wrap">
-<div class="xp-body">
+<nav class="toc" aria-label="On this page">
+  <details open>
+    <summary>On this page</summary>
+    <ol>
+      <li><a href="#xp-now"><span class="n">1</span><span>Current state</span></a></li>
+      <li><a href="#xp-p1"><span class="n">2</span><span>Simplicial complexes</span></a></li>
+      <li><a href="#xp-p2"><span class="n">3</span><span>3D perception</span></a></li>
+      <li><a href="#xp-p3"><span class="n">4</span><span>Vision-language models</span></a></li>
+      <li><a href="#xp-join"><span class="n">5</span><span>Contribute</span></a></li>
+      <li><a href="#xp-refs"><span class="n"></span><span>References</span></a></li>
+    </ol>
+  </details>
+</nav>
 
-<aside class="xp-rail" aria-label="On this page">
-  <p>On this page</p>
-  <ol>
-    <li><a href="#xp-now"><b>&#8226;</b>Where it stands</a></li>
-    <li><a href="#xp-p1"><b>1</b>Simplicial complexes</a></li>
-    <li><a href="#xp-p2"><b>2</b>3D perception</a></li>
-    <li><a href="#xp-p3"><b>3</b>Vision-language models</a></li>
-    <li><a href="#xp-join"><b>&#8226;</b>Contribute</a></li>
-    <li><a href="#xp-refs"><b>&#8226;</b>References</a></li>
-  </ol>
-</aside>
-
-<div class="xp-main">
+<div class="body">
+<div class="xp">
 
 <!-- ══════════════════════════════ TODAY -->
-<section class="xp-sec" id="xp-now">
-  <p class="xp-label">Where the project stands</p>
-  <h2>Knowledge that only grows, and belief that can be revised</h2>
-  <div class="xp-text">
+<section id="xp-now">
+<div class="container">
+  <p class="sec-label"><span class="n">1</span> Current state</p>
+  <h3>Monotone knowledge and revisable belief</h3>
+  
     <p>
       Every page of this project so far rests on the same object, a Kripke model
       updated by the product with an event model, and on the same discipline: a robot
-      knows a fact only when its own laser has decided it. That discipline bought a
-      planner whose successes the map backs, and it has two prices. Knowledge only
+      knows a fact only when its own laser has decided it. That discipline yields a planner whose successes the map backs, and it has two costs. Knowledge only
       grows, and the facts a robot can decide are those a planar laser decides from
       where the robot stands.
     </p>
@@ -963,7 +376,7 @@ table.pt-run td:nth-child(2),table.pt-run th:nth-child(2){text-align:left}
       indistinguishable for a robot only if the worlds they came from already were, and
       the robot cannot tell the two events apart:
     </p>
-    <div class="xp-math">
+    <div class="math-block">
       \[
       (w,e)\; R'_i\; (v,f) \;\iff\; w\, R_i\, v \;\;\text{and}\;\; e\, Q_i\, f
       \]
@@ -991,29 +404,25 @@ table.pt-run td:nth-child(2),table.pt-run th:nth-child(2){text-align:left}
       sensor</a> guarded actions with a belief of degree two. Nothing in plank, Aletheia
       or ePlanSys changed for any of it.
     </p>
-  </div>
-  <div class="xp-key"><span>The consequence</span>
-    <p>Because every relation stays an equivalence, every state the planner touches has a
+  
+  <div class="xp-def"><p><b>The consequence.</b> Because every relation stays an equivalence, every state the planner touches has a
       second, geometric reading. That is where the first phase starts.</p>
   </div>
+</div>
 </section>
 
 <!-- ══════════════════════════════ PHASE 1 -->
-<section class="xp-sec" id="xp-p1">
-  <div class="xp-phead">
-    <div class="xp-pnum">1</div>
-    <div>
-      <p class="xp-label">Phase one &#183; theory</p>
-      <h2>The same states as simplicial complexes</h2>
-      <p class="xp-pq">What does the topology of an epistemic state prove that its graph only shows?</p>
-    </div>
-  </div>
-  <dl class="xp-meta">
+<section id="xp-p1">
+<div class="container">
+  <p class="sec-label"><span class="n">2</span> Phase one &#183; theory</p>
+      <h3>Epistemic states as simplicial complexes</h3>
+      <p class="pull">Research question: which properties of an epistemic state follow from its topology?</p>
+  <dl class="defs">
     <div><dt>Builds on</dt><dd><a href="belief_revision.html">belief revision</a>, <a href="coordinated_attack.html">the coordinated attack</a>, <a href="hotel_distributed.html">distributed knowledge</a></dd></div>
     <div><dt>First deliverable</dt><dd>an export from plank's states to complexes, with each group's connectivity logged per update</dd></div>
     <div><dt>Wanted</dt><dd>combinatorial topology, epistemic logic, Python</dd></div>
   </dl>
-  <div class="xp-text">
+  
     <p>
       In a chromatic simplicial complex each vertex is the local state of one agent and
       carries that agent's colour, and each facet, one vertex of every colour, is a global
@@ -1026,9 +435,9 @@ table.pt-run td:nth-child(2),table.pt-run th:nth-child(2){text-align:left}
       shape of a complex decides what a distributed protocol can and cannot
       achieve<sup class="cite"><a href="#np-ref-6">6</a></sup>.
     </p>
-  </div>
+  
 
-  <figure class="xp-fig">
+  <figure class="demo-figure">
     <div class="frame">
     <svg viewBox="0 0 800 330" role="img" aria-label="Three worlds as a Kripke model and as a chromatic simplicial complex">
       <text class="h" x="0" y="16">KRIPKE MODEL</text>
@@ -1073,17 +482,17 @@ table.pt-run td:nth-child(2),table.pt-run th:nth-child(2){text-align:left}
       w<sub>3</sub> can be common knowledge between them.</figcaption>
   </figure>
 
-  <div class="xp-text">
-    <h3>Local states made explicit</h3>
+  
+    <h4>Local states made explicit</h4>
     <p>
       In a Kripke model indistinguishability is given with the model. In a complex it
       follows from what each agent holds: a robot's vertex is its map, its readings and
       the messages it received, and two global states look the same to it because its
       vertex is in both. That is how the robots on these pages already work, and the
       complex would make the link between a robot's data and its place in the epistemic
-      state something to inspect rather than a convention of the encoding.
+      state something to inspect, where it is now a convention of the encoding.
     </p>
-    <h3>Topology as a proof of impossibility</h3>
+    <h4>Impossibility results from topology</h4>
     <p>
       Common knowledge among a group holds at a facet exactly when it holds at every facet
       reachable through vertices of that group, so it is constant on connected
@@ -1098,9 +507,9 @@ table.pt-run td:nth-child(2),table.pt-run th:nth-child(2){text-align:left}
       the thesis argues in prose, that a reconciliation after an outage should restore
       compatibility between two robots' states and not identity.
     </p>
-  </div>
+  
 
-  <figure class="xp-fig">
+  <figure class="demo-figure">
     <div class="frame">
     <svg viewBox="0 0 800 230" role="img" aria-label="Three two-agent complexes: one piece before, a longer piece after a lossy message, two pieces after a reliable one">
       <text class="h" x="0" y="16">BEFORE</text>
@@ -1140,8 +549,8 @@ table.pt-run td:nth-child(2),table.pt-run th:nth-child(2){text-align:left}
       the two kinds of edge. A lossy radio only ever lengthens the path.</figcaption>
   </figure>
 
-  <div class="xp-text">
-    <h3>Robots that drop out</h3>
+  
+    <h4>Complexes with missing robots</h4>
     <p>
       A complex whose facets may lack a vertex is impure, and the missing vertex reads as
       an agent that is not there. Its logic is KB4<sub>n</sub>, in which an absent agent
@@ -1153,7 +562,7 @@ table.pt-run td:nth-child(2),table.pt-run th:nth-child(2){text-align:left}
       moving and observing, absent from the exchange to its teammates and present to
       itself.
     </p>
-    <h3>Distributed knowledge, and states that are not proper</h3>
+    <h4>Distributed knowledge and improper states</h4>
     <p>
       In <a href="hotel_distributed.html">knowledge no robot holds alone</a> the room is
       distributed knowledge of the cleaner and the concierge: the face their two vertices
@@ -1162,9 +571,9 @@ table.pt-run td:nth-child(2),table.pt-run th:nth-child(2){text-align:left}
       observed by nobody. Such states need semi-simplicial sets, in which two facets may
       share all their vertices<sup class="cite"><a href="#np-ref-9">9</a></sup>.
     </p>
-  </div>
+  
 
-  <figure class="xp-fig">
+  <figure class="demo-figure">
     <div class="frame">
     <svg viewBox="0 0 800 265" role="img" aria-label="An impure complex with a missing vertex, and two facets on the same three vertices">
       <text class="h" x="0" y="16">IMPURE: A ROBOT THAT DROPPED OUT</text>
@@ -1208,8 +617,8 @@ table.pt-run td:nth-child(2),table.pt-run th:nth-child(2){text-align:left}
       nobody.</figcaption>
   </figure>
 
-  <div class="xp-text">
-    <h3>What the complexes do not settle</h3>
+  
+    <h4>Limitations of the representation by complexes</h4>
     <p>
       The simplicial update also projects onto the complex it updates, so revision stays
       where the grade atoms put it. Nor is belief native here: atoms sit on vertices as
@@ -1220,25 +629,22 @@ table.pt-run td:nth-child(2),table.pt-run th:nth-child(2){text-align:left}
       every update, and each group's connectivity logged beside the existing traces, so
       that every demonstration on this site can be read both ways.
     </p>
-  </div>
+  
+</div>
 </section>
 
 <!-- ══════════════════════════════ PHASE 2 -->
-<section class="xp-sec" id="xp-p2">
-  <div class="xp-phead">
-    <div class="xp-pnum">2</div>
-    <div>
-      <p class="xp-label">Phase two &#183; perception</p>
-      <h2>Perception in three dimensions</h2>
-      <p class="xp-pq">Which facts does a three-dimensional laser make decidable, from where, and at what cost?</p>
-    </div>
-  </div>
-  <dl class="xp-meta">
+<section id="xp-p2">
+<div class="container">
+  <p class="sec-label"><span class="n">3</span> Phase two &#183; perception</p>
+      <h3>Perception in three dimensions</h3>
+      <p class="pull">Research question: which facts does a three-dimensional laser make decidable, from which positions, and at what cost?</p>
+  <dl class="defs">
     <div><dt>Builds on</dt><dd><a href="collapsed_wing.html">the collapsed wing</a>, <a href="faulty_sensor.html">the faulty sensor</a>, <span class="mono-inline">check_views.py</span></dd></div>
     <div><dt>First deliverable</dt><dd>a Gazebo world with a simulated 3D laser, and a node that turns voxels into decided atoms</dd></div>
     <div><dt>Wanted</dt><dd>3D perception in ROS 2, simulation, scene graphs</dd></div>
   </dl>
-  <div class="xp-text">
+  
     <p>
       Today every robot builds its map with slam_toolbox from a planar laser, and a fact is
       decided by a rule over that laser's returns. In the ward a door is decided only from a
@@ -1256,9 +662,9 @@ table.pt-run td:nth-child(2),table.pt-run th:nth-child(2){text-align:left}
       what the plane cannot see, and it makes a free region a statement about a volume,
       harder still to establish.
     </p>
-  </div>
+  
 
-  <figure class="xp-fig">
+  <figure class="demo-figure">
     <style>
 .f4 .f4-d{fill:#405C8C}
 .f4 .f4-r{fill:none;stroke:#54688A;stroke-width:.55;opacity:0}
@@ -1268,8 +674,7 @@ table.pt-run td:nth-child(2),table.pt-run th:nth-child(2){text-align:left}
 }
 @keyframes f4dot{0%{opacity:0}2.5%{opacity:1}74%{opacity:1}82%{opacity:0}100%{opacity:0}}
 @keyframes f4ray{0%{opacity:0}1%{opacity:.6}7%{opacity:0}100%{opacity:0}}
-@media print{.f4 .f4-d{animation:none}.f4 .f4-r{animation:none;opacity:0}}
-</style>
+@media print{.f4 .f4-d{animation:none}.f4 .f4-r{animation:none;opacity:0}}</style>
     <div class="frame">
     <svg class="f4" viewBox="0 0 800 506" role="img" aria-label="Isometric view of a warehouse aisle: a TurtleBot's planar beam meets one upright of a low rack while its 3D returns cover the shelf's edge, the cartons on it, a load on a high shelf and the floor ahead">
       <defs><linearGradient id="f4-floor-z" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FAFAFA"/><stop offset="1" stop-color="#F0F0F0"/></linearGradient><linearGradient id="f4-floor-y" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#DCDCDC"/><stop offset="1" stop-color="#D0D0D0"/></linearGradient><linearGradient id="f4-floor-x" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C8C8C8"/><stop offset="1" stop-color="#BCBCBC"/></linearGradient><linearGradient id="f4-box-z" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F2F2F2"/><stop offset="1" stop-color="#E5E5E5"/></linearGradient><linearGradient id="f4-box-y" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D8D8D8"/><stop offset="1" stop-color="#C8C8C8"/></linearGradient><linearGradient id="f4-box-x" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#BCBCBC"/><stop offset="1" stop-color="#AAAAAA"/></linearGradient><linearGradient id="f4-metal-z" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#B8B8B8"/><stop offset="1" stop-color="#A8A8A8"/></linearGradient><linearGradient id="f4-metal-y" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9C9C9C"/><stop offset="1" stop-color="#8E8E8E"/></linearGradient><linearGradient id="f4-metal-x" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7E7E7E"/><stop offset="1" stop-color="#727272"/></linearGradient><linearGradient id="f4-shelf-z" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E9E9E9"/><stop offset="1" stop-color="#DEDEDE"/></linearGradient><linearGradient id="f4-shelf-y" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C9C9C9"/><stop offset="1" stop-color="#BDBDBD"/></linearGradient><linearGradient id="f4-shelf-x" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#AFAFAF"/><stop offset="1" stop-color="#A2A2A2"/></linearGradient><linearGradient id="f4-pallet-z" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#D9D3C8"/><stop offset="1" stop-color="#CFC8BC"/></linearGradient><linearGradient id="f4-pallet-y" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#BDB6AA"/><stop offset="1" stop-color="#B2AB9F"/></linearGradient><linearGradient id="f4-pallet-x" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A39D92"/><stop offset="1" stop-color="#999287"/></linearGradient><filter id="f4-soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="4.5"/></filter><filter id="f4-soft2" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="2.4"/></filter><linearGradient id="f4-miss" gradientUnits="userSpaceOnUse" x1="98.7" y1="293.8" x2="507.5" y2="321.2"><stop offset="0" stop-color="#C8102E" stop-opacity=".75"/><stop offset=".55" stop-color="#C8102E" stop-opacity=".35"/><stop offset="1" stop-color="#C8102E" stop-opacity="0"/></linearGradient></defs>
@@ -1297,7 +702,7 @@ table.pt-run td:nth-child(2),table.pt-run th:nth-child(2){text-align:left}
       is not to scale.</figcaption>
   </figure>
 
-  <div class="xp-text">
+  
     <p>
       A three-dimensional map need not stay a cloud of voxels. A 3D scene graph layers it
       into a building, its rooms, the places a robot can stand and the objects in them, with
@@ -1308,9 +713,9 @@ table.pt-run td:nth-child(2),table.pt-run th:nth-child(2){text-align:left}
       becomes a rule over the graph, and what the graph has not settled enters the epistemic
       state as an atom still undecided.
     </p>
-  </div>
+  
 
-  <figure class="xp-fig">
+  <figure class="demo-figure">
     <div class="frame">
     <svg viewBox="0 0 800 850" role="img" aria-label="The ward in Gazebo above a layered scene graph whose relations become atoms">
       <text class="h" x="0" y="14">THE WARD IN GAZEBO</text>
@@ -1378,7 +783,7 @@ table.pt-run td:nth-child(2),table.pt-run th:nth-child(2){text-align:left}
       room.</figcaption>
   </figure>
 
-  <div class="xp-text">
+  
     <p>
       The phase keeps the discipline that has served the project. Each new atom needs a
       decision rule with three outcomes, true, false and undecided, and an undecided reading
@@ -1398,25 +803,22 @@ table.pt-run td:nth-child(2),table.pt-run th:nth-child(2){text-align:left}
       planar one, the node that turns voxels or graph relations into decided atoms, and a
       domain in which an atom only height decides changes the policy.
     </p>
-  </div>
+  
+</div>
 </section>
 
 <!-- ══════════════════════════════ PHASE 3 -->
-<section class="xp-sec" id="xp-p3">
-  <div class="xp-phead">
-    <div class="xp-pnum">3</div>
-    <div>
-      <p class="xp-label">Phase three &#183; language</p>
-      <h2>Vision-language models as informants</h2>
-      <p class="xp-pq">How should a robot weigh an answer that is fluent, useful and sometimes wrong?</p>
-    </div>
-  </div>
-  <dl class="xp-meta">
+<section id="xp-p3">
+<div class="container">
+  <p class="sec-label"><span class="n">4</span> Phase three &#183; language</p>
+      <h3>Vision-language models as informants</h3>
+      <p class="pull">Research question: what weight should a robot give to an answer that may be wrong?</p>
+  <dl class="defs">
     <div><dt>Builds on</dt><dd><a href="mixed_fleet.html">the mixed fleet</a>, <a href="faulty_sensor.html">the faulty sensor</a>, <a href="warehouse_xl.html">the warehouse at scale</a></dd></div>
     <div><dt>First deliverable</dt><dd>a ROS 2 node that turns a model's answer into a report event with a declared trust</dd></div>
     <div><dt>Wanted</dt><dd>vision-language models, evaluation, ROS 2</dd></div>
   </dl>
-  <div class="xp-text">
+  
     <p>
       A vision-language model answers questions about an image in open vocabulary: what the
       thing standing in an aisle is, whether it can be moved by hand, what a label on it
@@ -1431,9 +833,9 @@ table.pt-run td:nth-child(2),table.pt-run th:nth-child(2){text-align:left}
       <a href="mixed_fleet.html">the mixed fleet</a>: the worlds it rules out are raised in
       rank, not removed, so that a later observation can still overturn it.
     </p>
-  </div>
+  
 
-  <figure class="xp-fig">
+  <figure class="demo-figure">
     <div class="frame">
     <svg viewBox="0 0 800 506" role="img" aria-label="Aisle 07 of the warehouse with a vision-language model's labels, one of them wrong, and the event its answer becomes">
       <text class="h" x="0" y="14">WHAT A VISION-LANGUAGE MODEL SAYS OF AISLE 07</text>
@@ -1473,7 +875,7 @@ table.pt-run td:nth-child(2),table.pt-run th:nth-child(2){text-align:left}
       reaches the robots only as a report with a declared trust.</figcaption>
   </figure>
 
-  <figure class="xp-fig">
+  <figure class="demo-figure">
     <div class="frame">
     <svg viewBox="0 0 800 292" role="img" aria-label="Rank ladder before and after the model reports that the carton is movable, with trust two">
       <text class="h" x="60" y="16">BEFORE</text>
@@ -1516,7 +918,7 @@ table.pt-run td:nth-child(2),table.pt-run th:nth-child(2){text-align:left}
       has somewhere to go.</figcaption>
   </figure>
 
-  <div class="xp-text">
+  
     <p>
       Whether the model's errors belong to an answer or to the model is the question
       <a href="faulty_sensor.html">the faulty sensor</a> asked of lasers, and it matters more
@@ -1537,41 +939,40 @@ table.pt-run td:nth-child(2),table.pt-run th:nth-child(2){text-align:left}
       trust, and a floor on which the model and the laser can disagree, so that how often,
       and on what, can be counted.
     </p>
-  </div>
+  
+</div>
 </section>
 
 <!-- ══════════════════════════════ CONTRIBUTE -->
-<section class="xp-sec" id="xp-join">
-  <p class="xp-label">Contribute</p>
-  <h2>Working on it together</h2>
-  <div class="xp-text">
+<section id="xp-join">
+<div class="container">
+  <p class="sec-label"><span class="n">5</span> Contribute</p>
+  <h3>Contributions sought</h3>
+  
     <p>
       Each phase is larger than one person, and each asks for a different kind of
       contributor. A domain, a floor or a counterexample is as welcome as code: several
       findings on this site began as a run that went wrong.
     </p>
-  </div>
-  <div class="xp-roles">
-    <div class="xp-role"><p class="k">Phase 1</p><h4>Topology</h4>
+  
+  <div class="dom-grid">
+    <div class="dom-card"><p class="sig">Phase 1</p><h4>Topology</h4>
       <p>Someone at home in combinatorial topology or the simplicial semantics of epistemic
         logic, and someone to write the exporter that brings it to the states the planner
         already produces.</p>
-      <p class="start">Start with: the hotel and coordinated-attack traces.</p></div>
-    <div class="xp-role"><p class="k">Phase 2</p><h4>Perception</h4>
+      <p class="sig start">Start with: the hotel and coordinated-attack traces.</p></div>
+    <div class="dom-card"><p class="sig">Phase 2</p><h4>Perception</h4>
       <p>Experience with three-dimensional sensing in ROS 2: simulated lasers, voxel maps,
         scene graphs, and decision rules that can be proved on a floor plan before they
         run.</p>
-      <p class="start">Start with: the ward and <span class="mono-inline">check_views.py</span>.</p></div>
-    <div class="xp-role"><p class="k">Phase 3</p><h4>Language</h4>
+      <p class="sig start">Start with: the ward and <span class="mono-inline">check_views.py</span>.</p></div>
+    <div class="dom-card"><p class="sig">Phase 3</p><h4>Language</h4>
       <p>Work with vision-language models, and the patience to treat them as fallible
         witnesses whose answers are counted against the laser's.</p>
-      <p class="start">Start with: the warehouse aisles and the mixed fleet.</p></div>
+      <p class="sig start">Start with: the warehouse aisles and the mixed fleet.</p></div>
   </div>
-  <div class="xp-actions">
-    <a class="xp-btn solid" href="https://github.com/HanielUlises/Epistemic-Robotics/issues">Open an issue</a>
-    <a class="xp-btn" href="https://github.com/ePlanSys/eplansys">Browse eplansys</a>
-  </div>
-  <p class="xp-repos">
+  <p><a href="https://github.com/HanielUlises/Epistemic-Robotics/issues">Open an issue</a> &#183; <a href="https://github.com/ePlanSys/eplansys">Browse eplansys</a></p>
+  <p class="note">
     Say which phase, which question, and what you would try. The code is in
     <a href="https://github.com/ePlanSys/eplansys">eplansys</a>,
     <a href="https://github.com/ePlanSys/eplansys-rmf">eplansys-rmf</a>,
@@ -1580,11 +981,13 @@ table.pt-run td:nth-child(2),table.pt-run th:nth-child(2){text-align:left}
     Work that comes of it is published here, with its runs, its logs and its report, under
     the names of those who did it.
   </p>
+</div>
 </section>
 
 <!-- ══════════════════════════════ REFERENCES -->
-<section class="xp-sec" id="xp-refs">
-  <p class="xp-label">References</p>
+<section id="xp-refs">
+<div class="container">
+  <p class="sec-label">References</p>
   <ol class="ref-list">
     <li id="np-ref-1">A. Baltag, L. S. Moss and S. Solecki. The logic of public announcements, common knowledge, and private suspicions. <i>Proceedings of TARK VII</i>, 43&#8211;56, 1998.</li>
     <li id="np-ref-2">H. van Ditmarsch, W. van der Hoek and B. Kooi. <i>Dynamic Epistemic Logic</i>. Springer, 2007.</li>
@@ -1601,13 +1004,10 @@ table.pt-run td:nth-child(2),table.pt-run th:nth-child(2){text-align:left}
     <li id="np-ref-13">I. Armeni, Z.-Y. He, J. Gwak, A. R. Zamir, M. Fischer, J. Malik and S. Savarese. 3D scene graph: a structure for unified semantics, 3D space, and camera. <i>Proceedings of ICCV</i>, 2019.</li>
     <li id="np-ref-14">N. Hughes, Y. Chang and L. Carlone. Hydra: a real-time spatial perception system for 3D scene graph construction and optimization. <i>Proceedings of RSS</i>, 2022.</li>
   </ol>
+</div>
 </section>
 
 </div>
-</div>
-</div>
-
-</article>
 
 <script>
 /* The hero scene, in a loop: a TurtleBot drives on while the world passes beneath it. It maps a room
@@ -2092,171 +1492,60 @@ table.pt-run td:nth-child(2),table.pt-run th:nth-child(2){text-align:left}
   run();
 })();
 
-/* Mark the section being read in the contents rail. */
-(function(){
-  var links=[].slice.call(document.querySelectorAll('.xp-rail a'));
-  if(!links.length||!('IntersectionObserver' in window)) return;
-  var byId={};
-  links.forEach(function(a){byId[a.getAttribute('href').slice(1)]=a;});
-  var io=new IntersectionObserver(function(entries){
-    entries.forEach(function(e){
-      if(!e.isIntersecting) return;
-      links.forEach(function(l){l.classList.remove('on');});
-      var a=byId[e.target.id]; if(a) a.classList.add('on');
-    });
-  },{rootMargin:'-30% 0px -65% 0px'});
-  Object.keys(byId).forEach(function(id){var s=document.getElementById(id); if(s) io.observe(s);});
-})();
 </script>
 
+</div>
+</main>
+
 <footer>
-  <div class="container-wide">
+  <div class="container">
     <div class="ftr">
-      <span class="ftr-l">
-        <a href="index.html">Overview</a>
-        &nbsp;&#183;&nbsp;
-        <a href="domains.html">Domains</a>
-        &nbsp;&#183;&nbsp;
-        <a href="https://github.com/ePlanSys/eplansys-rmf">eplansys-rmf</a>
-        &nbsp;&#183;&nbsp;
-        <a href="https://github.com/HanielUlises/eplansys">eplansys</a>
-        &nbsp;&#183;&nbsp;
-        <a href="https://github.com/HanielUlises/Aletheia">ALETHEIA</a>
-      </span>
-      <span class="ftr-r">next phases &#183; simplicial models &#183; perception in three dimensions &#183; vision-language models</span>
+      <div class="ftr-h">
+        <p class="ftr-t">The Epistemic Robotics Project</p>
+        <span class="ftr-r">next phases &#183; simplicial models &#183; perception in three dimensions &#183; vision-language models</span>
+        <span class="ftr-s"><a href="https://github.com/ePlanSys/eplansys-rmf">eplansys-rmf</a> &#183; <a href="https://github.com/ePlanSys/eplansys">ePlanSys</a></span>
+      </div>
+      <nav aria-label="Pages">
+        <h2>Pages</h2>
+        <ul>
+          <li><a href="index.html">Overview</a></li>
+          <li><a href="domain_catalogue.html">Domains</a></li>
+          <li><a href="demos.html">Demonstrations</a></li>
+          <li><a href="execution.html">Execution</a></li>
+          <li><a href="next_phases.html">Next phases</a></li>
+        </ul>
+      </nav>
+      <nav aria-label="Newest demonstrations">
+        <h2>Newest demonstrations</h2>
+        <ul>
+          <li><a href="faulty_sensor.html">A faulty sensor in the fleet</a></li>
+          <li><a href="mixed_fleet.html">Belief revision in a mixed fleet</a></li>
+          <li><a href="belief_revision.html">Belief revision in a changing ward</a></li>
+        </ul>
+      </nav>
+      <nav aria-label="Software">
+        <h2>Software</h2>
+        <ul>
+          <li><a href="https://github.com/HanielUlises/epistemic-robotics">epistemic-robotics</a></li>
+          <li><a href="https://github.com/HanielUlises/Aletheia">ALETHEIA</a></li>
+          <li><a href="https://github.com/a-burigana/plank">plank</a></li>
+        </ul>
+      </nav>
+      <div class="ftr-c">
+        <h2>Contact</h2>
+        <ul>
+          <li><a href="index.html#contact">Haniel Ulises Vasquez Morales</a></li>
+          <li>Project lead and principal maintainer</li>
+          <li><a href="mailto:hanielulises2003@gmail.com">hanielulises2003@gmail.com</a></li>
+          <li>With the collaboration of<br> Dr.&nbsp;Everardo B&aacute;rcenas</li>
+        </ul>
+      </div>
     </div>
   </div>
 </footer>
 
 
 
-<script>
-/* Close the contents menu on Escape or on a click outside it. A <details>
-   stays open otherwise, which is wrong for a menu. */
-(function(){
-  var menu = document.querySelector('.nav-menu');
-  if(!menu) return;
-  /* On a phone the <details> is kept permanently open (see the drawer script
-     below) and visibility is driven by the body class alone. Without this
-     guard, a click on the burger bubbles to this listener right after it
-     opens the drawer and, seeing the click land outside .nav-menu, closes
-     the <details> again -- the panel then renders empty behind a slid-in
-     shell, since a shut <details> hides everything but its summary. */
-  var phone = window.matchMedia('(max-width:720px)');
-  document.addEventListener('click', function(e){
-    if(phone.matches) return;
-    if(menu.open && !menu.contains(e.target)) menu.open = false;
-  });
-  document.addEventListener('keydown', function(e){
-    if(phone.matches) return;
-    if(e.key === 'Escape' && menu.open){ menu.open = false; menu.querySelector('summary').focus(); }
-  });
-})();
-</script>
-<script>
-/* A copy button on every code block. The button is added here so the markup
-   stays free of it, and a page that fails to load this still shows the code. */
-(function(){
-  var blocks = document.querySelectorAll('pre.code, pre > code');
-  Array.prototype.forEach.call(blocks, function(node){
-    var pre = node.tagName === 'PRE' ? node : node.parentNode;
-    if (pre.parentNode.classList.contains('codewrap')) return;
-
-    var wrap = document.createElement('div');
-    wrap.className = 'codewrap';
-    pre.parentNode.insertBefore(wrap, pre);
-    wrap.appendChild(pre);
-
-    var btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'copybtn';
-    btn.textContent = 'Copy';
-    btn.setAttribute('aria-label', 'Copy this code');
-    wrap.appendChild(btn);
-
-    btn.addEventListener('click', function(){
-      var text = pre.innerText.replace(/\s+$/, '');
-      var done = function(){
-        btn.textContent = 'Copied';
-        btn.classList.add('done');
-        setTimeout(function(){
-          btn.textContent = 'Copy';
-          btn.classList.remove('done');
-        }, 1400);
-      };
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(done, function(){ fallback(text, done); });
-      } else {
-        fallback(text, done);
-      }
-    });
-  });
-
-  function fallback(text, done){
-    var ta = document.createElement('textarea');
-    ta.value = text;
-    ta.setAttribute('readonly', '');
-    ta.style.cssText = 'position:absolute;left:-9999px';
-    document.body.appendChild(ta);
-    ta.select();
-    try { document.execCommand('copy'); done(); } catch (e) {}
-    document.body.removeChild(ta);
-  }
-})();
-</script>
-
-
-<script>
-/* The drawer. On a phone the panel is a fixed sheet and the body class slides
-   it in; on a wide screen none of this applies and the <details> behaves as
-   it always did. */
-(function(){
-  var menu = document.querySelector('.nav-menu');
-  if(!menu) return;
-  var burger = document.querySelector('.nav-burger');
-  var scrim  = document.querySelector('.nav-scrim');
-  if(!burger || !scrim) return;
-
-  var phone = window.matchMedia('(max-width:720px)');
-
-
-  /* Opening the drawer shows the top level only: Pages, Domains,
-     Demonstrations, Execution, Reports. Every folder, at every depth, starts
-     shut, so the panel reads as a short list of destinations instead of
-     the whole site poured out at once -- each one is a tap away. */
-  function levelOne(){
-    if(!phone.matches) return;
-    var all = menu.querySelectorAll('.nav-panel .nav-folder');
-    Array.prototype.forEach.call(all, function(f){ f.open = false; });
-  }
-
-  function open(state){
-    document.body.classList.toggle('drawer-open', state);
-    burger.setAttribute('aria-expanded', state ? 'true' : 'false');
-    if(phone.matches) menu.open = true;   // the sheet is its own container
-    if(state) levelOne();
-    if(state) menu.querySelector('.nav-panel a').focus({preventScroll:true});
-  }
-
-  burger.addEventListener('click', function(){
-    open(!document.body.classList.contains('drawer-open'));
-  });
-  scrim.addEventListener('click', function(){ open(false); });
-  document.addEventListener('keydown', function(e){
-    if(e.key === 'Escape' && document.body.classList.contains('drawer-open')){
-      open(false); burger.focus();
-    }
-  });
-  /* Following a link should leave the drawer shut behind you. */
-  menu.addEventListener('click', function(e){
-    if(e.target.closest('a')) open(false);
-  });
-  phone.addEventListener('change', function(){
-    open(false);
-    if(!phone.matches) menu.open = false;
-  });
-  if(phone.matches) menu.open = true;
-})();
-</script>
+<script src="site.js"></script>
 </body>
 </html>
