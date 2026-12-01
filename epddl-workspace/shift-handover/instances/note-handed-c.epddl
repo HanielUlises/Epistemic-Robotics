@@ -1,0 +1,26 @@
+;; THE SHIFT HANDOVER: valve C is off. Written by tools/model.py.
+;; The goal of the handover, in the domain without the exchange: it has no solution.
+;; w-<the valve off>-<where n's round ends>. The designated worlds are the two d cannot rule out.
+
+(define (problem note-handed-c)
+  (:domain shift-handover-note)
+  (:requirements :general-frames :multi-pointed-models :modal-goals :negative-preconditions)
+  (:agents d n)
+  (:init
+    :worlds (w-a-office w-a-desk w-c-office w-c-desk w-none-office w-none-desk)
+    :relations (
+      d (:and (w-a-office w-a-office) (w-a-office w-a-desk) (w-a-desk w-a-office) (w-a-desk w-a-desk) (w-c-office w-c-office) (w-c-office w-c-desk) (w-c-desk w-c-office) (w-c-desk w-c-desk) (w-none-office w-none-office) (w-none-office w-none-desk) (w-none-desk w-none-office) (w-none-desk w-none-desk))
+      n (:and (w-a-office w-a-office) (w-a-office w-c-office) (w-a-office w-none-office) (w-c-office w-a-office) (w-c-office w-c-office) (w-c-office w-none-office) (w-none-office w-a-office) (w-none-office w-c-office) (w-none-office w-none-office) (w-a-desk w-a-desk) (w-a-desk w-c-desk) (w-a-desk w-none-desk) (w-c-desk w-a-desk) (w-c-desk w-c-desk) (w-c-desk w-none-desk) (w-none-desk w-a-desk) (w-none-desk w-c-desk) (w-none-desk w-none-desk))
+    )
+    :labels (
+      w-a-office (:and (off-a) (rank1) (checks) (day d) (night n))
+      w-a-desk (:and (off-a) (rank1) (day d) (night n))
+      w-c-office (:and (off-c) (rank1) (checks) (day d) (night n))
+      w-c-desk (:and (off-c) (rank1) (day d) (night n))
+      w-none-office (:and (rank0) (checks) (day d) (night n))
+      w-none-desk (:and (rank0) (day d) (night n))
+    )
+    :designated (w-c-office w-c-desk)
+  )
+  (:goal (and (gone d) (started) (not (released)) ([d] (or ([n] (off-a)) ([n] (off-c)) ([n] (and (not (off-a)) (not (off-c))))))))
+)
