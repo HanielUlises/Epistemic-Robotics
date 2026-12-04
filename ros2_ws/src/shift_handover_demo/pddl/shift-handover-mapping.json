@@ -1,0 +1,58 @@
+{
+ "stow_d": {
+  "action": "(stow robot_d)",
+  "duration": 51.7
+ },
+ "write_d_n": {
+  "action": "(write robot_d)",
+  "duration": 42.7
+ },
+ "leave_d": {
+  "action": "(leave robot_d)",
+  "duration": 44.2
+ },
+ "arrive_n": {
+  "action": "(arrive robot_n)",
+  "duration": 12.9
+ },
+ "round_d_n": {
+  "action": "(round robot_n)",
+  "duration": 163.5
+ },
+ "meet_d": {
+  "action": "(meet robot_d)",
+  "duration": 46.1
+ },
+ "meet_n": {
+  "action": "(meet robot_n)",
+  "duration": 29.8
+ },
+ "tell_d_n": {
+  "action": "(tell robot_d)",
+  "duration": 2.5
+ },
+ "answer_d_n": {
+  "action": "(answer robot_n)",
+  "duration": 2.5
+ },
+ "trip_d_n": {
+  "action": "(trip robot_n)",
+  "duration": 300.0
+ },
+ "inspect-a_d_n": {
+  "action": "(inspect robot_n pump_a)",
+  "duration": 32.3
+ },
+ "inspect-c_d_n": {
+  "action": "(inspect robot_n pump_c)",
+  "duration": 32.3
+ },
+ "start-a_n": {
+  "action": "(start robot_n pump_a)",
+  "duration": 40.6
+ },
+ "start-c_n": {
+  "action": "(start robot_n pump_c)",
+  "duration": 69.5
+ }
+}
