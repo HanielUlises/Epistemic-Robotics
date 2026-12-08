@@ -33,432 +33,10 @@ MathJax = {
 };
 </script>
 <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<meta name="twitter:image:alt" content="The warehouse run under a nested epistemic goal.">
+  <link rel="canonical" href="https://hanielulises.github.io/Epistemic-Robotics/nested_run.html">
+<link rel="stylesheet" href="site.css">
 <style>
-@view-transition{navigation:auto}
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-@keyframes pageIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-body{animation:pageIn .38s ease-out both}
-::view-transition-old(root){animation:fadeOut .22s ease-in both}
-::view-transition-new(root){animation:pageIn .32s ease-out both}
-@keyframes fadeOut{to{opacity:0}}
-:root{
-  --black:#111111; --red:#C8102E; --gray:#5A5A5A;
-  --border:#D6D6D6; --code-bg:#F4F4F4;
-  --steel:#1A52A0; --panel:#FAFAFA;
-  --sg:Arial,Helvetica,sans-serif;
-  --ss:Arial,Helvetica,sans-serif;
-  --mono:'Courier New',Courier,monospace;
-}
-html{font-size:16px;scroll-behavior:smooth;overflow-x:hidden}
-body{background:#fff;color:var(--black);overflow-x:hidden;
-  font-family:var(--ss);
-  font-weight:400;line-height:1.6}
-/* One content width, for prose and for figures alike.
-   The site was built on two -- an 800px measure for text and a 1040px band for
-   anything that would not fit in it -- and the result reads as a column that
-   keeps widening and narrowing as you scroll past each diagram. Both selectors
-   now resolve to the same width, so every left and right edge on the page
-   lines up, and a figure is simply a block in the column instead of an
-   excursion out of it. */
-.container,.container-wide{max-width:1040px;margin:0 auto;padding:0 2.2rem}
-/* Running text takes the same width as everything else, and is justified so
-   that it does. Capped to a shorter measure it sat against the left edge of a
-   column the figures filled, which read as though the page had come loose;
-   flush on both edges it reads as one column. Hyphenation is what keeps
-   justification at this measure from opening rivers between the words. */
-.container p,.container .note,.container .pull,
-.container ul,.container ol{text-align:justify;
-  -webkit-hyphens:auto;hyphens:auto}
-/* Headings, captions and anything already set to a deliberate measure are
-   left alone: a justified two-line heading is a heading with a hole in it. */
-.container h3,.container h4,.container .fig-cap,
-.container figcaption,.hero-p{text-align:left;hyphens:manual}
-
-header{border-bottom:2px solid var(--black);padding:2.6rem 0 1.5rem}
-.hdr-inner{display:flex;align-items:baseline;gap:1.2rem;flex-wrap:wrap}
-.site-tag{font-family:var(--mono);font-size:.66rem;
-  color:var(--red);white-space:nowrap}
-header h1{font-family:var(--sg);font-size:1.18rem;
-  font-weight:500;letter-spacing:-.01em}
-header h1 a{color:inherit;text-decoration:none}
-header h1 a:hover{color:var(--red)}
-.hdr-nav{margin-left:auto;display:flex;align-items:center;gap:.25rem;flex-wrap:wrap}
-.hdr-nav a{font-family:var(--sg);font-size:.76rem;font-weight:500;color:var(--gray);
-  text-decoration:none;padding:.24rem .6rem;border:1px solid transparent;border-radius:2px;
-  transition:color .18s,border-color .18s,background .18s;white-space:nowrap}
-.hdr-nav a:hover{color:var(--black);border-color:var(--border)}
-.hdr-nav a[aria-current="page"]{color:var(--black);border-color:var(--border);background:#FAFAFA}
-.hdr-nav a[aria-current="page"]::before{content:"";display:inline-block;width:5px;height:5px;
-  border-radius:50%;background:var(--red);margin-right:.42rem;vertical-align:middle}
-@media(max-width:560px){.hdr-nav{width:100%;margin:.6rem 0 0}}
-/* Contents menu: one control listing every page and report, instead of a row
-   of buttons that grows each time something is written. */
-.nav-menu{margin-left:auto;position:relative}
-.nav-menu>summary{list-style:none;cursor:pointer;font-family:var(--sg);font-size:.76rem;
-  font-weight:500;color:var(--gray);border:1px solid var(--border);border-radius:2px;
-  padding:.24rem .7rem;white-space:nowrap;user-select:none;
-  transition:color .18s,background .18s}
-.nav-menu>summary::-webkit-details-marker{display:none}
-.nav-menu>summary::after{content:"\25BE";margin-left:.45rem;font-size:.72em;vertical-align:.06em}
-/* Hover opens the menu on a pointer, so the other pages are one gesture away.
-   Click still works, and touch devices, which have no hover, are unaffected. */
-@media (hover:hover) and (pointer:fine){
-  .nav-menu:hover>.nav-panel{display:block}
-  .nav-menu:hover>summary{color:var(--black);background:#FAFAFA}
-}
-.nav-menu>summary:hover,.nav-menu[open]>summary{color:var(--black);background:#FAFAFA}
-.nav-panel{position:absolute;right:0;top:calc(100% + .32rem);z-index:60;
-  min-width:20.5rem;background:#fff;border:1px solid var(--border);border-radius:2px;
-  padding:.45rem 0;box-shadow:0 2px 7px rgba(0,0,0,.08)}
-.nav-panel h6{font-family:var(--sg);font-size:.62rem;font-weight:500;color:var(--gray);
-  padding:.4rem .9rem .18rem}
-.nav-panel a{display:block;font-family:var(--sg);font-size:.75rem;line-height:1.35;
-  color:var(--black);text-decoration:none;padding:.28rem .9rem}
-.nav-panel a:hover{background:#F4F4F4}
-.nav-panel a[aria-current="page"]{font-weight:600}
-.nav-panel a[aria-current="page"]::before{content:"";display:inline-block;width:5px;height:5px;
-  border-radius:50%;background:var(--red);margin-right:.42rem;vertical-align:middle}
-/* The demonstrations sit under Execution: they are that layer running, not
-   separate destinations, so the menu keeps three ways in. */
-.nav-sub{margin:0 0 .1rem;border-left:1px solid var(--rule,#E2E2E2);margin-left:.72rem;padding-left:.1rem}
-.nav-sub a{padding-left:.62rem}
-.nav-panel .sub{display:block;color:var(--gray);font-size:.66rem;line-height:1.3}
-/* Folders in the contents menu. The list of demonstrations grows with every
-   run recorded, and a panel that shows all of them at once buries the four
-   top-level pages. Each group is a <details>, shut until it is asked for. */
-.nav-folder{margin:0}
-.nav-folder>summary{list-style:none;cursor:pointer;display:block;
-  font-family:var(--sg);font-size:.75rem;line-height:1.35;color:var(--black);
-  padding:.3rem .55rem;border-radius:2px;user-select:none;
-  transition:background .15s}
-.nav-folder>summary::-webkit-details-marker{display:none}
-.nav-folder>summary::before{content:"\25B8";display:inline-block;width:.8em;
-  margin-right:.3rem;font-size:.72em;color:var(--gray);
-  transition:transform .16s ease}
-.nav-folder[open]>summary::before{transform:rotate(90deg)}
-.nav-folder>summary:hover{background:#F4F4F4}
-.nav-folder .nav-sub{margin-left:.55rem;padding-left:.5rem;
-  border-left:1px solid var(--border)}
-.nav-folder .nav-folder>summary{color:var(--gray);font-size:.72rem}
-.nav-panel hr{border:0;border-top:1px solid var(--border);margin:.38rem 0}
-/* ── the small-screen drawer ────────────────────────────────────────────
-   On a phone the header keeps the title and nothing else; the contents move
-   behind a button and arrive as a panel from the right. The panel is the
-   same <details> the wide layout uses, so there is one menu in the markup
-   and two presentations of it. */
-.nav-burger{display:none;margin-left:auto;width:40px;height:34px;padding:0;
-  background:none;border:1px solid var(--border);border-radius:3px;
-  cursor:pointer;position:relative;flex:0 0 auto;
-  transition:border-color .18s,background .18s}
-.nav-burger:hover{border-color:var(--black);background:#FAFAFA}
-.nav-burger span{position:absolute;left:9px;right:9px;height:1.5px;
-  background:var(--black);border-radius:2px;
-  transition:transform .28s cubic-bezier(.4,.01,.2,1),opacity .18s ease}
-.nav-burger span:nth-child(1){top:11px}
-.nav-burger span:nth-child(2){top:16px}
-.nav-burger span:nth-child(3){top:21px}
-body.drawer-open .nav-burger span:nth-child(1){transform:translateY(5px) rotate(45deg)}
-body.drawer-open .nav-burger span:nth-child(2){opacity:0;transform:scaleX(.4)}
-body.drawer-open .nav-burger span:nth-child(3){transform:translateY(-5px) rotate(-45deg)}
-.nav-scrim{position:fixed;inset:0;background:rgba(17,17,17,.34);z-index:70;
-  opacity:0;pointer-events:none;transition:opacity .3s ease;
-  -webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
-body.drawer-open .nav-scrim{opacity:1;pointer-events:auto}
-
-@media(max-width:720px){
-  .hdr-inner{flex-wrap:nowrap;align-items:center;gap:.7rem}
-  .site-tag{display:none}
-  header h1{font-size:1.02rem;line-height:1.25;margin:0}
-  .nav-burger{display:block}
-
-  /* The menu becomes the drawer. It is always "open" as a details element on
-     a phone, and the body class is what slides it in, so no script has to
-     keep two open-states agreeing. */
-  .nav-menu{position:fixed;top:0;right:0;bottom:0;left:auto;width:min(84vw,320px);
-    margin:0;z-index:80;background:#FFFFFF;border-left:1px solid var(--border);
-    box-shadow:-14px 0 34px rgba(17,17,17,.10);
-    transform:translateX(102%);transition:transform .34s cubic-bezier(.4,.01,.2,1);
-    display:flex;flex-direction:column;overflow:hidden}
-  body.drawer-open .nav-menu{transform:translateX(0)}
-  .nav-menu>summary{display:block;flex:0 0 auto;border:0;border-bottom:1px solid var(--border);
-    border-radius:0;padding:1rem 1.1rem;font-size:.7rem;letter-spacing:.09em;
-    text-transform:uppercase;color:var(--gray);background:#FAFAFA;cursor:default}
-  .nav-menu>summary::after{display:none}
-  .nav-panel{position:static;display:block;width:auto;min-width:0;border:0;
-    box-shadow:none;padding:.5rem .55rem 2rem;overflow-y:auto;flex:1 1 auto;
-    -webkit-overflow-scrolling:touch}
-  .nav-panel a{padding:.52rem .6rem;font-size:.86rem}
-  .nav-panel .sub{font-size:.72rem}
-  .nav-folder>summary{padding:.52rem .6rem;font-size:.86rem}
-  .nav-panel h6{padding:.5rem .6rem .2rem}
-
-  /* Each row eases in behind the panel, which reads as the drawer filling
-     instead of appearing all at once. */
-  body.drawer-open .nav-panel>*{animation:rowIn .34s ease-out both}
-  body.drawer-open .nav-panel>*:nth-child(2){animation-delay:.04s}
-  body.drawer-open .nav-panel>*:nth-child(3){animation-delay:.07s}
-  body.drawer-open .nav-panel>*:nth-child(4){animation-delay:.10s}
-  body.drawer-open .nav-panel>*:nth-child(5){animation-delay:.13s}
-  body.drawer-open .nav-panel>*:nth-child(6){animation-delay:.16s}
-  body.drawer-open{overflow:hidden}
-}
-@keyframes rowIn{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){
-  .nav-menu,.nav-burger span,.nav-scrim{transition:none}
-  body.drawer-open .nav-panel>*{animation:none}
-}
-
-.hero{padding:4.2rem 0 3rem;border-bottom:1px solid var(--border)}
-.eyebrow{font-family:var(--mono);font-size:.67rem;color:var(--gray);
-  letter-spacing:.1em;margin-bottom:1.3rem}
-.hero h2{font-family:var(--sg);
-  font-size:clamp(2rem,4.5vw,2.7rem);font-weight:600;
-  line-height:1.15;letter-spacing:-.035em;max-width:660px}
-.hero h2 em{font-style:italic;font-weight:300;color:var(--gray)}
-.rule{width:2.2rem;height:2px;background:var(--red);margin:2rem 0}
-.hero-p{font-size:1.03rem;max-width:620px;color:#2C2C2C}
-
-section{padding:3.4rem 0;border-bottom:1px solid var(--border)}
-section:last-of-type{border-bottom:none}
-.sec-label{font-family:var(--mono);font-size:.66rem;
-  color:var(--red);margin-bottom:1.6rem}
-h3{font-family:var(--sg);font-size:1.2rem;font-weight:500;
-  letter-spacing:-.02em;margin-bottom:.9rem}
-h4{font-family:var(--sg);font-size:.95rem;font-weight:500;
-  letter-spacing:-.01em;margin:2rem 0 .7rem}
-p{margin-bottom:1.05rem}
-p:last-child{margin-bottom:0}
-em.term{font-style:italic;color:#333}
-
-.math-block{
-  background:var(--code-bg);
-  border-left:2.5px solid var(--red);
-  padding:1rem 1.3rem;margin:1.5rem 0;overflow-x:auto;line-height:2.2;
-}
-.pull{border-left:2.5px solid var(--black);padding:.3rem 0 .3rem 1.2rem;
-  margin:1.8rem 0;font-style:italic;font-size:1.03rem;color:#333}
-.note{font-size:.83rem;color:var(--gray);line-height:1.65}
-
-.ext-chip{
-  display:inline-flex;align-items:center;gap:.35rem;
-  font-family:var(--mono);font-size:.67rem;
-  border:1px solid var(--border);padding:.25rem .6rem;border-radius:2px;
-  text-decoration:none;color:var(--gray);transition:color .18s,border-color .18s;
-  margin-left:.4rem;white-space:nowrap;
-}
-.ext-chip:hover{color:var(--black);border-color:var(--black)}
-
-/* ── figure shells ─────────────────────────────────────────── */
-.fig{border:1px solid var(--border);background:var(--panel);
-  margin:1.8rem 0;border-radius:2px;overflow:hidden}
-.fig-head{display:flex;align-items:center;justify-content:space-between;
-  gap:1rem;flex-wrap:wrap;
-  padding:.75rem 1.1rem;border-bottom:1px solid var(--border);background:#fff}
-.fig-title{font-family:var(--sg);font-size:.82rem;font-weight:500}
-.fig-body{padding:1.1rem;overflow-x:auto}
-.fig-cap{padding:.75rem 1.1rem;border-top:1px solid var(--border);
-  font-size:.79rem;color:var(--gray);line-height:1.65;background:#fff}
-.fig-cap b{color:#333;font-weight:600}
-
-/* ── controls ──────────────────────────────────────────────── */
-.ctrls{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
-.btn{font-family:var(--sg);font-size:.74rem;font-weight:500;letter-spacing:.01em;
-  border:1px solid var(--border);background:#fff;color:#333;
-  padding:.32rem .7rem;border-radius:2px;cursor:pointer;
-  transition:border-color .15s,color .15s,background .15s}
-.btn:hover{border-color:var(--black);color:var(--black)}
-.btn.primary{border-color:var(--red);color:var(--red)}
-.btn.primary:hover{background:var(--red);color:#fff}
-.btn[aria-pressed="true"]{background:var(--black);color:#fff;border-color:var(--black)}
-.seg{display:inline-flex;border:1px solid var(--border);border-radius:2px;overflow:hidden}
-.seg .btn{border:none;border-right:1px solid var(--border);border-radius:0}
-.seg .btn:last-child{border-right:none}
-.ctrl-label{font-family:var(--sg);font-size:.7rem;color:var(--gray);
-  letter-spacing:.1em;margin-right:.15rem}
-
-/* ── theatre layout ───────────────────────────────────────── */
-.theatre{display:grid;grid-template-columns:1fr 268px;gap:1.1rem}
-@media(max-width:860px){.theatre{grid-template-columns:1fr}}
-.panel{border:1px solid var(--border);background:#fff;border-radius:2px;padding:.8rem .9rem}
-.panel h5{font-family:var(--sg);font-size:.68rem;
-  color:var(--gray);font-weight:400;margin-bottom:.6rem}
-.kw-row{display:flex;align-items:center;gap:.5rem;font-family:var(--sg);
-  font-size:.72rem;padding:.22rem 0;border-bottom:1px dotted var(--border)}
-.kw-row:last-child{border-bottom:none}
-.kw-dot{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--gray);
-  background:#fff;transition:background .3s,border-color .3s;flex-shrink:0}
-.kw-dot.on{background:var(--red);border-color:var(--red)}
-.kw-name{font-weight:500;color:#333;width:1.9rem}
-.kw-state{color:var(--gray);font-size:.68rem}
-.kw-row.ck{margin-top:.45rem;padding-top:.5rem;border-top:1px solid var(--border)}
-.kw-row.ck .kw-dot.on{background:var(--black);border-color:var(--black)}
-
-.steplist{font-family:var(--sg);font-size:.72rem;line-height:1.55}
-.steplist div{padding:.22rem .4rem;color:#888;border-left:2px solid transparent;
-  transition:color .2s,border-color .2s,background .2s}
-.steplist div.done{color:#555}
-.steplist div.cur{color:var(--black);border-left-color:var(--red);background:#FFF4F5}
-.step-formal{font-family:var(--ss);font-style:italic;font-size:.75rem;color:var(--gray);
-  margin-top:.5rem;line-height:1.5;min-height:2.6rem}
-
-/* ── map / model pair ─────────────────────────────────────── */
-.mm-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:1.2rem;align-items:start}
-@media(max-width:760px){.mm-grid{grid-template-columns:1fr}}
-.mm-cap{font-family:var(--sg);font-size:.68rem;
-  color:var(--gray);margin-bottom:.5rem}
-.mm-read{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem;margin-top:1rem;
-  border-top:1px solid var(--border);padding-top:.8rem}
-@media(max-width:640px){.mm-read{grid-template-columns:1fr;gap:.35rem}}
-.mm-read>div{display:flex;flex-direction:column;gap:.15rem;font-family:var(--sg);font-size:.8rem;color:#333}
-.mm-k{font-size:.63rem;letter-spacing:.1em;color:var(--gray)}
-.mm-act{margin-top:.75rem;font-family:var(--ss);font-style:italic;font-size:.84rem;color:var(--gray);
-  border-left:2.5px solid var(--red);padding-left:.75rem}
-.bot{transition:transform .85s cubic-bezier(.42,.03,.28,1)}
-@media(prefers-reduced-motion:reduce){.bot{transition:none}}
-
-/* ── domain cards ─────────────────────────────────────────── */
-.dom-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.1rem;margin:1.8rem 0}
-@media(max-width:640px){.dom-grid{grid-template-columns:1fr}}
-.dom-card{border:1px solid var(--border);border-top:2.5px solid var(--red);
-  padding:1rem 1.05rem .9rem;background:var(--panel)}
-.dom-card h4{font-family:var(--sg);font-size:.87rem;font-weight:600;margin:0 0 .3rem}
-.dom-card .sig{font-family:var(--sg);font-size:.73rem;color:#555;
-  margin-bottom:.5rem;line-height:1.55}
-.dom-card p{font-size:.83rem;color:#444;margin:0;line-height:1.62}
-
-pre.code{background:var(--code-bg);border-left:2.5px solid var(--border);
-  padding:.85rem 1.1rem;margin:1.3rem 0;overflow-x:auto;
-  font-family:var(--mono);font-size:.7rem;line-height:1.6;color:#333;font-weight:400}
-pre.code .k{color:var(--steel);font-weight:500}
-pre.code .c{color:var(--gray);font-style:italic}
-
-/* ── tables ───────────────────────────────────────────────── */
-table.data{width:100%;border-collapse:collapse;margin:1.5rem 0;font-size:.8rem}
-table.data th{font-family:var(--sg);font-size:.7rem;letter-spacing:.04em;
-  color:var(--gray);font-weight:400;
-  text-align:right;padding:.45rem .55rem;border-bottom:1.5px solid var(--black)}
-table.data th:first-child{text-align:left}
-table.data td{padding:.42rem .55rem;text-align:right;border-bottom:1px solid var(--border);
-  font-family:var(--sg);font-size:.78rem;color:#333}
-table.data td:first-child{text-align:left;font-family:var(--ss);font-size:.85rem}
-table.data tr:last-child td{border-bottom:none}
-table.data tr.sum td{border-top:1.5px solid var(--black);border-bottom:none;font-weight:500}
-
-.warn{border:1px solid var(--border);border-left:2.5px solid var(--red);
-  background:#FFF8F8;padding:1rem 1.2rem;margin:1.6rem 0}
-.warn h4{margin:0 0 .5rem;font-size:.88rem}
-.warn p{font-size:.87rem;margin-bottom:.7rem}
-
-footer{border-top:2px solid var(--black);padding:2.2rem 0}
-.ftr{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.8rem}
-.ftr-l{font-family:var(--sg);font-size:.8rem;font-weight:500}
-.ftr-r{font-family:var(--mono);font-size:.63rem;color:var(--gray);}
-footer a{color:var(--black);text-decoration:underline;text-underline-offset:3px}
-footer a:hover{color:var(--red)}
-
-/* ── svg animation primitives ─────────────────────────────── */
-.ugv{transition:transform .62s cubic-bezier(.45,.05,.3,1)}
-.wave{opacity:0}
-.wave.go{animation:pulse 1.15s ease-out}
-@keyframes pulse{
-  0%{opacity:.55;r:6}
-  100%{opacity:0;r:150}
-}
-.scanring{opacity:0}
-.scanring.go{animation:scanp .95s ease-out}
-@keyframes scanp{
-  0%{opacity:.85;r:10}
-  100%{opacity:0;r:40}
-}
-.wnode{transition:opacity .5s,fill .4s,stroke .4s}
-.wnode.dead{opacity:.16}
-.wedge{transition:opacity .5s,stroke .4s}
-.wedge.cut{opacity:.12}
-.bar{transition:width .9s cubic-bezier(.3,.8,.4,1)}
-@media(prefers-reduced-motion:reduce){
-  body{animation:none}
-  ::view-transition-old(root),::view-transition-new(root){animation:none}
-  .ugv{transition:none}
-  .wave.go,.scanring.go{animation:none}
-  .bar{transition:none}
-  html{scroll-behavior:auto}
-}
-
-/* ── page-local: inline monospace, used for field and package names ── */
-.mono-inline{font-family:var(--mono);font-size:.82em;color:#333;
-  background:var(--code-bg);padding:.06em .3em;border-radius:2px}
-table.data td .mono-inline{font-size:.78em}
-.hero-p a,.note a,section p a{color:var(--steel);text-decoration:none;
-  border-bottom:1px solid var(--border)}
-.hero-p a:hover,.note a:hover,section p a:hover{border-bottom-color:var(--steel)}
-.ftr-l a{color:inherit;text-decoration:none;border-bottom:1px solid var(--border)}
-.ftr-l a:hover{border-bottom-color:var(--black)}
-footer{padding:2.2rem 0 3rem;border-top:2px solid var(--black)}
-
-/* ── code blocks, and the button that copies them ──────────── */
-pre > code{display:block;background:var(--code-bg);
-  border-left:2.5px solid var(--border);padding:.85rem 1.1rem;
-  overflow-x:auto;font-family:var(--mono);font-size:.7rem;line-height:1.6;
-  color:#333;font-weight:400;white-space:pre}
-pre:has(> code){margin:1.3rem 0}
-.codewrap{position:relative}
-.codewrap > pre{margin-top:0}
-.copybtn{position:absolute;top:.5rem;right:.5rem;z-index:2;
-  font-family:var(--sg);font-size:.66rem;letter-spacing:.03em;
-  padding:.24rem .5rem;cursor:pointer;border-radius:3px;
-  background:#FFFFFF;border:1px solid var(--border);color:var(--gray);
-  opacity:0;transition:opacity .18s ease,color .18s ease,border-color .18s ease}
-.codewrap:hover .copybtn,.copybtn:focus{opacity:1}
-.copybtn:hover{color:var(--red);border-color:var(--red)}
-.copybtn.done{opacity:1;color:var(--steel);border-color:var(--steel)}
-@media(hover:none){.copybtn{opacity:1}}
-</style>
-
-<style>
-/* The warehouse run */
-.demo-figure{margin:2rem 0 2.4rem}
-.demo-figure video{display:block;width:100%;height:auto;border-radius:10px;
-  background:#0d0d0f;box-shadow:0 10px 40px rgba(0,0,0,.28)}
-.demo-figure figcaption{margin-top:.75rem;font-size:.92rem;opacity:.72;
-  line-height:1.5}
-/* The node graph is wider than the prose column and scrolls inside itself
-   instead of making the page scroll sideways. */
-.graph-wrap{margin:1.8rem 0 2.2rem;overflow-x:auto;border:1px solid var(--border);
-  border-radius:2px;background:#fff;padding:.6rem}
-.graph{display:block;min-width:820px}
-/* The log-timing table reads as prose, so its middle column is left-aligned;
-   the default right-alignment is for numbers. */
-table.logtab td:nth-child(2),table.logtab th:nth-child(2){text-align:left}
-table.logtab td:first-child,table.logtab th:first-child{
-  text-align:right;font-family:var(--sg);width:4.5rem;padding-right:1.1rem}
-</style>
-
-<style>
-/* Nested epistemic goals */
-/* The three-formula panel, which is the page's one recurring object: the
-   same three rows the probe writes and the video burns in, so a reader who
-   has watched the run recognises them on the page. */
-.kw-panel{border:1px solid var(--border);background:#fff;border-radius:2px;
-  margin:1.6rem 0;overflow:hidden}
-.kw-panel h6{font-family:var(--mono);font-size:.64rem;color:var(--gray);
-  padding:.6rem .95rem;border-bottom:1px solid var(--border);background:var(--panel)}
-.kw-line{display:flex;align-items:baseline;gap:1rem;flex-wrap:wrap;
-  padding:.52rem .95rem;border-bottom:1px dotted var(--border);font-size:.86rem}
-.kw-line:last-child{border-bottom:none}
-.kw-line .f{font-family:var(--mono);font-size:.82rem;flex:1 1 20rem}
-.kw-line .v{font-family:var(--sg);font-size:.74rem;font-weight:600;
-  letter-spacing:.04em;width:7rem;text-align:right}
-.kw-line .v.yes{color:#111}
-.kw-line .v.no{color:var(--red)}
-.kw-line.goal{background:#F7FAFF}
-.kw-line.goal .f{color:var(--steel);font-weight:600}
-.kw-tag{font-family:var(--mono);font-size:.64rem;color:var(--steel)}
-/* Two policies side by side. They are read against each other or not at all. */
-.side{display:grid;grid-template-columns:1fr 1fr;gap:1.1rem;margin:1.6rem 0}
-@media(max-width:760px){.side{grid-template-columns:1fr}}
-.side pre{margin:0;height:100%}
-.side h5{font-family:var(--sg);font-size:.78rem;font-weight:600;
-  margin-bottom:.45rem;color:#333}
 .ins{color:var(--red);font-weight:600}
 table.data td.num,table.data th.num{text-align:right;font-family:var(--sg)}
 /* The diagrams are drawn on a 1000-unit canvas, which is what the content
@@ -466,36 +44,23 @@ table.data td.num,table.data th.num{text-align:right;font-family:var(--sg)}
    the column on a narrow screen instead of forcing it to scroll sideways. */
 .fig .graph{min-width:0}
 @media(max-width:900px){.fig .graph{min-width:700px}}
-
-/* References. A numbered list with a hanging indent, and superscript markers
-   that link both ways so a citation can be followed and come back. */
-.ref-list{list-style:none;counter-reset:ref;margin:1.4rem 0 0;padding:0;
-  max-width:none;text-align:left}
-.ref-list li{counter-increment:ref;position:relative;padding-left:2.6rem;
-  margin-bottom:.75rem;font-size:.88rem;line-height:1.6;color:#2C2C2C}
-.ref-list li::before{content:"[" counter(ref) "]";position:absolute;left:0;
-  font-family:var(--mono);font-size:.76rem;color:var(--gray);top:.15rem}
-.ref-list li:target{background:#F4F4F4;border-radius:2px;
-  box-shadow:0 0 0 .45rem #F4F4F4}
-sup.cite{font-size:.7em;line-height:0;margin-left:.1em;white-space:nowrap}
-sup.cite a{color:var(--red);text-decoration:none;padding:0 .05em}
-sup.cite a:hover{text-decoration:underline}
 </style>
-  <meta name="twitter:image:alt" content="The warehouse run under a nested epistemic goal.">
-  <link rel="canonical" href="https://hanielulises.github.io/Epistemic-Robotics/nested_run.html">
 </head>
-<body>
+<body class="portal">
+<a class="skip" href="#content">Skip to the text</a>
 <header>
   <div class="container">
     <div class="hdr-inner">
-      <span class="site-tag">epistemic-robotics</span>
-      <h1><a href="index.html">The Epistemic Robotics Project</a></h1>
+      <div class="mast">
+        <h1><a href="index.html">The Epistemic Robotics Project</a></h1>
+        <p>Research on epistemic planning for autonomous multi-robot systems</p>
+      </div>
       <button class="nav-burger" type="button" aria-label="Contents"
               aria-expanded="false" aria-controls="site-contents">
         <span></span><span></span><span></span>
       </button>
       <div class="nav-scrim"></div>
-      <details class="nav-menu">
+      <details class="nav-menu" open>
         <summary>Contents</summary>
         <div class="nav-panel" id="site-contents">
           <h6>Pages</h6>
@@ -521,7 +86,7 @@ sup.cite a:hover{text-decoration:underline}
           </details>
             </div>
           </details>
-          <details class="nav-folder" open>
+          <details class="nav-folder">
             <summary>Demonstrations</summary>
             <div class="nav-sub">
           <a href="demos.html">All demonstrations<span class="sub">Every run, grouped by what it demonstrates</span></a>
@@ -545,7 +110,7 @@ sup.cite a:hover{text-decoration:underline}
           <a href="warehouse_xl_sites.html">&#183; Knowing which, and knowing about a place nobody went<span class="sub">Three sites, two robots that look, one that is told</span></a>
             </div>
           </details>
-          <details class="nav-folder" open>
+          <details class="nav-folder">
             <summary>Higher-order and group knowledge</summary>
             <div class="nav-sub">
           <a href="demos.html#group-knowledge">All higher-order and group knowledge demos</a>
@@ -661,11 +226,12 @@ sup.cite a:hover{text-decoration:underline}
   </div>
 </header>
 
-<div class="hero">
-  <div class="container">
+
+<main class="sheet" id="content">
+<div class="front">
     <p class="eyebrow">EPDDL &#183; plank &#183; ALETHEIA &#183; ePlanSys &#183; Gazebo</p>
     <h2>Nested epistemic goals</h2>
-    <div class="rule"></div>
+    <h3>Abstract</h3>
     <p class="hero-p">
       The warehouse run states a mission whose goal is knowledge, and every
       goal it states has modal depth one: some named robot must come to know
@@ -686,14 +252,32 @@ sup.cite a:hover{text-decoration:underline}
       page; the instances and one logging node were added.
       <a class="ext-chip" href="https://github.com/HanielUlises/Epistemic-Robotics">Epistemic-Robotics</a>
     </p>
-  </div>
 </div>
 
+<nav class="toc" aria-label="On this page">
+  <details open>
+    <summary>On this page</summary>
+    <ol>
+      <li><a href="#motivation"><span class="n">1</span><span>Motivation</span></a></li>
+      <li><a href="#the-three-goals"><span class="n">2</span><span>The three goals</span></a></li>
+      <li><a href="#the-semantics"><span class="n">3</span><span>The semantics</span></a></li>
+      <li><a href="#the-policies"><span class="n">4</span><span>The policies</span></a></li>
+      <li><a href="#the-runs"><span class="n">5</span><span>The runs</span></a></li>
+      <li><a href="#the-instrument"><span class="n">6</span><span>The instrument</span></a></li>
+      <li><a href="#reproduction"><span class="n">7</span><span>Reproduction</span></a></li>
+      <li><a href="#discussion"><span class="n">8</span><span>Discussion</span></a></li>
+      <li><a href="#references"><span class="n"></span><span>References</span></a></li>
+    </ol>
+  </details>
+</nav>
+
+<div class="body">
+
 <!-- ═══════════════════════════════════════════════ WHAT WAS MISSING -->
-<section>
+<section id="motivation">
   <div class="container">
-    <p class="sec-label">What this is for</p>
-    <h3>What the warehouse run could not show</h3>
+    <p class="sec-label"><span class="n">1</span> Motivation</p>
+    <h3>Limitations of the warehouse run</h3>
 
     <p>
       The earlier page demonstrates that a goal about knowledge forces a
@@ -704,7 +288,7 @@ sup.cite a:hover{text-decoration:underline}
     </p>
 
     <p>
-      <strong>Every goal is depth one.</strong> Each conjunct is
+      <strong>Goals of modal depth one.</strong> Each conjunct is
       <span class="mono-inline">[Kw. <em>i</em>] pallet-at_bay2</span> for some
       agent. No formula in the repository asks what one agent knows about
       another's knowledge, so nothing in the search or the execution has ever
@@ -712,7 +296,7 @@ sup.cite a:hover{text-decoration:underline}
     </p>
 
     <p>
-      <strong>The two-agent case is discharged for free.</strong>
+      <strong>The two-agent case without additional cost.</strong>
       <span class="mono-inline">pickup</span> is a public ontic action whose
       precondition names the pallet's location, so the whole fleet observing r1
       lift the pallet out of an aisle learns which aisle held it. r2's conjunct
@@ -746,9 +330,9 @@ sup.cite a:hover{text-decoration:underline}
 </section>
 
 <!-- ═══════════════════════════════════════════════ THE THREE GOALS -->
-<section>
+<section id="the-three-goals">
   <div class="container">
-    <p class="sec-label">The three goals</p>
+    <p class="sec-label"><span class="n">2</span> The three goals</p>
     <h3>G1, G2 and G3, in the repository's own syntax<sup class="cite">[<a href="#ref-epddl2026" id="cite-epddl2026">1</a>]</sup></h3>
 
     <p>
@@ -802,7 +386,7 @@ sup.cite a:hover{text-decoration:underline}
       the observability declared on the sensing action.
     </p>
 
-    <h4>Why <span class="mono-inline">delivered</span> is not in any of them</h4>
+    <h4>Absence of delivered from the goals</h4>
 
     <p>
       The warehouse mission's goal conjunct
@@ -838,10 +422,10 @@ sup.cite a:hover{text-decoration:underline}
 
 
 <!-- ═══════════════════════════════════════════════ THE SEMANTICS -->
-<section>
+<section id="the-semantics">
   <div class="container">
-    <p class="sec-label">The semantics</p>
-    <h3>Why watching settles one formula and not the other</h3>
+    <p class="sec-label"><span class="n">3</span> The semantics</p>
+    <h3>The effect of observation on each formula</h3>
 
     <p>
       The claim of this page is a semantic one and is worth stating as such
@@ -1027,8 +611,8 @@ sup.cite a:hover{text-decoration:underline}
   <text x="836" y="402" font-size="12.5" fill="#C8102E" font-weight="600">γ₃ FAILS</text>
 </svg>
       </div>
-      <div class="fig-cap">
-        <b>The inspection cuts one relation and leaves the other.</b> Both
+      <div class="fig-cap"><b>Figure 1.</b> 
+        <b>Effect of the inspection on the two relations.</b> Both
         events leave r1 knowing whether, so every world r2 still considers
         possible is one in which the question is settled for r1 and
         \(\gamma_2\) holds. The two events disagree about \(P\), so r2's own
@@ -1070,10 +654,10 @@ sup.cite a:hover{text-decoration:underline}
 
 
 <!-- ═══════════════════════════════════════════════ WHAT THE PLANNER DOES -->
-<section>
+<section id="the-policies">
   <div class="container">
-    <p class="sec-label">The policies</p>
-    <h3>Two of the three share a policy; the third requires an announcement</h3>
+    <p class="sec-label"><span class="n">4</span> The policies</p>
+    <h3>Shared and distinct policies of the three goals</h3>
 
     <p>
       Each instance is ground by <span class="mono-inline">plank</span> and
@@ -1083,7 +667,7 @@ sup.cite a:hover{text-decoration:underline}
       ground actions, three agents and two designated worlds.
     </p>
 
-    <table class="data">
+    <div class="tbl"><table class="data l2"><caption><span><b>Table 1.</b> The three goals: modal depth, plan and search</span></caption>
       <thead>
         <tr><th>Goal</th><th>Formula</th><th class="num">Modal depth</th>
             <th class="num">Plan depth</th><th class="num">Expanded</th>
@@ -1105,7 +689,7 @@ sup.cite a:hover{text-decoration:underline}
             <td class="num">8&#8202;543</td><td class="num">8</td>
             <td><strong>yes</strong></td><td><strong>no</strong></td></tr>
       </tbody>
-    </table>
+    </table></div>
 
     <p>
       G1 and G2 are solved by the same six-action policy \(\pi\), expanding
@@ -1118,7 +702,7 @@ sup.cite a:hover{text-decoration:underline}
 
     <div class="fig">
       <div class="fig-head">
-        <span class="fig-title">The two policies, and what the executor runs</span>
+        <span class="fig-title">The two policies and their executed form</span>
         <span class="note">AO* solution &#8594; behaviour tree</span>
       </div>
       <div class="fig-body">
@@ -1238,8 +822,8 @@ sup.cite a:hover{text-decoration:underline}
   <text x="500" y="534" font-size="11" text-anchor="middle" fill="#5A5A5A">reports which event fired, and that report is what the switch reads. The goal check is the run's last word, and for G2 it is a depth-two formula.</text>
 </svg>
       </div>
-      <div class="fig-cap">
-        <b>Same spine, different tails.</b> The five drives and the inspection
+      <div class="fig-cap"><b>Figure 2.</b> 
+        <b>Common prefix and distinct continuations.</b> The five drives and the inspection
         are common to both policies and are dispatched identically; the
         divergence is one node per branch. The lower band is the shape
         <span class="mono-inline">EpistemicBTBuilder</span> renders each policy
@@ -1288,7 +872,7 @@ inspect_r1_bay2   <span class="c">[semi-private]</span>
       instances, and G2 declines to spend one.
     </p>
 
-    <h4>Why watching is enough for G2 and not for G3</h4>
+    <h4>Sufficiency of observation for G2 and not for G3</h4>
 
     <p>
       <span class="mono-inline">inspect</span> is declared as
@@ -1309,7 +893,7 @@ inspect_r1_bay2   <span class="c">[semi-private]</span>
       apart. The event model has said so since the domain was written.
     </p>
 
-    <h4>The same four lines from an independent checker</h4>
+    <h4>Agreement with an independent checker</h4>
 
     <p>
       <span class="mono-inline">plank validate</span> reconstructs the product
@@ -1342,10 +926,10 @@ false (report-pallet-at_r1_bay3 is not applicable in
 
 
 <!-- ═══════════════════════════════════════════════ THE RUNS -->
-<section>
+<section id="the-runs">
   <div class="container">
-    <p class="sec-label">The runs</p>
-    <h3>Two runs that differ in one line of EPDDL</h3>
+    <p class="sec-label"><span class="n">5</span> The runs</p>
+    <h3>Execution of G2 and G3</h3>
 
     <p>
       Both runs are three TurtleBot3 burgers in the AWS small warehouse with the
@@ -1377,7 +961,7 @@ false (report-pallet-at_r1_bay3 is not applicable in
         Your browser will not play this video.
         <a href="media/nested_run_G2.mp4">Download it instead</a>.
       </video>
-      <figcaption>
+      <figcaption><b>Figure 3.</b> 
         40&#8201;s at 5&#215;, from the moment the problem is seeded. Six-node
         policy: r2 to the corridor, r3 to the service lane, r1 to bay&#8202;2,
         and one inspection. No robot says anything, and the run ends at the
@@ -1385,7 +969,7 @@ false (report-pallet-at_r1_bay3 is not applicable in
       </figcaption>
     </figure>
 
-    <table class="data logtab">
+    <div class="tbl"><table class="data logtab l2 l3"><caption><span><b>Table 2.</b> Log of the G2 run</span></caption>
       <thead><tr><th>t (s)</th><th>What the log says</th><th>&nbsp;</th></tr></thead>
       <tbody>
         <tr><td>&#8722;2</td><td><span class="mono-inline">problem seeded; asking for a plan</span></td><td></td></tr>
@@ -1397,14 +981,13 @@ false (report-pallet-at_r1_bay3 is not applicable in
         <tr><td>158.8</td><td><span class="mono-inline">[goal] (&#8230; (K r2 (Kw r1 pallet-at_bay2))) holds</span></td><td>the executor's own check</td></tr>
         <tr><td>170</td><td><span class="mono-inline">mission complete: the policy reached its goal</span></td><td></td></tr>
       </tbody>
-    </table>
+    </table></div>
 
     <p>
       <span class="mono-inline">Kw_r2_P</span> does not appear in that table. Across all 575 probe ticks of the G2 run it was
       never once true. r2 spent the run in the corridor, learned that the
       question had been settled, and never learned the answer, which is
-      precisely what its goal asked for and precisely what the other goal would
-      not accept.
+      precisely what its goal required and what the other goal excludes.
     </p>
 
     <h4>G3: <span class="mono-inline">[Kw. r2] pallet-at_bay2</span></h4>
@@ -1415,14 +998,14 @@ false (report-pallet-at_r1_bay3 is not applicable in
         Your browser will not play this video.
         <a href="media/nested_run_G3.mp4">Download it instead</a>.
       </video>
-      <figcaption>
+      <figcaption><b>Figure 4.</b> 
         42&#8201;s at 5&#215;. Eight-node policy over the same six drives and
         the same inspection, and then one more action: r1 radios the fleet.
         Watch the third row of the panel between the look and the radio call.
       </figcaption>
     </figure>
 
-    <table class="data logtab">
+    <div class="tbl"><table class="data logtab l2 l3"><caption><span><b>Table 3.</b> Log of the G3 run</span></caption>
       <thead><tr><th>t (s)</th><th>What the log says</th><th>&nbsp;</th></tr></thead>
       <tbody>
         <tr><td>&#8722;2</td><td><span class="mono-inline">problem seeded; asking for a plan</span></td><td></td></tr>
@@ -1436,7 +1019,7 @@ false (report-pallet-at_r1_bay3 is not applicable in
         <tr><td>166.3</td><td><span class="mono-inline">[goal] (&#8230; (Kw r2 pallet-at_bay2)) holds</span></td><td></td></tr>
         <tr><td>178</td><td><span class="mono-inline">mission complete: the policy reached its goal</span></td><td></td></tr>
       </tbody>
-    </table>
+    </table></div>
 
     <p class="pull">
       Between t&#8202;=&#8202;163.1 and t&#8202;=&#8202;166.6 of the G3 run there
@@ -1458,7 +1041,7 @@ false (report-pallet-at_r1_bay3 is not applicable in
 
     <div class="fig">
       <div class="fig-head">
-        <span class="fig-title">The G3 run, second by second, as the probe recorded it</span>
+        <span class="fig-title">The G3 run as recorded by the probe</span>
         <span class="note">2&#8201;Hz over three formulas</span>
       </div>
       <div class="fig-body">
@@ -1512,8 +1095,8 @@ false (report-pallet-at_r1_bay3 is not applicable in
   <text x="286.0" y="244" font-size="10" text-anchor="end" fill="#5A5A5A">seconds since the first drive was dispatched</text>
 </svg>
       </div>
-      <div class="fig-cap">
-        <b>Every mark on this figure is a line in the run's log.</b> The two
+      <div class="fig-cap"><b>Figure 5.</b> 
+        <b>Marks taken from the run's log.</b> The two
         upper tracks turn over in the same probe tick, at the inspection. The
         lower track stays undecided across the shaded window and turns over only
         after <span class="mono-inline">report-pallet-at_r1_bay3</span> is
@@ -1538,7 +1121,7 @@ false (report-pallet-at_r1_bay3 is not applicable in
     </div>
 
 
-    <h4>What <span class="mono-inline">UNDECIDED</span> means, and what it does not</h4>
+    <h4>Interpretation of UNDECIDED</h4>
 
     <p>
       The third row of the panel reads <span class="mono-inline">UNDECIDED</span>
@@ -1581,7 +1164,7 @@ false (report-pallet-at_r1_bay3 is not applicable in
 
     <div class="fig">
       <div class="fig-head">
-        <span class="fig-title">Why the third row is undecided</span>
+        <span class="fig-title">The undecided formula in the third row</span>
         <span class="note">the equivalence classes of M<sub>1</sub></span>
       </div>
       <div class="fig-body">
@@ -1621,8 +1204,8 @@ false (report-pallet-at_r1_bay3 is not applicable in
   <text x="740" y="232" font-size="12" fill="#C8102E" font-weight="600">UNDECIDED</text>
 </svg>
       </div>
-      <div class="fig-cap">
-        <b>Undecided is a property of the class, not of the world.</b> Both
+      <div class="fig-cap"><b>Figure 6.</b> 
+        <b>Undecidedness as a property of the class.</b> Both
         agents are looking at the same two worlds and the same actual world. r1
         can tell them apart and so has an answer either way; r2 cannot, and
         holds no view. The announcement removes the left-hand world from r2's
@@ -1652,9 +1235,9 @@ false (report-pallet-at_r1_bay3 is not applicable in
 
 
 <!-- ═══════════════════════════════════════════════ THE INSTRUMENT -->
-<section>
+<section id="the-instrument">
   <div class="container">
-    <p class="sec-label">The instrument</p>
+    <p class="sec-label"><span class="n">6</span> The instrument</p>
     <h3>Evaluating non-goal formulas at 2 Hz</h3>
 
     <p>
@@ -1687,7 +1270,7 @@ false (report-pallet-at_r1_bay3 is not applicable in
       would manufacture exactly that.
     </p>
 
-    <h4>Nesting required no change to the execution layer</h4>
+    <h4>Modal nesting in the execution layer</h4>
 
     <p>
       This is worth stating plainly, because the opposite was the expected
@@ -1728,10 +1311,10 @@ false (report-pallet-at_r1_bay3 is not applicable in
 </section>
 
 <!-- ═══════════════════════════════════════════════ REPRODUCING -->
-<section>
+<section id="reproduction">
   <div class="container">
-    <p class="sec-label">Reproducing it</p>
-    <h3>The three instances, and the two runs</h3>
+    <p class="sec-label"><span class="n">7</span> Reproduction</p>
+    <h3>Commands</h3>
 
     <pre class="code"><span class="c"># ground, solve and validate the three instances</span>
 cd epddl-workspace/robot-warehouse
@@ -1787,10 +1370,10 @@ ros2 launch warehouse_demo warehouse_demo_launch.py \
 
 
 <!-- ═══════════════════════════════════════════════ WHAT IS CLOSED -->
-<section>
+<section id="discussion">
   <div class="container">
-    <p class="sec-label">Where this leaves it</p>
-    <h3>What is settled, and what comes next</h3>
+    <p class="sec-label"><span class="n">8</span> Discussion</p>
+    <h3>Conclusions and open questions</h3>
 
     <p>
       <strong>Depth.</strong> There is now a goal in the repository with an
@@ -1814,7 +1397,7 @@ ros2 launch warehouse_demo warehouse_demo_launch.py \
     </p>
 
     <p>
-      <strong>The free lunch.</strong> Dropping
+      <strong>The case without additional cost.</strong> Dropping
       <span class="mono-inline">(delivered)</span> is what makes the two
       formulas separable, and adding it back collapses them, which was measured.
       That is a real limitation of the fetch mission as a vehicle for these
@@ -1872,10 +1455,10 @@ ros2 launch warehouse_demo warehouse_demo_launch.py \
 </section>
 
 <!-- ═══════════════════════════════════════════════ REFERENCES -->
-<section>
+<section id="references">
   <div class="container">
     <p class="sec-label">References</p>
-    <h3>Works cited</h3>
+    <h3>Bibliography</h3>
     <ol class="ref-list">
       <li id="ref-epddl2026">A.&nbsp;Burigana and F.&nbsp;Fabiano. <em>The Epistemic Planning Domain Definition Language: Official Guideline</em>. Reference for the Epistemic Planning Track at IPC&nbsp;2026.</li>
       <li id="ref-fagin1995">R.&nbsp;Fagin, J.&nbsp;Y. Halpern, Y.&nbsp;Moses and M.&nbsp;Y. Vardi. <em>Reasoning About Knowledge</em>. MIT Press, 1995.</li>
@@ -1890,153 +1473,57 @@ ros2 launch warehouse_demo warehouse_demo_launch.py \
   </div>
 </section>
 
+</div>
+</main>
+
 <footer>
-  <div class="container-wide">
+  <div class="container">
     <div class="ftr">
-      <span class="ftr-l">
-        <a href="index.html">Overview</a>
-        &nbsp;&#183;&nbsp;
-        <a href="domains.html">Domains</a>
-        &nbsp;&#183;&nbsp;
-        <a href="warehouse_run.html">The warehouse run</a>
-        &nbsp;&#183;&nbsp;
-        <a href="https://github.com/HanielUlises/eplansys">eplansys</a>
-        &nbsp;&#183;&nbsp;
-        <a href="https://github.com/HanielUlises/Aletheia">ALETHEIA</a>
-      </span>
-      <span class="ftr-r">AWS small warehouse &#183; three goals, one model &#183; ROS 2</span>
+      <div class="ftr-h">
+        <p class="ftr-t">The Epistemic Robotics Project</p>
+        <span class="ftr-r">AWS small warehouse &#183; three goals, one model &#183; ROS 2</span>
+        <span class="ftr-s"><a href="warehouse_run.html">The warehouse run</a> &#183; <a href="https://github.com/ePlanSys/eplansys">ePlanSys</a></span>
+      </div>
+      <nav aria-label="Pages">
+        <h2>Pages</h2>
+        <ul>
+          <li><a href="index.html">Overview</a></li>
+          <li><a href="domain_catalogue.html">Domains</a></li>
+          <li><a href="demos.html">Demonstrations</a></li>
+          <li><a href="execution.html">Execution</a></li>
+          <li><a href="next_phases.html">Next phases</a></li>
+        </ul>
+      </nav>
+      <nav aria-label="Newest demonstrations">
+        <h2>Newest demonstrations</h2>
+        <ul>
+          <li><a href="faulty_sensor.html">A faulty sensor in the fleet</a></li>
+          <li><a href="mixed_fleet.html">Belief revision in a mixed fleet</a></li>
+          <li><a href="belief_revision.html">Belief revision in a changing ward</a></li>
+        </ul>
+      </nav>
+      <nav aria-label="Software">
+        <h2>Software</h2>
+        <ul>
+          <li><a href="https://github.com/HanielUlises/epistemic-robotics">epistemic-robotics</a></li>
+          <li><a href="https://github.com/HanielUlises/Aletheia">ALETHEIA</a></li>
+          <li><a href="https://github.com/a-burigana/plank">plank</a></li>
+        </ul>
+      </nav>
+      <div class="ftr-c">
+        <h2>Contact</h2>
+        <ul>
+          <li><a href="index.html#contact">Haniel Ulises Vasquez Morales</a></li>
+          <li>Project lead and principal maintainer</li>
+          <li><a href="mailto:hanielulises2003@gmail.com">hanielulises2003@gmail.com</a></li>
+          <li>With the collaboration of<br> Dr.&nbsp;Everardo B&aacute;rcenas</li>
+        </ul>
+      </div>
     </div>
   </div>
 </footer>
 
-<script>
-/* Close the contents menu on Escape or on a click outside it. A <details>
-   stays open otherwise, which is wrong for a menu. */
-(function(){
-  var menu = document.querySelector('.nav-menu');
-  if(!menu) return;
-  /* On a phone the <details> is kept permanently open (see the drawer script
-     below) and visibility is driven by the body class alone. Without this
-     guard, a click on the burger bubbles to this listener right after it
-     opens the drawer and, seeing the click land outside .nav-menu, closes
-     the <details> again -- the panel then renders empty behind a slid-in
-     shell, since a shut <details> hides everything but its summary. */
-  var phone = window.matchMedia('(max-width:720px)');
-  document.addEventListener('click', function(e){
-    if(phone.matches) return;
-    if(menu.open && !menu.contains(e.target)) menu.open = false;
-  });
-  document.addEventListener('keydown', function(e){
-    if(phone.matches) return;
-    if(e.key === 'Escape' && menu.open){ menu.open = false; menu.querySelector('summary').focus(); }
-  });
-})();
-</script>
-<script>
-/* A copy button on every code block. The button is added here so the markup
-   stays free of it, and a page that fails to load this still shows the code. */
-(function(){
-  var blocks = document.querySelectorAll('pre.code, pre > code');
-  Array.prototype.forEach.call(blocks, function(node){
-    var pre = node.tagName === 'PRE' ? node : node.parentNode;
-    if (pre.parentNode.classList.contains('codewrap')) return;
-
-    var wrap = document.createElement('div');
-    wrap.className = 'codewrap';
-    pre.parentNode.insertBefore(wrap, pre);
-    wrap.appendChild(pre);
-
-    var btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'copybtn';
-    btn.textContent = 'Copy';
-    btn.setAttribute('aria-label', 'Copy this code');
-    wrap.appendChild(btn);
-
-    btn.addEventListener('click', function(){
-      var text = pre.innerText.replace(/\s+$/, '');
-      var done = function(){
-        btn.textContent = 'Copied';
-        btn.classList.add('done');
-        setTimeout(function(){
-          btn.textContent = 'Copy';
-          btn.classList.remove('done');
-        }, 1400);
-      };
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(done, function(){ fallback(text, done); });
-      } else {
-        fallback(text, done);
-      }
-    });
-  });
-
-  function fallback(text, done){
-    var ta = document.createElement('textarea');
-    ta.value = text;
-    ta.setAttribute('readonly', '');
-    ta.style.cssText = 'position:absolute;left:-9999px';
-    document.body.appendChild(ta);
-    ta.select();
-    try { document.execCommand('copy'); done(); } catch (e) {}
-    document.body.removeChild(ta);
-  }
-})();
-</script>
-
-
-<script>
-/* The drawer. On a phone the panel is a fixed sheet and the body class slides
-   it in; on a wide screen none of this applies and the <details> behaves as
-   it always did. */
-(function(){
-  var menu = document.querySelector('.nav-menu');
-  if(!menu) return;
-  var burger = document.querySelector('.nav-burger');
-  var scrim  = document.querySelector('.nav-scrim');
-  if(!burger || !scrim) return;
-
-  var phone = window.matchMedia('(max-width:720px)');
-
-
-  /* Opening the drawer shows the top level only: Pages, Domains,
-     Demonstrations, Execution, Reports. Every folder, at every depth, starts
-     shut, so the panel reads as a short list of destinations instead of
-     the whole site poured out at once -- each one is a tap away. */
-  function levelOne(){
-    if(!phone.matches) return;
-    var all = menu.querySelectorAll('.nav-panel .nav-folder');
-    Array.prototype.forEach.call(all, function(f){ f.open = false; });
-  }
-
-  function open(state){
-    document.body.classList.toggle('drawer-open', state);
-    burger.setAttribute('aria-expanded', state ? 'true' : 'false');
-    if(phone.matches) menu.open = true;   // the sheet is its own container
-    if(state) levelOne();
-    if(state) menu.querySelector('.nav-panel a').focus({preventScroll:true});
-  }
-
-  burger.addEventListener('click', function(){
-    open(!document.body.classList.contains('drawer-open'));
-  });
-  scrim.addEventListener('click', function(){ open(false); });
-  document.addEventListener('keydown', function(e){
-    if(e.key === 'Escape' && document.body.classList.contains('drawer-open')){
-      open(false); burger.focus();
-    }
-  });
-  /* Following a link should leave the drawer shut behind you. */
-  menu.addEventListener('click', function(e){
-    if(e.target.closest('a')) open(false);
-  });
-  phone.addEventListener('change', function(){
-    open(false);
-    if(!phone.matches) menu.open = false;
-  });
-  if(phone.matches) menu.open = true;
-})();
-</script>
+<script src="site.js"></script>
 </body>
 </html>
 
