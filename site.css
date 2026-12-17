@@ -544,6 +544,7 @@ mjx-container[display="true"]{overflow-x:auto;overflow-y:hidden;max-width:100%}
 
 /* a phone: no picture and no formula wider than the text */
 .portal .body img,.portal .front img{max-width:100%}
+@media(max-width:620px){.portal .body img{max-width:100%!important}}
 @media(max-width:620px){
   .portal :is(p,li,dd,figcaption,.note,.fig-title,.fig-cap):has(>mjx-container,>i>mjx-container){overflow-x:auto;overflow-y:hidden}
   .portal .note{display:block}
