@@ -1,0 +1,26 @@
+;; THE CLEARED ZONE: one robot, circuits open. Written by tools/model.py.
+;; The robots stand at the south crossing, which they see to be empty. The technician may be
+;; in any of the other zones, or not in the hall at all.
+
+(define (problem one)
+  (:domain cleared-zone-one)
+  (:requirements :multi-pointed-models :modal-goals)
+  (:agents a)
+  (:init
+    :worlds (w-n w-x w-w1 w-w2 w-w3 w-e1 w-e2 w-e3 w-out)
+    :relations (a (:and (w-n w-n) (w-n w-x) (w-n w-w1) (w-n w-w2) (w-n w-w3) (w-n w-e1) (w-n w-e2) (w-n w-e3) (w-n w-out) (w-x w-n) (w-x w-x) (w-x w-w1) (w-x w-w2) (w-x w-w3) (w-x w-e1) (w-x w-e2) (w-x w-e3) (w-x w-out) (w-w1 w-n) (w-w1 w-x) (w-w1 w-w1) (w-w1 w-w2) (w-w1 w-w3) (w-w1 w-e1) (w-w1 w-e2) (w-w1 w-e3) (w-w1 w-out) (w-w2 w-n) (w-w2 w-x) (w-w2 w-w1) (w-w2 w-w2) (w-w2 w-w3) (w-w2 w-e1) (w-w2 w-e2) (w-w2 w-e3) (w-w2 w-out) (w-w3 w-n) (w-w3 w-x) (w-w3 w-w1) (w-w3 w-w2) (w-w3 w-w3) (w-w3 w-e1) (w-w3 w-e2) (w-w3 w-e3) (w-w3 w-out) (w-e1 w-n) (w-e1 w-x) (w-e1 w-w1) (w-e1 w-w2) (w-e1 w-w3) (w-e1 w-e1) (w-e1 w-e2) (w-e1 w-e3) (w-e1 w-out) (w-e2 w-n) (w-e2 w-x) (w-e2 w-w1) (w-e2 w-w2) (w-e2 w-w3) (w-e2 w-e1) (w-e2 w-e2) (w-e2 w-e3) (w-e2 w-out) (w-e3 w-n) (w-e3 w-x) (w-e3 w-w1) (w-e3 w-w2) (w-e3 w-w3) (w-e3 w-e1) (w-e3 w-e2) (w-e3 w-e3) (w-e3 w-out) (w-out w-n) (w-out w-x) (w-out w-w1) (w-out w-w2) (w-out w-w3) (w-out w-e1) (w-out w-e2) (w-out w-e3) (w-out w-out)))
+    :labels (
+      w-n (:and (in-n) (at-s a))
+      w-x (:and (in-x) (at-s a))
+      w-w1 (:and (in-w1) (at-s a))
+      w-w2 (:and (in-w2) (at-s a))
+      w-w3 (:and (in-w3) (at-s a))
+      w-e1 (:and (in-e1) (at-s a))
+      w-e2 (:and (in-e2) (at-s a))
+      w-e3 (:and (in-e3) (at-s a))
+      w-out (:and (out) (at-s a))
+    )
+    :designated (w-n w-x w-w1 w-w2 w-w3 w-e1 w-e2 w-e3 w-out)
+  )
+  (:goal (and (started) ([a] (out))))
+)

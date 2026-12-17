@@ -1,0 +1,358 @@
+;;
+;; THE CLEARED ZONE: two robots, a technician taken to stand still. Written by tools/model.py in cleared_zone_demo;
+;; do not edit by hand.
+;;
+;; A press hall is to be started and a technician may still be in it. Robots drive legs
+;; between stations and see whoever is in the corridor they drive through; a sight is
+;; called to everybody at once. The machine starts when every robot knows nobody is in.
+;;
+;; A technician who is not seen is taken to stay where they are: what has been checked
+;; stays checked. Nothing else differs from the domain cleared-zone-pair.
+
+(define (domain cleared-zone-checklist)
+
+  (:requirements
+    :equality :partial-observability :ontic-actions :negative-preconditions :lists :list-comprehensions
+    :modal-preconditions :disjunctive-preconditions
+  )
+
+  (:action-type-libraries intermediate cleared-zone-lib)
+
+  (:predicates
+    (in-n) (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3)   ; where the technician is
+    (out)                      ; nobody is in the hall
+    (found)                    ; the technician has been seen, and called to
+    (started)                  ; the machine has been started
+    (at-c ?r - agent) (at-n ?r - agent) (at-ne ?r - agent) (at-nw ?r - agent) (at-s ?r - agent) (at-se ?r - agent) (at-sw ?r - agent)
+  )
+
+  ;; From s to sw, through aisle 1. The other robot is on its own part
+  ;; meanwhile, and once the technician has been found either may see them.
+  (:event e-check-s-sw-clear
+    :parameters (?r - agent)
+    :precondition (and (at-s ?r) (not (started)) (not (in-s)) (not (in-w1)))
+    :effects (:and (at-sw ?r) (not (at-s ?r)))
+  )
+  (:event e-check-s-sw-found
+    :parameters (?r - agent)
+    :precondition (and (at-s ?r) (not (started)) (or (found) (in-s) (in-w1)))
+    :effects (:and (found) (not (at-s ?r)))
+  )
+
+  (:action check-s-sw
+    :parameters (?r - agent)
+    :action-type (sweep-0 (e-check-s-sw-clear ?r) (e-check-s-sw-found ?r))
+    :observability-conditions (default Watching)
+  )
+
+  ;; From sw to nw, through aisle 2. The other robot is on its own part
+  ;; meanwhile, and once the technician has been found either may see them.
+  (:event e-check-sw-nw-clear
+    :parameters (?r - agent)
+    :precondition (and (at-sw ?r) (not (started)) (not (in-w2)))
+    :effects (:and (at-nw ?r) (not (at-sw ?r)))
+  )
+  (:event e-check-sw-nw-found
+    :parameters (?r - agent)
+    :precondition (and (at-sw ?r) (not (started)) (or (found) (in-w2)))
+    :effects (:and (found) (not (at-sw ?r)))
+  )
+
+  (:action check-sw-nw
+    :parameters (?r - agent)
+    :action-type (sweep-0 (e-check-sw-nw-clear ?r) (e-check-sw-nw-found ?r))
+    :observability-conditions (default Watching)
+  )
+
+  ;; From n to ne, through aisle 4. The other robot is on its own part
+  ;; meanwhile, and once the technician has been found either may see them.
+  (:event e-check-n-ne-clear
+    :parameters (?r - agent)
+    :precondition (and (at-n ?r) (not (started)) (not (in-n)) (not (in-e1)))
+    :effects (:and (at-ne ?r) (not (at-n ?r)))
+  )
+  (:event e-check-n-ne-found
+    :parameters (?r - agent)
+    :precondition (and (at-n ?r) (not (started)) (or (found) (in-n) (in-e1)))
+    :effects (:and (found) (not (at-n ?r)))
+  )
+
+  (:action check-n-ne
+    :parameters (?r - agent)
+    :action-type (sweep-0 (e-check-n-ne-clear ?r) (e-check-n-ne-found ?r))
+    :observability-conditions (default Watching)
+  )
+
+  ;; From ne to se, through aisle 5. The other robot is on its own part
+  ;; meanwhile, and once the technician has been found either may see them.
+  (:event e-check-ne-se-clear
+    :parameters (?r - agent)
+    :precondition (and (at-ne ?r) (not (started)) (not (in-e2)))
+    :effects (:and (at-se ?r) (not (at-ne ?r)))
+  )
+  (:event e-check-ne-se-found
+    :parameters (?r - agent)
+    :precondition (and (at-ne ?r) (not (started)) (or (found) (in-e2)))
+    :effects (:and (found) (not (at-ne ?r)))
+  )
+
+  (:action check-ne-se
+    :parameters (?r - agent)
+    :action-type (sweep-0 (e-check-ne-se-clear ?r) (e-check-ne-se-found ?r))
+    :observability-conditions (default Watching)
+  )
+
+  ;; From n to c, through the cross aisle. The other robot is on its own part
+  ;; meanwhile, and once the technician has been found either may see them.
+  (:event e-check-n-c-clear
+    :parameters (?r - agent)
+    :precondition (and (at-n ?r) (not (started)) (not (in-n)) (not (in-x)))
+    :effects (:and (at-c ?r) (not (at-n ?r)))
+  )
+  (:event e-check-n-c-found
+    :parameters (?r - agent)
+    :precondition (and (at-n ?r) (not (started)) (or (found) (in-n) (in-x)))
+    :effects (:and (found) (not (at-n ?r)))
+  )
+
+  (:action check-n-c
+    :parameters (?r - agent)
+    :action-type (sweep-0 (e-check-n-c-clear ?r) (e-check-n-c-found ?r))
+    :observability-conditions (default Watching)
+  )
+
+  ;; From c to s, through the cross aisle. The other robot is on its own part
+  ;; meanwhile, and once the technician has been found either may see them.
+  (:event e-check-c-s-clear
+    :parameters (?r - agent)
+    :precondition (and (at-c ?r) (not (started)) (not (in-x)) (not (in-s)))
+    :effects (:and (at-s ?r) (not (at-c ?r)))
+  )
+  (:event e-check-c-s-found
+    :parameters (?r - agent)
+    :precondition (and (at-c ?r) (not (started)) (or (found) (in-x) (in-s)))
+    :effects (:and (found) (not (at-c ?r)))
+  )
+
+  (:action check-c-s
+    :parameters (?r - agent)
+    :action-type (sweep-0 (e-check-c-s-clear ?r) (e-check-c-s-found ?r))
+    :observability-conditions (default Watching)
+  )
+
+  ;; From nw to n, through aisle 3. The other robot is on its own part
+  ;; meanwhile, and once the technician has been found either may see them.
+  (:event e-check-nw-n-clear
+    :parameters (?r - agent)
+    :precondition (and (at-nw ?r) (not (started)) (not (in-n)) (not (in-w3)))
+    :effects (:and (at-n ?r) (not (at-nw ?r)))
+  )
+  (:event e-check-nw-n-found
+    :parameters (?r - agent)
+    :precondition (and (at-nw ?r) (not (started)) (or (found) (in-n) (in-w3)))
+    :effects (:and (found) (not (at-nw ?r)))
+  )
+
+  (:action check-nw-n
+    :parameters (?r - agent)
+    :action-type (sweep-0 (e-check-nw-n-clear ?r) (e-check-nw-n-found ?r))
+    :observability-conditions (default Watching)
+  )
+
+  ;; From se to s, through aisle 6. The other robot is on its own part
+  ;; meanwhile, and once the technician has been found either may see them.
+  (:event e-check-se-s-clear
+    :parameters (?r - agent)
+    :precondition (and (at-se ?r) (not (started)) (not (in-s)) (not (in-e3)))
+    :effects (:and (at-s ?r) (not (at-se ?r)))
+  )
+  (:event e-check-se-s-found
+    :parameters (?r - agent)
+    :precondition (and (at-se ?r) (not (started)) (or (found) (in-s) (in-e3)))
+    :effects (:and (found) (not (at-se ?r)))
+  )
+
+  (:action check-se-s
+    :parameters (?r - agent)
+    :action-type (sweep-0 (e-check-se-s-clear ?r) (e-check-se-s-found ?r))
+    :observability-conditions (default Watching)
+  )
+
+  ;; From sw to s, through aisle 1. The other robot is on its own part
+  ;; meanwhile, and once the technician has been found either may see them.
+  (:event e-check-sw-s-clear
+    :parameters (?r - agent)
+    :precondition (and (at-sw ?r) (not (started)) (not (in-s)) (not (in-w1)))
+    :effects (:and (at-s ?r) (not (at-sw ?r)))
+  )
+  (:event e-check-sw-s-found
+    :parameters (?r - agent)
+    :precondition (and (at-sw ?r) (not (started)) (or (found) (in-s) (in-w1)))
+    :effects (:and (found) (not (at-sw ?r)))
+  )
+
+  (:action check-sw-s
+    :parameters (?r - agent)
+    :action-type (sweep-0 (e-check-sw-s-clear ?r) (e-check-sw-s-found ?r))
+    :observability-conditions (default Watching)
+  )
+
+  ;; From nw to sw, through aisle 2. The other robot is on its own part
+  ;; meanwhile, and once the technician has been found either may see them.
+  (:event e-check-nw-sw-clear
+    :parameters (?r - agent)
+    :precondition (and (at-nw ?r) (not (started)) (not (in-w2)))
+    :effects (:and (at-sw ?r) (not (at-nw ?r)))
+  )
+  (:event e-check-nw-sw-found
+    :parameters (?r - agent)
+    :precondition (and (at-nw ?r) (not (started)) (or (found) (in-w2)))
+    :effects (:and (found) (not (at-nw ?r)))
+  )
+
+  (:action check-nw-sw
+    :parameters (?r - agent)
+    :action-type (sweep-0 (e-check-nw-sw-clear ?r) (e-check-nw-sw-found ?r))
+    :observability-conditions (default Watching)
+  )
+
+  ;; From ne to n, through aisle 4. The other robot is on its own part
+  ;; meanwhile, and once the technician has been found either may see them.
+  (:event e-check-ne-n-clear
+    :parameters (?r - agent)
+    :precondition (and (at-ne ?r) (not (started)) (not (in-n)) (not (in-e1)))
+    :effects (:and (at-n ?r) (not (at-ne ?r)))
+  )
+  (:event e-check-ne-n-found
+    :parameters (?r - agent)
+    :precondition (and (at-ne ?r) (not (started)) (or (found) (in-n) (in-e1)))
+    :effects (:and (found) (not (at-ne ?r)))
+  )
+
+  (:action check-ne-n
+    :parameters (?r - agent)
+    :action-type (sweep-0 (e-check-ne-n-clear ?r) (e-check-ne-n-found ?r))
+    :observability-conditions (default Watching)
+  )
+
+  ;; From se to ne, through aisle 5. The other robot is on its own part
+  ;; meanwhile, and once the technician has been found either may see them.
+  (:event e-check-se-ne-clear
+    :parameters (?r - agent)
+    :precondition (and (at-se ?r) (not (started)) (not (in-e2)))
+    :effects (:and (at-ne ?r) (not (at-se ?r)))
+  )
+  (:event e-check-se-ne-found
+    :parameters (?r - agent)
+    :precondition (and (at-se ?r) (not (started)) (or (found) (in-e2)))
+    :effects (:and (found) (not (at-se ?r)))
+  )
+
+  (:action check-se-ne
+    :parameters (?r - agent)
+    :action-type (sweep-0 (e-check-se-ne-clear ?r) (e-check-se-ne-found ?r))
+    :observability-conditions (default Watching)
+  )
+
+  ;; From c to n, through the cross aisle. The other robot is on its own part
+  ;; meanwhile, and once the technician has been found either may see them.
+  (:event e-check-c-n-clear
+    :parameters (?r - agent)
+    :precondition (and (at-c ?r) (not (started)) (not (in-n)) (not (in-x)))
+    :effects (:and (at-n ?r) (not (at-c ?r)))
+  )
+  (:event e-check-c-n-found
+    :parameters (?r - agent)
+    :precondition (and (at-c ?r) (not (started)) (or (found) (in-n) (in-x)))
+    :effects (:and (found) (not (at-c ?r)))
+  )
+
+  (:action check-c-n
+    :parameters (?r - agent)
+    :action-type (sweep-0 (e-check-c-n-clear ?r) (e-check-c-n-found ?r))
+    :observability-conditions (default Watching)
+  )
+
+  ;; From s to c, through the cross aisle. The other robot is on its own part
+  ;; meanwhile, and once the technician has been found either may see them.
+  (:event e-check-s-c-clear
+    :parameters (?r - agent)
+    :precondition (and (at-s ?r) (not (started)) (not (in-x)) (not (in-s)))
+    :effects (:and (at-c ?r) (not (at-s ?r)))
+  )
+  (:event e-check-s-c-found
+    :parameters (?r - agent)
+    :precondition (and (at-s ?r) (not (started)) (or (found) (in-x) (in-s)))
+    :effects (:and (found) (not (at-s ?r)))
+  )
+
+  (:action check-s-c
+    :parameters (?r - agent)
+    :action-type (sweep-0 (e-check-s-c-clear ?r) (e-check-s-c-found ?r))
+    :observability-conditions (default Watching)
+  )
+
+  ;; From n to nw, through aisle 3. The other robot is on its own part
+  ;; meanwhile, and once the technician has been found either may see them.
+  (:event e-check-n-nw-clear
+    :parameters (?r - agent)
+    :precondition (and (at-n ?r) (not (started)) (not (in-n)) (not (in-w3)))
+    :effects (:and (at-nw ?r) (not (at-n ?r)))
+  )
+  (:event e-check-n-nw-found
+    :parameters (?r - agent)
+    :precondition (and (at-n ?r) (not (started)) (or (found) (in-n) (in-w3)))
+    :effects (:and (found) (not (at-n ?r)))
+  )
+
+  (:action check-n-nw
+    :parameters (?r - agent)
+    :action-type (sweep-0 (e-check-n-nw-clear ?r) (e-check-n-nw-found ?r))
+    :observability-conditions (default Watching)
+  )
+
+  ;; From s to se, through aisle 6. The other robot is on its own part
+  ;; meanwhile, and once the technician has been found either may see them.
+  (:event e-check-s-se-clear
+    :parameters (?r - agent)
+    :precondition (and (at-s ?r) (not (started)) (not (in-s)) (not (in-e3)))
+    :effects (:and (at-se ?r) (not (at-s ?r)))
+  )
+  (:event e-check-s-se-found
+    :parameters (?r - agent)
+    :precondition (and (at-s ?r) (not (started)) (or (found) (in-s) (in-e3)))
+    :effects (:and (found) (not (at-s ?r)))
+  )
+
+  (:action check-s-se
+    :parameters (?r - agent)
+    :action-type (sweep-0 (e-check-s-se-clear ?r) (e-check-s-se-found ?r))
+    :observability-conditions (default Watching)
+  )
+
+  ;; Whoever has been seen is called to the gate and leaves the hall by it.
+  (:event e-see-out
+    :parameters (?r - agent)
+    :precondition (and (found) (not (started)))
+    :effects (:and (out) (not (found)) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (not (in-e3)))
+  )
+
+  (:action see-out
+    :parameters (?r - agent)
+    :action-type (public-ontic (e-see-out ?r))
+    :observability-conditions (default Fully)
+  )
+
+  ;; The start is authorised when every robot knows that nobody is in the hall.
+  (:event e-start
+    :parameters (?r ?o - agent)
+    :precondition (and (not (started)) ([?r] (out)) ([?o] (out)))
+    :effects (started)
+  )
+
+  (:action start
+    :parameters (?r ?o - agent | (/= ?r ?o))
+    :action-type (public-ontic (e-start ?r ?o))
+    :observability-conditions (default Fully)
+  )
+)
