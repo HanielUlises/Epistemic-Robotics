@@ -1,0 +1,1005 @@
+;;
+;; THE CLEARED ZONE: two robots, circuits open. Written by tools/model.py in cleared_zone_demo;
+;; do not edit by hand.
+;;
+;; A press hall is to be started and a technician may still be in it. Robots drive legs
+;; between stations and see whoever is in the corridor they drive through; a sight is
+;; called to everybody at once. The machine starts when every robot knows nobody is in.
+;;
+;; The technician moves while the robots do. A leg has one event for every zone they may
+;; be in when it ends, if nobody has seen them; its precondition says where they can have
+;; come from. Whoever is watching cannot tell these events apart, nor any of them from
+;; there being nobody (-clear), so what was known of a zone is lost when somebody could
+;; have come back to it.
+
+(define (domain cleared-zone-pair)
+
+  (:requirements
+    :equality :partial-observability :ontic-actions :negative-preconditions :lists :list-comprehensions
+    :modal-preconditions :disjunctive-preconditions
+  )
+
+  (:action-type-libraries intermediate cleared-zone-lib)
+
+  (:predicates
+    (in-n) (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3)   ; where the technician is
+    (out)                      ; nobody is in the hall
+    (found)                    ; the technician has been seen, and called to
+    (started)                  ; the machine has been started
+    (at-c ?r - agent) (at-n ?r - agent) (at-ne ?r - agent) (at-nw ?r - agent) (at-s ?r - agent) (at-se ?r - agent) (at-sw ?r - agent)
+  )
+
+  ;; From s to sw, through aisle 1.
+  (:event e-sweep-s-sw-clear
+    :parameters (?r ?o - agent)
+    :precondition (and (at-s ?r) (not (at-sw ?o)) (not (found)) (not (started)) (out))
+    :effects (:and (at-sw ?r) (not (at-s ?r)))
+  )
+  (:event e-sweep-s-sw-found
+    :parameters (?r ?o - agent)
+    :precondition (and (at-s ?r) (not (at-sw ?o)) (not (found)) (not (started)) (not (out)))
+    :effects (:and (found) (not (at-s ?r)))
+  )
+  (:event e-sweep-s-sw-to-n
+    :parameters (?r ?o - agent)
+    :precondition (and (at-s ?r) (not (at-sw ?o)) (not (found)) (not (started)) (or (and (or (at-ne ?o) (at-se ?o) (at-s ?o)) (or (in-n) (in-x) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-nw ?o) (or (in-n) (in-x) (in-w3) (in-e1) (in-e2) (in-e3)))))
+    :effects (:and (in-n) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (not (in-e3)) (at-sw ?r) (not (at-s ?r)))
+  )
+  (:event e-sweep-s-sw-to-x
+    :parameters (?r ?o - agent)
+    :precondition (and (at-s ?r) (not (at-sw ?o)) (not (found)) (not (started)) (or (and (at-n ?o) (or (in-x) (in-e1) (in-e2) (in-e3))) (and (or (at-ne ?o) (at-se ?o) (at-s ?o)) (or (in-n) (in-x) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-nw ?o) (or (in-n) (in-x) (in-w3) (in-e1) (in-e2) (in-e3)))))
+    :effects (:and (in-x) (not (in-n)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (not (in-e3)) (at-sw ?r) (not (at-s ?r)))
+  )
+  (:event e-sweep-s-sw-to-s
+    :parameters (?r ?o - agent)
+    :precondition (and (at-s ?r) (not (at-sw ?o)) (not (found)) (not (started)) (or (and (at-n ?o) (or (in-x) (in-e1) (in-e2) (in-e3))) (and (or (at-ne ?o) (at-se ?o)) (or (in-n) (in-x) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-nw ?o) (or (in-n) (in-x) (in-w3) (in-e1) (in-e2) (in-e3)))))
+    :effects (:and (in-s) (not (in-n)) (not (in-x)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (not (in-e3)) (at-sw ?r) (not (at-s ?r)))
+  )
+  (:event e-sweep-s-sw-to-w1
+    :parameters (?r ?o - agent)
+    :precondition (and (at-s ?r) (not (at-sw ?o)) (not (found)) (not (started)) (or (and (at-n ?o) (or (in-x) (in-e1) (in-e2) (in-e3))) (and (or (at-ne ?o) (at-se ?o)) (or (in-n) (in-x) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-nw ?o) (or (in-n) (in-x) (in-w3) (in-e1) (in-e2) (in-e3)))))
+    :effects (:and (in-w1) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (not (in-e3)) (at-sw ?r) (not (at-s ?r)))
+  )
+  (:event e-sweep-s-sw-to-w2
+    :parameters (?r ?o - agent)
+    :precondition (and (at-s ?r) (not (at-sw ?o)) (not (found)) (not (started)) (or (and (or (at-c ?o) (at-n ?o)) (or (in-w1) (in-w2) (in-w3))) (and (or (at-ne ?o) (at-se ?o) (at-s ?o)) (or (in-n) (in-x) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-nw ?o) (or (in-w1) (in-w2)))))
+    :effects (:and (in-w2) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (not (in-e3)) (at-sw ?r) (not (at-s ?r)))
+  )
+  (:event e-sweep-s-sw-to-w3
+    :parameters (?r ?o - agent)
+    :precondition (and (at-s ?r) (not (at-sw ?o)) (not (found)) (not (started)) (or (and (or (at-c ?o) (at-n ?o)) (or (in-w1) (in-w2) (in-w3))) (and (or (at-ne ?o) (at-se ?o) (at-s ?o)) (or (in-n) (in-x) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-nw ?o) (or (in-n) (in-x) (in-w3) (in-e1) (in-e2) (in-e3)))))
+    :effects (:and (in-w3) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-e1)) (not (in-e2)) (not (in-e3)) (at-sw ?r) (not (at-s ?r)))
+  )
+  (:event e-sweep-s-sw-to-e1
+    :parameters (?r ?o - agent)
+    :precondition (and (at-s ?r) (not (at-sw ?o)) (not (found)) (not (started)) (or (and (at-c ?o) (or (in-e1) (in-e2) (in-e3))) (and (at-n ?o) (or (in-x) (in-e1) (in-e2) (in-e3))) (and (or (at-ne ?o) (at-se ?o) (at-s ?o)) (or (in-n) (in-x) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-nw ?o) (or (in-n) (in-x) (in-w3) (in-e1) (in-e2) (in-e3)))))
+    :effects (:and (in-e1) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e2)) (not (in-e3)) (at-sw ?r) (not (at-s ?r)))
+  )
+  (:event e-sweep-s-sw-to-e2
+    :parameters (?r ?o - agent)
+    :precondition (and (at-s ?r) (not (at-sw ?o)) (not (found)) (not (started)) (or (and (at-c ?o) (or (in-e1) (in-e2) (in-e3))) (and (at-n ?o) (or (in-x) (in-e1) (in-e2) (in-e3))) (and (or (at-ne ?o) (at-se ?o) (at-s ?o)) (or (in-n) (in-x) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-nw ?o) (or (in-n) (in-x) (in-w3) (in-e1) (in-e2) (in-e3)))))
+    :effects (:and (in-e2) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e3)) (at-sw ?r) (not (at-s ?r)))
+  )
+  (:event e-sweep-s-sw-to-e3
+    :parameters (?r ?o - agent)
+    :precondition (and (at-s ?r) (not (at-sw ?o)) (not (found)) (not (started)) (or (and (at-c ?o) (or (in-e1) (in-e2) (in-e3))) (and (at-n ?o) (or (in-x) (in-e1) (in-e2) (in-e3))) (and (or (at-ne ?o) (at-se ?o) (at-s ?o)) (or (in-n) (in-x) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-nw ?o) (or (in-n) (in-x) (in-w3) (in-e1) (in-e2) (in-e3)))))
+    :effects (:and (in-e3) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (at-sw ?r) (not (at-s ?r)))
+  )
+  (:action sweep-s-sw
+    :parameters (?r ?o - agent | (/= ?r ?o))
+    :action-type (sweep-9 (e-sweep-s-sw-clear ?r ?o) (e-sweep-s-sw-found ?r ?o)
+                  (e-sweep-s-sw-to-n ?r ?o) (e-sweep-s-sw-to-x ?r ?o) (e-sweep-s-sw-to-s ?r ?o) (e-sweep-s-sw-to-w1 ?r ?o) (e-sweep-s-sw-to-w2 ?r ?o) (e-sweep-s-sw-to-w3 ?r ?o) (e-sweep-s-sw-to-e1 ?r ?o) (e-sweep-s-sw-to-e2 ?r ?o) (e-sweep-s-sw-to-e3 ?r ?o))
+    :observability-conditions (default Watching)
+  )
+
+  ;; From sw to nw, through aisle 2.
+  (:event e-sweep-sw-nw-clear
+    :parameters (?r ?o - agent)
+    :precondition (and (at-sw ?r) (not (at-nw ?o)) (not (found)) (not (started)) (out))
+    :effects (:and (at-nw ?r) (not (at-sw ?r)))
+  )
+  (:event e-sweep-sw-nw-found
+    :parameters (?r ?o - agent)
+    :precondition (and (at-sw ?r) (not (at-nw ?o)) (not (found)) (not (started)) (not (out)))
+    :effects (:and (found) (not (at-sw ?r)))
+  )
+  (:event e-sweep-sw-nw-to-n
+    :parameters (?r ?o - agent)
+    :precondition (and (at-sw ?r) (not (at-nw ?o)) (not (found)) (not (started)) (or (and (or (at-ne ?o) (at-se ?o)) (or (in-n) (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-s ?o) (or (in-n) (in-x) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3)))))
+    :effects (:and (in-n) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (not (in-e3)) (at-nw ?r) (not (at-sw ?r)))
+  )
+  (:event e-sweep-sw-nw-to-x
+    :parameters (?r ?o - agent)
+    :precondition (and (at-sw ?r) (not (at-nw ?o)) (not (found)) (not (started)) (or (and (at-n ?o) (or (in-x) (in-s) (in-w1) (in-e1) (in-e2) (in-e3))) (and (or (at-ne ?o) (at-se ?o)) (or (in-n) (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-s ?o) (or (in-n) (in-x) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3)))))
+    :effects (:and (in-x) (not (in-n)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (not (in-e3)) (at-nw ?r) (not (at-sw ?r)))
+  )
+  (:event e-sweep-sw-nw-to-s
+    :parameters (?r ?o - agent)
+    :precondition (and (at-sw ?r) (not (at-nw ?o)) (not (found)) (not (started)) (or (and (at-n ?o) (or (in-x) (in-s) (in-w1) (in-e1) (in-e2) (in-e3))) (and (or (at-ne ?o) (at-se ?o)) (or (in-n) (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3)))))
+    :effects (:and (in-s) (not (in-n)) (not (in-x)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (not (in-e3)) (at-nw ?r) (not (at-sw ?r)))
+  )
+  (:event e-sweep-sw-nw-to-w1
+    :parameters (?r ?o - agent)
+    :precondition (and (at-sw ?r) (not (at-nw ?o)) (not (found)) (not (started)) (or (and (or (at-c ?o) (at-s ?o)) (in-w1)) (and (at-n ?o) (or (in-x) (in-s) (in-w1) (in-e1) (in-e2) (in-e3))) (and (or (at-ne ?o) (at-se ?o)) (or (in-n) (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3)))))
+    :effects (:and (in-w1) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (not (in-e3)) (at-nw ?r) (not (at-sw ?r)))
+  )
+  (:event e-sweep-sw-nw-to-w2
+    :parameters (?r ?o - agent)
+    :precondition (and (at-sw ?r) (not (at-nw ?o)) (not (found)) (not (started)) (or (and (or (at-c ?o) (at-s ?o)) (in-w1)) (and (at-n ?o) (or (in-x) (in-s) (in-w1) (in-e1) (in-e2) (in-e3))) (and (or (at-ne ?o) (at-se ?o)) (or (in-n) (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3)))))
+    :effects (:and (in-w2) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (not (in-e3)) (at-nw ?r) (not (at-sw ?r)))
+  )
+  (:event e-sweep-sw-nw-to-w3
+    :parameters (?r ?o - agent)
+    :precondition (and (at-sw ?r) (not (at-nw ?o)) (not (found)) (not (started)) (or (and (or (at-c ?o) (at-n ?o)) (or (in-w2) (in-w3))) (and (or (at-ne ?o) (at-se ?o)) (or (in-n) (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-s ?o) (or (in-n) (in-x) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3)))))
+    :effects (:and (in-w3) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-e1)) (not (in-e2)) (not (in-e3)) (at-nw ?r) (not (at-sw ?r)))
+  )
+  (:event e-sweep-sw-nw-to-e1
+    :parameters (?r ?o - agent)
+    :precondition (and (at-sw ?r) (not (at-nw ?o)) (not (found)) (not (started)) (or (and (at-c ?o) (or (in-e1) (in-e2) (in-e3))) (and (at-n ?o) (or (in-x) (in-s) (in-w1) (in-e1) (in-e2) (in-e3))) (and (or (at-ne ?o) (at-se ?o)) (or (in-n) (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-s ?o) (or (in-n) (in-x) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3)))))
+    :effects (:and (in-e1) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e2)) (not (in-e3)) (at-nw ?r) (not (at-sw ?r)))
+  )
+  (:event e-sweep-sw-nw-to-e2
+    :parameters (?r ?o - agent)
+    :precondition (and (at-sw ?r) (not (at-nw ?o)) (not (found)) (not (started)) (or (and (at-c ?o) (or (in-e1) (in-e2) (in-e3))) (and (at-n ?o) (or (in-x) (in-s) (in-w1) (in-e1) (in-e2) (in-e3))) (and (or (at-ne ?o) (at-se ?o)) (or (in-n) (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-s ?o) (or (in-n) (in-x) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3)))))
+    :effects (:and (in-e2) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e3)) (at-nw ?r) (not (at-sw ?r)))
+  )
+  (:event e-sweep-sw-nw-to-e3
+    :parameters (?r ?o - agent)
+    :precondition (and (at-sw ?r) (not (at-nw ?o)) (not (found)) (not (started)) (or (and (at-c ?o) (or (in-e1) (in-e2) (in-e3))) (and (at-n ?o) (or (in-x) (in-s) (in-w1) (in-e1) (in-e2) (in-e3))) (and (or (at-ne ?o) (at-se ?o)) (or (in-n) (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-s ?o) (or (in-n) (in-x) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3)))))
+    :effects (:and (in-e3) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (at-nw ?r) (not (at-sw ?r)))
+  )
+  (:action sweep-sw-nw
+    :parameters (?r ?o - agent | (/= ?r ?o))
+    :action-type (sweep-9 (e-sweep-sw-nw-clear ?r ?o) (e-sweep-sw-nw-found ?r ?o)
+                  (e-sweep-sw-nw-to-n ?r ?o) (e-sweep-sw-nw-to-x ?r ?o) (e-sweep-sw-nw-to-s ?r ?o) (e-sweep-sw-nw-to-w1 ?r ?o) (e-sweep-sw-nw-to-w2 ?r ?o) (e-sweep-sw-nw-to-w3 ?r ?o) (e-sweep-sw-nw-to-e1 ?r ?o) (e-sweep-sw-nw-to-e2 ?r ?o) (e-sweep-sw-nw-to-e3 ?r ?o))
+    :observability-conditions (default Watching)
+  )
+
+  ;; From n to ne, through aisle 4.
+  (:event e-sweep-n-ne-clear
+    :parameters (?r ?o - agent)
+    :precondition (and (at-n ?r) (not (at-ne ?o)) (not (found)) (not (started)) (out))
+    :effects (:and (at-ne ?r) (not (at-n ?r)))
+  )
+  (:event e-sweep-n-ne-found
+    :parameters (?r ?o - agent)
+    :precondition (and (at-n ?r) (not (at-ne ?o)) (not (found)) (not (started)) (not (out)))
+    :effects (:and (found) (not (at-n ?r)))
+  )
+  (:event e-sweep-n-ne-to-n
+    :parameters (?r ?o - agent)
+    :precondition (and (at-n ?r) (not (at-ne ?o)) (not (found)) (not (started)) (or (and (or (at-nw ?o) (at-sw ?o)) (or (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-s ?o) (or (in-x) (in-w1) (in-w2) (in-w3))) (and (at-se ?o) (or (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e3)))))
+    :effects (:and (in-n) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (not (in-e3)) (at-ne ?r) (not (at-n ?r)))
+  )
+  (:event e-sweep-n-ne-to-x
+    :parameters (?r ?o - agent)
+    :precondition (and (at-n ?r) (not (at-ne ?o)) (not (found)) (not (started)) (or (and (or (at-nw ?o) (at-sw ?o) (at-n ?o)) (or (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-s ?o) (or (in-x) (in-w1) (in-w2) (in-w3))) (and (at-se ?o) (or (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e3)))))
+    :effects (:and (in-x) (not (in-n)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (not (in-e3)) (at-ne ?r) (not (at-n ?r)))
+  )
+  (:event e-sweep-n-ne-to-s
+    :parameters (?r ?o - agent)
+    :precondition (and (at-n ?r) (not (at-ne ?o)) (not (found)) (not (started)) (or (and (or (at-nw ?o) (at-sw ?o) (at-n ?o)) (or (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-se ?o) (or (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e3)))))
+    :effects (:and (in-s) (not (in-n)) (not (in-x)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (not (in-e3)) (at-ne ?r) (not (at-n ?r)))
+  )
+  (:event e-sweep-n-ne-to-w1
+    :parameters (?r ?o - agent)
+    :precondition (and (at-n ?r) (not (at-ne ?o)) (not (found)) (not (started)) (or (and (at-c ?o) (or (in-w1) (in-w2) (in-w3))) (and (or (at-nw ?o) (at-sw ?o) (at-n ?o)) (or (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-s ?o) (or (in-x) (in-w1) (in-w2) (in-w3))) (and (at-se ?o) (or (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e3)))))
+    :effects (:and (in-w1) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (not (in-e3)) (at-ne ?r) (not (at-n ?r)))
+  )
+  (:event e-sweep-n-ne-to-w2
+    :parameters (?r ?o - agent)
+    :precondition (and (at-n ?r) (not (at-ne ?o)) (not (found)) (not (started)) (or (and (at-c ?o) (or (in-w1) (in-w2) (in-w3))) (and (or (at-nw ?o) (at-sw ?o) (at-n ?o)) (or (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-s ?o) (or (in-x) (in-w1) (in-w2) (in-w3))) (and (at-se ?o) (or (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e3)))))
+    :effects (:and (in-w2) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (not (in-e3)) (at-ne ?r) (not (at-n ?r)))
+  )
+  (:event e-sweep-n-ne-to-w3
+    :parameters (?r ?o - agent)
+    :precondition (and (at-n ?r) (not (at-ne ?o)) (not (found)) (not (started)) (or (and (at-c ?o) (or (in-w1) (in-w2) (in-w3))) (and (or (at-nw ?o) (at-sw ?o) (at-n ?o)) (or (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-s ?o) (or (in-x) (in-w1) (in-w2) (in-w3))) (and (at-se ?o) (or (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e3)))))
+    :effects (:and (in-w3) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-e1)) (not (in-e2)) (not (in-e3)) (at-ne ?r) (not (at-n ?r)))
+  )
+  (:event e-sweep-n-ne-to-e1
+    :parameters (?r ?o - agent)
+    :precondition (and (at-n ?r) (not (at-ne ?o)) (not (found)) (not (started)) (or (and (or (at-nw ?o) (at-sw ?o)) (or (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-s ?o) (or (in-x) (in-w1) (in-w2) (in-w3))) (and (at-se ?o) (or (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e3)))))
+    :effects (:and (in-e1) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e2)) (not (in-e3)) (at-ne ?r) (not (at-n ?r)))
+  )
+  (:event e-sweep-n-ne-to-e2
+    :parameters (?r ?o - agent)
+    :precondition (and (at-n ?r) (not (at-ne ?o)) (not (found)) (not (started)) (or (and (or (at-c ?o) (at-s ?o)) (or (in-e1) (in-e2) (in-e3))) (and (or (at-nw ?o) (at-sw ?o) (at-n ?o)) (or (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-se ?o) (or (in-e1) (in-e2)))))
+    :effects (:and (in-e2) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e3)) (at-ne ?r) (not (at-n ?r)))
+  )
+  (:event e-sweep-n-ne-to-e3
+    :parameters (?r ?o - agent)
+    :precondition (and (at-n ?r) (not (at-ne ?o)) (not (found)) (not (started)) (or (and (or (at-c ?o) (at-s ?o)) (or (in-e1) (in-e2) (in-e3))) (and (or (at-nw ?o) (at-sw ?o) (at-n ?o)) (or (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-se ?o) (or (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e3)))))
+    :effects (:and (in-e3) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (at-ne ?r) (not (at-n ?r)))
+  )
+  (:action sweep-n-ne
+    :parameters (?r ?o - agent | (/= ?r ?o))
+    :action-type (sweep-9 (e-sweep-n-ne-clear ?r ?o) (e-sweep-n-ne-found ?r ?o)
+                  (e-sweep-n-ne-to-n ?r ?o) (e-sweep-n-ne-to-x ?r ?o) (e-sweep-n-ne-to-s ?r ?o) (e-sweep-n-ne-to-w1 ?r ?o) (e-sweep-n-ne-to-w2 ?r ?o) (e-sweep-n-ne-to-w3 ?r ?o) (e-sweep-n-ne-to-e1 ?r ?o) (e-sweep-n-ne-to-e2 ?r ?o) (e-sweep-n-ne-to-e3 ?r ?o))
+    :observability-conditions (default Watching)
+  )
+
+  ;; From ne to se, through aisle 5.
+  (:event e-sweep-ne-se-clear
+    :parameters (?r ?o - agent)
+    :precondition (and (at-ne ?r) (not (at-se ?o)) (not (found)) (not (started)) (out))
+    :effects (:and (at-se ?r) (not (at-ne ?r)))
+  )
+  (:event e-sweep-ne-se-found
+    :parameters (?r ?o - agent)
+    :precondition (and (at-ne ?r) (not (at-se ?o)) (not (found)) (not (started)) (not (out)))
+    :effects (:and (found) (not (at-ne ?r)))
+  )
+  (:event e-sweep-ne-se-to-n
+    :parameters (?r ?o - agent)
+    :precondition (and (at-ne ?r) (not (at-se ?o)) (not (found)) (not (started)) (or (and (or (at-nw ?o) (at-sw ?o)) (or (in-n) (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-s ?o) (or (in-n) (in-x) (in-w1) (in-w2) (in-w3) (in-e1)))))
+    :effects (:and (in-n) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (not (in-e3)) (at-se ?r) (not (at-ne ?r)))
+  )
+  (:event e-sweep-ne-se-to-x
+    :parameters (?r ?o - agent)
+    :precondition (and (at-ne ?r) (not (at-se ?o)) (not (found)) (not (started)) (or (and (at-n ?o) (or (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e2) (in-e3))) (and (or (at-nw ?o) (at-sw ?o)) (or (in-n) (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-s ?o) (or (in-n) (in-x) (in-w1) (in-w2) (in-w3) (in-e1)))))
+    :effects (:and (in-x) (not (in-n)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (not (in-e3)) (at-se ?r) (not (at-ne ?r)))
+  )
+  (:event e-sweep-ne-se-to-s
+    :parameters (?r ?o - agent)
+    :precondition (and (at-ne ?r) (not (at-se ?o)) (not (found)) (not (started)) (or (and (at-n ?o) (or (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e2) (in-e3))) (and (or (at-nw ?o) (at-sw ?o)) (or (in-n) (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3)))))
+    :effects (:and (in-s) (not (in-n)) (not (in-x)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (not (in-e3)) (at-se ?r) (not (at-ne ?r)))
+  )
+  (:event e-sweep-ne-se-to-w1
+    :parameters (?r ?o - agent)
+    :precondition (and (at-ne ?r) (not (at-se ?o)) (not (found)) (not (started)) (or (and (at-c ?o) (or (in-w1) (in-w2) (in-w3))) (and (at-n ?o) (or (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e2) (in-e3))) (and (or (at-nw ?o) (at-sw ?o)) (or (in-n) (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-s ?o) (or (in-n) (in-x) (in-w1) (in-w2) (in-w3) (in-e1)))))
+    :effects (:and (in-w1) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (not (in-e3)) (at-se ?r) (not (at-ne ?r)))
+  )
+  (:event e-sweep-ne-se-to-w2
+    :parameters (?r ?o - agent)
+    :precondition (and (at-ne ?r) (not (at-se ?o)) (not (found)) (not (started)) (or (and (at-c ?o) (or (in-w1) (in-w2) (in-w3))) (and (at-n ?o) (or (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e2) (in-e3))) (and (or (at-nw ?o) (at-sw ?o)) (or (in-n) (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-s ?o) (or (in-n) (in-x) (in-w1) (in-w2) (in-w3) (in-e1)))))
+    :effects (:and (in-w2) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (not (in-e3)) (at-se ?r) (not (at-ne ?r)))
+  )
+  (:event e-sweep-ne-se-to-w3
+    :parameters (?r ?o - agent)
+    :precondition (and (at-ne ?r) (not (at-se ?o)) (not (found)) (not (started)) (or (and (at-c ?o) (or (in-w1) (in-w2) (in-w3))) (and (at-n ?o) (or (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e2) (in-e3))) (and (or (at-nw ?o) (at-sw ?o)) (or (in-n) (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-s ?o) (or (in-n) (in-x) (in-w1) (in-w2) (in-w3) (in-e1)))))
+    :effects (:and (in-w3) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-e1)) (not (in-e2)) (not (in-e3)) (at-se ?r) (not (at-ne ?r)))
+  )
+  (:event e-sweep-ne-se-to-e1
+    :parameters (?r ?o - agent)
+    :precondition (and (at-ne ?r) (not (at-se ?o)) (not (found)) (not (started)) (or (and (or (at-c ?o) (at-n ?o)) (in-e1)) (and (or (at-nw ?o) (at-sw ?o)) (or (in-n) (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-s ?o) (or (in-n) (in-x) (in-w1) (in-w2) (in-w3) (in-e1)))))
+    :effects (:and (in-e1) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e2)) (not (in-e3)) (at-se ?r) (not (at-ne ?r)))
+  )
+  (:event e-sweep-ne-se-to-e2
+    :parameters (?r ?o - agent)
+    :precondition (and (at-ne ?r) (not (at-se ?o)) (not (found)) (not (started)) (or (and (or (at-c ?o) (at-n ?o)) (in-e1)) (and (or (at-nw ?o) (at-sw ?o)) (or (in-n) (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-s ?o) (or (in-n) (in-x) (in-w1) (in-w2) (in-w3) (in-e1)))))
+    :effects (:and (in-e2) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e3)) (at-se ?r) (not (at-ne ?r)))
+  )
+  (:event e-sweep-ne-se-to-e3
+    :parameters (?r ?o - agent)
+    :precondition (and (at-ne ?r) (not (at-se ?o)) (not (found)) (not (started)) (or (and (or (at-c ?o) (at-s ?o)) (or (in-e2) (in-e3))) (and (at-n ?o) (or (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e2) (in-e3))) (and (or (at-nw ?o) (at-sw ?o)) (or (in-n) (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3)))))
+    :effects (:and (in-e3) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (at-se ?r) (not (at-ne ?r)))
+  )
+  (:action sweep-ne-se
+    :parameters (?r ?o - agent | (/= ?r ?o))
+    :action-type (sweep-9 (e-sweep-ne-se-clear ?r ?o) (e-sweep-ne-se-found ?r ?o)
+                  (e-sweep-ne-se-to-n ?r ?o) (e-sweep-ne-se-to-x ?r ?o) (e-sweep-ne-se-to-s ?r ?o) (e-sweep-ne-se-to-w1 ?r ?o) (e-sweep-ne-se-to-w2 ?r ?o) (e-sweep-ne-se-to-w3 ?r ?o) (e-sweep-ne-se-to-e1 ?r ?o) (e-sweep-ne-se-to-e2 ?r ?o) (e-sweep-ne-se-to-e3 ?r ?o))
+    :observability-conditions (default Watching)
+  )
+
+  ;; From n to c, through the cross aisle.
+  (:event e-sweep-n-c-clear
+    :parameters (?r ?o - agent)
+    :precondition (and (at-n ?r) (not (at-c ?o)) (not (found)) (not (started)) (out))
+    :effects (:and (at-c ?r) (not (at-n ?r)))
+  )
+  (:event e-sweep-n-c-found
+    :parameters (?r ?o - agent)
+    :precondition (and (at-n ?r) (not (at-c ?o)) (not (found)) (not (started)) (not (out)))
+    :effects (:and (found) (not (at-n ?r)))
+  )
+  (:event e-sweep-n-c-to-w1
+    :parameters (?r ?o - agent)
+    :precondition (and (at-n ?r) (not (at-c ?o)) (not (found)) (not (started)) (or (and (or (at-ne ?o) (at-nw ?o) (at-se ?o) (at-sw ?o) (at-n ?o)) (or (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-s ?o) (or (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3)))))
+    :effects (:and (in-w1) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (not (in-e3)) (at-c ?r) (not (at-n ?r)))
+  )
+  (:event e-sweep-n-c-to-w2
+    :parameters (?r ?o - agent)
+    :precondition (and (at-n ?r) (not (at-c ?o)) (not (found)) (not (started)) (or (and (or (at-ne ?o) (at-nw ?o) (at-se ?o) (at-sw ?o) (at-n ?o)) (or (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-s ?o) (or (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3)))))
+    :effects (:and (in-w2) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (not (in-e3)) (at-c ?r) (not (at-n ?r)))
+  )
+  (:event e-sweep-n-c-to-w3
+    :parameters (?r ?o - agent)
+    :precondition (and (at-n ?r) (not (at-c ?o)) (not (found)) (not (started)) (or (and (or (at-ne ?o) (at-nw ?o) (at-se ?o) (at-sw ?o) (at-n ?o)) (or (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-s ?o) (or (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3)))))
+    :effects (:and (in-w3) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-e1)) (not (in-e2)) (not (in-e3)) (at-c ?r) (not (at-n ?r)))
+  )
+  (:event e-sweep-n-c-to-e1
+    :parameters (?r ?o - agent)
+    :precondition (and (at-n ?r) (not (at-c ?o)) (not (found)) (not (started)) (or (and (or (at-ne ?o) (at-nw ?o) (at-se ?o) (at-sw ?o) (at-n ?o)) (or (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-s ?o) (or (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3)))))
+    :effects (:and (in-e1) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e2)) (not (in-e3)) (at-c ?r) (not (at-n ?r)))
+  )
+  (:event e-sweep-n-c-to-e2
+    :parameters (?r ?o - agent)
+    :precondition (and (at-n ?r) (not (at-c ?o)) (not (found)) (not (started)) (or (and (or (at-ne ?o) (at-nw ?o) (at-se ?o) (at-sw ?o) (at-n ?o)) (or (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-s ?o) (or (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3)))))
+    :effects (:and (in-e2) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e3)) (at-c ?r) (not (at-n ?r)))
+  )
+  (:event e-sweep-n-c-to-e3
+    :parameters (?r ?o - agent)
+    :precondition (and (at-n ?r) (not (at-c ?o)) (not (found)) (not (started)) (or (and (or (at-ne ?o) (at-nw ?o) (at-se ?o) (at-sw ?o) (at-n ?o)) (or (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-s ?o) (or (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3)))))
+    :effects (:and (in-e3) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (at-c ?r) (not (at-n ?r)))
+  )
+  (:action sweep-n-c
+    :parameters (?r ?o - agent | (/= ?r ?o))
+    :action-type (sweep-6 (e-sweep-n-c-clear ?r ?o) (e-sweep-n-c-found ?r ?o)
+                  (e-sweep-n-c-to-w1 ?r ?o) (e-sweep-n-c-to-w2 ?r ?o) (e-sweep-n-c-to-w3 ?r ?o) (e-sweep-n-c-to-e1 ?r ?o) (e-sweep-n-c-to-e2 ?r ?o) (e-sweep-n-c-to-e3 ?r ?o))
+    :observability-conditions (default Watching)
+  )
+
+  ;; From c to s, through the cross aisle.
+  (:event e-sweep-c-s-clear
+    :parameters (?r ?o - agent)
+    :precondition (and (at-c ?r) (not (at-s ?o)) (not (found)) (not (started)) (out))
+    :effects (:and (at-s ?r) (not (at-c ?r)))
+  )
+  (:event e-sweep-c-s-found
+    :parameters (?r ?o - agent)
+    :precondition (and (at-c ?r) (not (at-s ?o)) (not (found)) (not (started)) (not (out)))
+    :effects (:and (found) (not (at-c ?r)))
+  )
+  (:event e-sweep-c-s-to-n
+    :parameters (?r ?o - agent)
+    :precondition (and (at-c ?r) (not (at-s ?o)) (not (found)) (not (started)) (and (or (at-ne ?o) (at-nw ?o) (at-se ?o) (at-sw ?o)) (or (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))))
+    :effects (:and (in-n) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (not (in-e3)) (at-s ?r) (not (at-c ?r)))
+  )
+  (:event e-sweep-c-s-to-x
+    :parameters (?r ?o - agent)
+    :precondition (and (at-c ?r) (not (at-s ?o)) (not (found)) (not (started)) (and (or (at-ne ?o) (at-nw ?o) (at-se ?o) (at-sw ?o)) (or (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))))
+    :effects (:and (in-x) (not (in-n)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (not (in-e3)) (at-s ?r) (not (at-c ?r)))
+  )
+  (:event e-sweep-c-s-to-w1
+    :parameters (?r ?o - agent)
+    :precondition (and (at-c ?r) (not (at-s ?o)) (not (found)) (not (started)) (and (or (at-n ?o) (at-ne ?o) (at-nw ?o) (at-se ?o) (at-sw ?o)) (or (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))))
+    :effects (:and (in-w1) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (not (in-e3)) (at-s ?r) (not (at-c ?r)))
+  )
+  (:event e-sweep-c-s-to-w2
+    :parameters (?r ?o - agent)
+    :precondition (and (at-c ?r) (not (at-s ?o)) (not (found)) (not (started)) (and (or (at-n ?o) (at-ne ?o) (at-nw ?o) (at-se ?o) (at-sw ?o)) (or (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))))
+    :effects (:and (in-w2) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (not (in-e3)) (at-s ?r) (not (at-c ?r)))
+  )
+  (:event e-sweep-c-s-to-w3
+    :parameters (?r ?o - agent)
+    :precondition (and (at-c ?r) (not (at-s ?o)) (not (found)) (not (started)) (and (or (at-n ?o) (at-ne ?o) (at-nw ?o) (at-se ?o) (at-sw ?o)) (or (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))))
+    :effects (:and (in-w3) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-e1)) (not (in-e2)) (not (in-e3)) (at-s ?r) (not (at-c ?r)))
+  )
+  (:event e-sweep-c-s-to-e1
+    :parameters (?r ?o - agent)
+    :precondition (and (at-c ?r) (not (at-s ?o)) (not (found)) (not (started)) (and (or (at-n ?o) (at-ne ?o) (at-nw ?o) (at-se ?o) (at-sw ?o)) (or (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))))
+    :effects (:and (in-e1) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e2)) (not (in-e3)) (at-s ?r) (not (at-c ?r)))
+  )
+  (:event e-sweep-c-s-to-e2
+    :parameters (?r ?o - agent)
+    :precondition (and (at-c ?r) (not (at-s ?o)) (not (found)) (not (started)) (and (or (at-n ?o) (at-ne ?o) (at-nw ?o) (at-se ?o) (at-sw ?o)) (or (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))))
+    :effects (:and (in-e2) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e3)) (at-s ?r) (not (at-c ?r)))
+  )
+  (:event e-sweep-c-s-to-e3
+    :parameters (?r ?o - agent)
+    :precondition (and (at-c ?r) (not (at-s ?o)) (not (found)) (not (started)) (and (or (at-n ?o) (at-ne ?o) (at-nw ?o) (at-se ?o) (at-sw ?o)) (or (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))))
+    :effects (:and (in-e3) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (at-s ?r) (not (at-c ?r)))
+  )
+  (:action sweep-c-s
+    :parameters (?r ?o - agent | (/= ?r ?o))
+    :action-type (sweep-8 (e-sweep-c-s-clear ?r ?o) (e-sweep-c-s-found ?r ?o)
+                  (e-sweep-c-s-to-n ?r ?o) (e-sweep-c-s-to-x ?r ?o) (e-sweep-c-s-to-w1 ?r ?o) (e-sweep-c-s-to-w2 ?r ?o) (e-sweep-c-s-to-w3 ?r ?o) (e-sweep-c-s-to-e1 ?r ?o) (e-sweep-c-s-to-e2 ?r ?o) (e-sweep-c-s-to-e3 ?r ?o))
+    :observability-conditions (default Watching)
+  )
+
+  ;; From nw to n, through aisle 3.
+  (:event e-sweep-nw-n-clear
+    :parameters (?r ?o - agent)
+    :precondition (and (at-nw ?r) (not (at-n ?o)) (not (found)) (not (started)) (out))
+    :effects (:and (at-n ?r) (not (at-nw ?r)))
+  )
+  (:event e-sweep-nw-n-found
+    :parameters (?r ?o - agent)
+    :precondition (and (at-nw ?r) (not (at-n ?o)) (not (found)) (not (started)) (not (out)))
+    :effects (:and (found) (not (at-nw ?r)))
+  )
+  (:event e-sweep-nw-n-to-x
+    :parameters (?r ?o - agent)
+    :precondition (and (at-nw ?r) (not (at-n ?o)) (not (found)) (not (started)) (or (and (or (at-ne ?o) (at-se ?o)) (or (in-n) (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-s ?o) (or (in-n) (in-x) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-sw ?o) (or (in-n) (in-x) (in-s) (in-w1) (in-w3) (in-e1) (in-e2) (in-e3)))))
+    :effects (:and (in-x) (not (in-n)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (not (in-e3)) (at-n ?r) (not (at-nw ?r)))
+  )
+  (:event e-sweep-nw-n-to-s
+    :parameters (?r ?o - agent)
+    :precondition (and (at-nw ?r) (not (at-n ?o)) (not (found)) (not (started)) (or (and (or (at-ne ?o) (at-se ?o)) (or (in-n) (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-sw ?o) (or (in-n) (in-x) (in-s) (in-w1) (in-w3) (in-e1) (in-e2) (in-e3)))))
+    :effects (:and (in-s) (not (in-n)) (not (in-x)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (not (in-e3)) (at-n ?r) (not (at-nw ?r)))
+  )
+  (:event e-sweep-nw-n-to-w1
+    :parameters (?r ?o - agent)
+    :precondition (and (at-nw ?r) (not (at-n ?o)) (not (found)) (not (started)) (or (and (or (at-c ?o) (at-s ?o)) (or (in-w1) (in-w2))) (and (or (at-ne ?o) (at-se ?o)) (or (in-n) (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-sw ?o) (or (in-n) (in-x) (in-s) (in-w1) (in-w3) (in-e1) (in-e2) (in-e3)))))
+    :effects (:and (in-w1) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (not (in-e3)) (at-n ?r) (not (at-nw ?r)))
+  )
+  (:event e-sweep-nw-n-to-w2
+    :parameters (?r ?o - agent)
+    :precondition (and (at-nw ?r) (not (at-n ?o)) (not (found)) (not (started)) (or (and (or (at-c ?o) (at-s ?o)) (or (in-w1) (in-w2))) (and (or (at-ne ?o) (at-se ?o)) (or (in-n) (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-sw ?o) (in-w2))))
+    :effects (:and (in-w2) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (not (in-e3)) (at-n ?r) (not (at-nw ?r)))
+  )
+  (:event e-sweep-nw-n-to-w3
+    :parameters (?r ?o - agent)
+    :precondition (and (at-nw ?r) (not (at-n ?o)) (not (found)) (not (started)) (or (and (or (at-c ?o) (at-s ?o)) (or (in-w1) (in-w2))) (and (or (at-ne ?o) (at-se ?o)) (or (in-n) (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-sw ?o) (in-w2))))
+    :effects (:and (in-w3) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-e1)) (not (in-e2)) (not (in-e3)) (at-n ?r) (not (at-nw ?r)))
+  )
+  (:event e-sweep-nw-n-to-e1
+    :parameters (?r ?o - agent)
+    :precondition (and (at-nw ?r) (not (at-n ?o)) (not (found)) (not (started)) (or (and (at-c ?o) (or (in-e1) (in-e2) (in-e3))) (and (or (at-ne ?o) (at-se ?o)) (or (in-n) (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-s ?o) (or (in-n) (in-x) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-sw ?o) (or (in-n) (in-x) (in-s) (in-w1) (in-w3) (in-e1) (in-e2) (in-e3)))))
+    :effects (:and (in-e1) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e2)) (not (in-e3)) (at-n ?r) (not (at-nw ?r)))
+  )
+  (:event e-sweep-nw-n-to-e2
+    :parameters (?r ?o - agent)
+    :precondition (and (at-nw ?r) (not (at-n ?o)) (not (found)) (not (started)) (or (and (at-c ?o) (or (in-e1) (in-e2) (in-e3))) (and (or (at-ne ?o) (at-se ?o)) (or (in-n) (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-s ?o) (or (in-n) (in-x) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-sw ?o) (or (in-n) (in-x) (in-s) (in-w1) (in-w3) (in-e1) (in-e2) (in-e3)))))
+    :effects (:and (in-e2) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e3)) (at-n ?r) (not (at-nw ?r)))
+  )
+  (:event e-sweep-nw-n-to-e3
+    :parameters (?r ?o - agent)
+    :precondition (and (at-nw ?r) (not (at-n ?o)) (not (found)) (not (started)) (or (and (at-c ?o) (or (in-e1) (in-e2) (in-e3))) (and (or (at-ne ?o) (at-se ?o)) (or (in-n) (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-s ?o) (or (in-n) (in-x) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-sw ?o) (or (in-n) (in-x) (in-s) (in-w1) (in-w3) (in-e1) (in-e2) (in-e3)))))
+    :effects (:and (in-e3) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (at-n ?r) (not (at-nw ?r)))
+  )
+  (:action sweep-nw-n
+    :parameters (?r ?o - agent | (/= ?r ?o))
+    :action-type (sweep-8 (e-sweep-nw-n-clear ?r ?o) (e-sweep-nw-n-found ?r ?o)
+                  (e-sweep-nw-n-to-x ?r ?o) (e-sweep-nw-n-to-s ?r ?o) (e-sweep-nw-n-to-w1 ?r ?o) (e-sweep-nw-n-to-w2 ?r ?o) (e-sweep-nw-n-to-w3 ?r ?o) (e-sweep-nw-n-to-e1 ?r ?o) (e-sweep-nw-n-to-e2 ?r ?o) (e-sweep-nw-n-to-e3 ?r ?o))
+    :observability-conditions (default Watching)
+  )
+
+  ;; From se to s, through aisle 6.
+  (:event e-sweep-se-s-clear
+    :parameters (?r ?o - agent)
+    :precondition (and (at-se ?r) (not (at-s ?o)) (not (found)) (not (started)) (out))
+    :effects (:and (at-s ?r) (not (at-se ?r)))
+  )
+  (:event e-sweep-se-s-found
+    :parameters (?r ?o - agent)
+    :precondition (and (at-se ?r) (not (at-s ?o)) (not (found)) (not (started)) (not (out)))
+    :effects (:and (found) (not (at-se ?r)))
+  )
+  (:event e-sweep-se-s-to-n
+    :parameters (?r ?o - agent)
+    :precondition (and (at-se ?r) (not (at-s ?o)) (not (found)) (not (started)) (or (and (at-ne ?o) (or (in-n) (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e3))) (and (or (at-nw ?o) (at-sw ?o)) (or (in-n) (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3)))))
+    :effects (:and (in-n) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (not (in-e3)) (at-s ?r) (not (at-se ?r)))
+  )
+  (:event e-sweep-se-s-to-x
+    :parameters (?r ?o - agent)
+    :precondition (and (at-se ?r) (not (at-s ?o)) (not (found)) (not (started)) (or (and (at-n ?o) (or (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e3))) (and (at-ne ?o) (or (in-n) (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e3))) (and (or (at-nw ?o) (at-sw ?o)) (or (in-n) (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3)))))
+    :effects (:and (in-x) (not (in-n)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (not (in-e3)) (at-s ?r) (not (at-se ?r)))
+  )
+  (:event e-sweep-se-s-to-w1
+    :parameters (?r ?o - agent)
+    :precondition (and (at-se ?r) (not (at-s ?o)) (not (found)) (not (started)) (or (and (at-c ?o) (or (in-w1) (in-w2) (in-w3))) (and (at-n ?o) (or (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e3))) (and (at-ne ?o) (or (in-n) (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e3))) (and (or (at-nw ?o) (at-sw ?o)) (or (in-n) (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3)))))
+    :effects (:and (in-w1) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (not (in-e3)) (at-s ?r) (not (at-se ?r)))
+  )
+  (:event e-sweep-se-s-to-w2
+    :parameters (?r ?o - agent)
+    :precondition (and (at-se ?r) (not (at-s ?o)) (not (found)) (not (started)) (or (and (at-c ?o) (or (in-w1) (in-w2) (in-w3))) (and (at-n ?o) (or (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e3))) (and (at-ne ?o) (or (in-n) (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e3))) (and (or (at-nw ?o) (at-sw ?o)) (or (in-n) (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3)))))
+    :effects (:and (in-w2) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (not (in-e3)) (at-s ?r) (not (at-se ?r)))
+  )
+  (:event e-sweep-se-s-to-w3
+    :parameters (?r ?o - agent)
+    :precondition (and (at-se ?r) (not (at-s ?o)) (not (found)) (not (started)) (or (and (at-c ?o) (or (in-w1) (in-w2) (in-w3))) (and (at-n ?o) (or (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e3))) (and (at-ne ?o) (or (in-n) (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e3))) (and (or (at-nw ?o) (at-sw ?o)) (or (in-n) (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3)))))
+    :effects (:and (in-w3) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-e1)) (not (in-e2)) (not (in-e3)) (at-s ?r) (not (at-se ?r)))
+  )
+  (:event e-sweep-se-s-to-e1
+    :parameters (?r ?o - agent)
+    :precondition (and (at-se ?r) (not (at-s ?o)) (not (found)) (not (started)) (or (and (or (at-c ?o) (at-n ?o)) (or (in-e1) (in-e2))) (and (at-ne ?o) (or (in-n) (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e3))) (and (or (at-nw ?o) (at-sw ?o)) (or (in-n) (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3)))))
+    :effects (:and (in-e1) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e2)) (not (in-e3)) (at-s ?r) (not (at-se ?r)))
+  )
+  (:event e-sweep-se-s-to-e2
+    :parameters (?r ?o - agent)
+    :precondition (and (at-se ?r) (not (at-s ?o)) (not (found)) (not (started)) (or (and (or (at-c ?o) (at-n ?o)) (or (in-e1) (in-e2))) (and (at-ne ?o) (in-e2)) (and (or (at-nw ?o) (at-sw ?o)) (or (in-n) (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3)))))
+    :effects (:and (in-e2) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e3)) (at-s ?r) (not (at-se ?r)))
+  )
+  (:event e-sweep-se-s-to-e3
+    :parameters (?r ?o - agent)
+    :precondition (and (at-se ?r) (not (at-s ?o)) (not (found)) (not (started)) (or (and (or (at-c ?o) (at-n ?o)) (or (in-e1) (in-e2))) (and (at-ne ?o) (in-e2)) (and (or (at-nw ?o) (at-sw ?o)) (or (in-n) (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3)))))
+    :effects (:and (in-e3) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (at-s ?r) (not (at-se ?r)))
+  )
+  (:action sweep-se-s
+    :parameters (?r ?o - agent | (/= ?r ?o))
+    :action-type (sweep-8 (e-sweep-se-s-clear ?r ?o) (e-sweep-se-s-found ?r ?o)
+                  (e-sweep-se-s-to-n ?r ?o) (e-sweep-se-s-to-x ?r ?o) (e-sweep-se-s-to-w1 ?r ?o) (e-sweep-se-s-to-w2 ?r ?o) (e-sweep-se-s-to-w3 ?r ?o) (e-sweep-se-s-to-e1 ?r ?o) (e-sweep-se-s-to-e2 ?r ?o) (e-sweep-se-s-to-e3 ?r ?o))
+    :observability-conditions (default Watching)
+  )
+
+  ;; From sw to s, through aisle 1.
+  (:event e-sweep-sw-s-clear
+    :parameters (?r ?o - agent)
+    :precondition (and (at-sw ?r) (not (at-s ?o)) (not (found)) (not (started)) (out))
+    :effects (:and (at-s ?r) (not (at-sw ?r)))
+  )
+  (:event e-sweep-sw-s-found
+    :parameters (?r ?o - agent)
+    :precondition (and (at-sw ?r) (not (at-s ?o)) (not (found)) (not (started)) (not (out)))
+    :effects (:and (found) (not (at-sw ?r)))
+  )
+  (:event e-sweep-sw-s-to-n
+    :parameters (?r ?o - agent)
+    :precondition (and (at-sw ?r) (not (at-s ?o)) (not (found)) (not (started)) (or (and (or (at-ne ?o) (at-se ?o)) (or (in-n) (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-nw ?o) (or (in-n) (in-x) (in-s) (in-w1) (in-w3) (in-e1) (in-e2) (in-e3)))))
+    :effects (:and (in-n) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (not (in-e3)) (at-s ?r) (not (at-sw ?r)))
+  )
+  (:event e-sweep-sw-s-to-x
+    :parameters (?r ?o - agent)
+    :precondition (and (at-sw ?r) (not (at-s ?o)) (not (found)) (not (started)) (or (and (at-n ?o) (or (in-x) (in-s) (in-w1) (in-e1) (in-e2) (in-e3))) (and (or (at-ne ?o) (at-se ?o)) (or (in-n) (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-nw ?o) (or (in-n) (in-x) (in-s) (in-w1) (in-w3) (in-e1) (in-e2) (in-e3)))))
+    :effects (:and (in-x) (not (in-n)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (not (in-e3)) (at-s ?r) (not (at-sw ?r)))
+  )
+  (:event e-sweep-sw-s-to-w1
+    :parameters (?r ?o - agent)
+    :precondition (and (at-sw ?r) (not (at-s ?o)) (not (found)) (not (started)) (or (and (or (at-c ?o) (at-n ?o)) (or (in-w2) (in-w3))) (and (or (at-ne ?o) (at-se ?o)) (or (in-n) (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-nw ?o) (in-w2))))
+    :effects (:and (in-w1) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (not (in-e3)) (at-s ?r) (not (at-sw ?r)))
+  )
+  (:event e-sweep-sw-s-to-w2
+    :parameters (?r ?o - agent)
+    :precondition (and (at-sw ?r) (not (at-s ?o)) (not (found)) (not (started)) (or (and (or (at-c ?o) (at-n ?o)) (or (in-w2) (in-w3))) (and (or (at-ne ?o) (at-se ?o)) (or (in-n) (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-nw ?o) (in-w2))))
+    :effects (:and (in-w2) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (not (in-e3)) (at-s ?r) (not (at-sw ?r)))
+  )
+  (:event e-sweep-sw-s-to-w3
+    :parameters (?r ?o - agent)
+    :precondition (and (at-sw ?r) (not (at-s ?o)) (not (found)) (not (started)) (or (and (or (at-c ?o) (at-n ?o)) (or (in-w2) (in-w3))) (and (or (at-ne ?o) (at-se ?o)) (or (in-n) (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-nw ?o) (or (in-n) (in-x) (in-s) (in-w1) (in-w3) (in-e1) (in-e2) (in-e3)))))
+    :effects (:and (in-w3) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-e1)) (not (in-e2)) (not (in-e3)) (at-s ?r) (not (at-sw ?r)))
+  )
+  (:event e-sweep-sw-s-to-e1
+    :parameters (?r ?o - agent)
+    :precondition (and (at-sw ?r) (not (at-s ?o)) (not (found)) (not (started)) (or (and (at-c ?o) (or (in-e1) (in-e2) (in-e3))) (and (at-n ?o) (or (in-x) (in-s) (in-w1) (in-e1) (in-e2) (in-e3))) (and (or (at-ne ?o) (at-se ?o)) (or (in-n) (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-nw ?o) (or (in-n) (in-x) (in-s) (in-w1) (in-w3) (in-e1) (in-e2) (in-e3)))))
+    :effects (:and (in-e1) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e2)) (not (in-e3)) (at-s ?r) (not (at-sw ?r)))
+  )
+  (:event e-sweep-sw-s-to-e2
+    :parameters (?r ?o - agent)
+    :precondition (and (at-sw ?r) (not (at-s ?o)) (not (found)) (not (started)) (or (and (at-c ?o) (or (in-e1) (in-e2) (in-e3))) (and (at-n ?o) (or (in-x) (in-s) (in-w1) (in-e1) (in-e2) (in-e3))) (and (or (at-ne ?o) (at-se ?o)) (or (in-n) (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-nw ?o) (or (in-n) (in-x) (in-s) (in-w1) (in-w3) (in-e1) (in-e2) (in-e3)))))
+    :effects (:and (in-e2) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e3)) (at-s ?r) (not (at-sw ?r)))
+  )
+  (:event e-sweep-sw-s-to-e3
+    :parameters (?r ?o - agent)
+    :precondition (and (at-sw ?r) (not (at-s ?o)) (not (found)) (not (started)) (or (and (at-c ?o) (or (in-e1) (in-e2) (in-e3))) (and (at-n ?o) (or (in-x) (in-s) (in-w1) (in-e1) (in-e2) (in-e3))) (and (or (at-ne ?o) (at-se ?o)) (or (in-n) (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-nw ?o) (or (in-n) (in-x) (in-s) (in-w1) (in-w3) (in-e1) (in-e2) (in-e3)))))
+    :effects (:and (in-e3) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (at-s ?r) (not (at-sw ?r)))
+  )
+  (:action sweep-sw-s
+    :parameters (?r ?o - agent | (/= ?r ?o))
+    :action-type (sweep-8 (e-sweep-sw-s-clear ?r ?o) (e-sweep-sw-s-found ?r ?o)
+                  (e-sweep-sw-s-to-n ?r ?o) (e-sweep-sw-s-to-x ?r ?o) (e-sweep-sw-s-to-w1 ?r ?o) (e-sweep-sw-s-to-w2 ?r ?o) (e-sweep-sw-s-to-w3 ?r ?o) (e-sweep-sw-s-to-e1 ?r ?o) (e-sweep-sw-s-to-e2 ?r ?o) (e-sweep-sw-s-to-e3 ?r ?o))
+    :observability-conditions (default Watching)
+  )
+
+  ;; From nw to sw, through aisle 2.
+  (:event e-sweep-nw-sw-clear
+    :parameters (?r ?o - agent)
+    :precondition (and (at-nw ?r) (not (at-sw ?o)) (not (found)) (not (started)) (out))
+    :effects (:and (at-sw ?r) (not (at-nw ?r)))
+  )
+  (:event e-sweep-nw-sw-found
+    :parameters (?r ?o - agent)
+    :precondition (and (at-nw ?r) (not (at-sw ?o)) (not (found)) (not (started)) (not (out)))
+    :effects (:and (found) (not (at-nw ?r)))
+  )
+  (:event e-sweep-nw-sw-to-n
+    :parameters (?r ?o - agent)
+    :precondition (and (at-nw ?r) (not (at-sw ?o)) (not (found)) (not (started)) (or (and (or (at-ne ?o) (at-se ?o)) (or (in-n) (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-s ?o) (or (in-n) (in-x) (in-w3) (in-e1) (in-e2) (in-e3)))))
+    :effects (:and (in-n) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (not (in-e3)) (at-sw ?r) (not (at-nw ?r)))
+  )
+  (:event e-sweep-nw-sw-to-x
+    :parameters (?r ?o - agent)
+    :precondition (and (at-nw ?r) (not (at-sw ?o)) (not (found)) (not (started)) (or (and (at-n ?o) (or (in-x) (in-s) (in-w1) (in-w2) (in-e1) (in-e2) (in-e3))) (and (or (at-ne ?o) (at-se ?o)) (or (in-n) (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-s ?o) (or (in-n) (in-x) (in-w3) (in-e1) (in-e2) (in-e3)))))
+    :effects (:and (in-x) (not (in-n)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (not (in-e3)) (at-sw ?r) (not (at-nw ?r)))
+  )
+  (:event e-sweep-nw-sw-to-s
+    :parameters (?r ?o - agent)
+    :precondition (and (at-nw ?r) (not (at-sw ?o)) (not (found)) (not (started)) (or (and (at-n ?o) (or (in-x) (in-s) (in-w1) (in-w2) (in-e1) (in-e2) (in-e3))) (and (or (at-ne ?o) (at-se ?o)) (or (in-n) (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3)))))
+    :effects (:and (in-s) (not (in-n)) (not (in-x)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (not (in-e3)) (at-sw ?r) (not (at-nw ?r)))
+  )
+  (:event e-sweep-nw-sw-to-w1
+    :parameters (?r ?o - agent)
+    :precondition (and (at-nw ?r) (not (at-sw ?o)) (not (found)) (not (started)) (or (and (or (at-c ?o) (at-s ?o)) (or (in-w1) (in-w2))) (and (at-n ?o) (or (in-x) (in-s) (in-w1) (in-w2) (in-e1) (in-e2) (in-e3))) (and (or (at-ne ?o) (at-se ?o)) (or (in-n) (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3)))))
+    :effects (:and (in-w1) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (not (in-e3)) (at-sw ?r) (not (at-nw ?r)))
+  )
+  (:event e-sweep-nw-sw-to-w2
+    :parameters (?r ?o - agent)
+    :precondition (and (at-nw ?r) (not (at-sw ?o)) (not (found)) (not (started)) (or (and (or (at-c ?o) (at-n ?o)) (in-w3)) (and (or (at-ne ?o) (at-se ?o)) (or (in-n) (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-s ?o) (or (in-n) (in-x) (in-w3) (in-e1) (in-e2) (in-e3)))))
+    :effects (:and (in-w2) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (not (in-e3)) (at-sw ?r) (not (at-nw ?r)))
+  )
+  (:event e-sweep-nw-sw-to-w3
+    :parameters (?r ?o - agent)
+    :precondition (and (at-nw ?r) (not (at-sw ?o)) (not (found)) (not (started)) (or (and (or (at-c ?o) (at-n ?o)) (in-w3)) (and (or (at-ne ?o) (at-se ?o)) (or (in-n) (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-s ?o) (or (in-n) (in-x) (in-w3) (in-e1) (in-e2) (in-e3)))))
+    :effects (:and (in-w3) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-e1)) (not (in-e2)) (not (in-e3)) (at-sw ?r) (not (at-nw ?r)))
+  )
+  (:event e-sweep-nw-sw-to-e1
+    :parameters (?r ?o - agent)
+    :precondition (and (at-nw ?r) (not (at-sw ?o)) (not (found)) (not (started)) (or (and (at-c ?o) (or (in-e1) (in-e2) (in-e3))) (and (at-n ?o) (or (in-x) (in-s) (in-w1) (in-w2) (in-e1) (in-e2) (in-e3))) (and (or (at-ne ?o) (at-se ?o)) (or (in-n) (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-s ?o) (or (in-n) (in-x) (in-w3) (in-e1) (in-e2) (in-e3)))))
+    :effects (:and (in-e1) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e2)) (not (in-e3)) (at-sw ?r) (not (at-nw ?r)))
+  )
+  (:event e-sweep-nw-sw-to-e2
+    :parameters (?r ?o - agent)
+    :precondition (and (at-nw ?r) (not (at-sw ?o)) (not (found)) (not (started)) (or (and (at-c ?o) (or (in-e1) (in-e2) (in-e3))) (and (at-n ?o) (or (in-x) (in-s) (in-w1) (in-w2) (in-e1) (in-e2) (in-e3))) (and (or (at-ne ?o) (at-se ?o)) (or (in-n) (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-s ?o) (or (in-n) (in-x) (in-w3) (in-e1) (in-e2) (in-e3)))))
+    :effects (:and (in-e2) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e3)) (at-sw ?r) (not (at-nw ?r)))
+  )
+  (:event e-sweep-nw-sw-to-e3
+    :parameters (?r ?o - agent)
+    :precondition (and (at-nw ?r) (not (at-sw ?o)) (not (found)) (not (started)) (or (and (at-c ?o) (or (in-e1) (in-e2) (in-e3))) (and (at-n ?o) (or (in-x) (in-s) (in-w1) (in-w2) (in-e1) (in-e2) (in-e3))) (and (or (at-ne ?o) (at-se ?o)) (or (in-n) (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-s ?o) (or (in-n) (in-x) (in-w3) (in-e1) (in-e2) (in-e3)))))
+    :effects (:and (in-e3) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (at-sw ?r) (not (at-nw ?r)))
+  )
+  (:action sweep-nw-sw
+    :parameters (?r ?o - agent | (/= ?r ?o))
+    :action-type (sweep-9 (e-sweep-nw-sw-clear ?r ?o) (e-sweep-nw-sw-found ?r ?o)
+                  (e-sweep-nw-sw-to-n ?r ?o) (e-sweep-nw-sw-to-x ?r ?o) (e-sweep-nw-sw-to-s ?r ?o) (e-sweep-nw-sw-to-w1 ?r ?o) (e-sweep-nw-sw-to-w2 ?r ?o) (e-sweep-nw-sw-to-w3 ?r ?o) (e-sweep-nw-sw-to-e1 ?r ?o) (e-sweep-nw-sw-to-e2 ?r ?o) (e-sweep-nw-sw-to-e3 ?r ?o))
+    :observability-conditions (default Watching)
+  )
+
+  ;; From ne to n, through aisle 4.
+  (:event e-sweep-ne-n-clear
+    :parameters (?r ?o - agent)
+    :precondition (and (at-ne ?r) (not (at-n ?o)) (not (found)) (not (started)) (out))
+    :effects (:and (at-n ?r) (not (at-ne ?r)))
+  )
+  (:event e-sweep-ne-n-found
+    :parameters (?r ?o - agent)
+    :precondition (and (at-ne ?r) (not (at-n ?o)) (not (found)) (not (started)) (not (out)))
+    :effects (:and (found) (not (at-ne ?r)))
+  )
+  (:event e-sweep-ne-n-to-x
+    :parameters (?r ?o - agent)
+    :precondition (and (at-ne ?r) (not (at-n ?o)) (not (found)) (not (started)) (or (and (or (at-nw ?o) (at-sw ?o)) (or (in-n) (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-s ?o) (or (in-n) (in-x) (in-w1) (in-w2) (in-w3) (in-e1))) (and (at-se ?o) (or (in-n) (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e3)))))
+    :effects (:and (in-x) (not (in-n)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (not (in-e3)) (at-n ?r) (not (at-ne ?r)))
+  )
+  (:event e-sweep-ne-n-to-s
+    :parameters (?r ?o - agent)
+    :precondition (and (at-ne ?r) (not (at-n ?o)) (not (found)) (not (started)) (or (and (or (at-nw ?o) (at-sw ?o)) (or (in-n) (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-se ?o) (or (in-n) (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e3)))))
+    :effects (:and (in-s) (not (in-n)) (not (in-x)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (not (in-e3)) (at-n ?r) (not (at-ne ?r)))
+  )
+  (:event e-sweep-ne-n-to-w1
+    :parameters (?r ?o - agent)
+    :precondition (and (at-ne ?r) (not (at-n ?o)) (not (found)) (not (started)) (or (and (at-c ?o) (or (in-w1) (in-w2) (in-w3))) (and (or (at-nw ?o) (at-sw ?o)) (or (in-n) (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-s ?o) (or (in-n) (in-x) (in-w1) (in-w2) (in-w3) (in-e1))) (and (at-se ?o) (or (in-n) (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e3)))))
+    :effects (:and (in-w1) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (not (in-e3)) (at-n ?r) (not (at-ne ?r)))
+  )
+  (:event e-sweep-ne-n-to-w2
+    :parameters (?r ?o - agent)
+    :precondition (and (at-ne ?r) (not (at-n ?o)) (not (found)) (not (started)) (or (and (at-c ?o) (or (in-w1) (in-w2) (in-w3))) (and (or (at-nw ?o) (at-sw ?o)) (or (in-n) (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-s ?o) (or (in-n) (in-x) (in-w1) (in-w2) (in-w3) (in-e1))) (and (at-se ?o) (or (in-n) (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e3)))))
+    :effects (:and (in-w2) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (not (in-e3)) (at-n ?r) (not (at-ne ?r)))
+  )
+  (:event e-sweep-ne-n-to-w3
+    :parameters (?r ?o - agent)
+    :precondition (and (at-ne ?r) (not (at-n ?o)) (not (found)) (not (started)) (or (and (at-c ?o) (or (in-w1) (in-w2) (in-w3))) (and (or (at-nw ?o) (at-sw ?o)) (or (in-n) (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-s ?o) (or (in-n) (in-x) (in-w1) (in-w2) (in-w3) (in-e1))) (and (at-se ?o) (or (in-n) (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e3)))))
+    :effects (:and (in-w3) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-e1)) (not (in-e2)) (not (in-e3)) (at-n ?r) (not (at-ne ?r)))
+  )
+  (:event e-sweep-ne-n-to-e1
+    :parameters (?r ?o - agent)
+    :precondition (and (at-ne ?r) (not (at-n ?o)) (not (found)) (not (started)) (or (and (or (at-c ?o) (at-s ?o)) (or (in-e2) (in-e3))) (and (or (at-nw ?o) (at-sw ?o)) (or (in-n) (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-se ?o) (in-e2))))
+    :effects (:and (in-e1) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e2)) (not (in-e3)) (at-n ?r) (not (at-ne ?r)))
+  )
+  (:event e-sweep-ne-n-to-e2
+    :parameters (?r ?o - agent)
+    :precondition (and (at-ne ?r) (not (at-n ?o)) (not (found)) (not (started)) (or (and (or (at-c ?o) (at-s ?o)) (or (in-e2) (in-e3))) (and (or (at-nw ?o) (at-sw ?o)) (or (in-n) (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-se ?o) (in-e2))))
+    :effects (:and (in-e2) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e3)) (at-n ?r) (not (at-ne ?r)))
+  )
+  (:event e-sweep-ne-n-to-e3
+    :parameters (?r ?o - agent)
+    :precondition (and (at-ne ?r) (not (at-n ?o)) (not (found)) (not (started)) (or (and (or (at-c ?o) (at-s ?o)) (or (in-e2) (in-e3))) (and (or (at-nw ?o) (at-sw ?o)) (or (in-n) (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-se ?o) (or (in-n) (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e3)))))
+    :effects (:and (in-e3) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (at-n ?r) (not (at-ne ?r)))
+  )
+  (:action sweep-ne-n
+    :parameters (?r ?o - agent | (/= ?r ?o))
+    :action-type (sweep-8 (e-sweep-ne-n-clear ?r ?o) (e-sweep-ne-n-found ?r ?o)
+                  (e-sweep-ne-n-to-x ?r ?o) (e-sweep-ne-n-to-s ?r ?o) (e-sweep-ne-n-to-w1 ?r ?o) (e-sweep-ne-n-to-w2 ?r ?o) (e-sweep-ne-n-to-w3 ?r ?o) (e-sweep-ne-n-to-e1 ?r ?o) (e-sweep-ne-n-to-e2 ?r ?o) (e-sweep-ne-n-to-e3 ?r ?o))
+    :observability-conditions (default Watching)
+  )
+
+  ;; From se to ne, through aisle 5.
+  (:event e-sweep-se-ne-clear
+    :parameters (?r ?o - agent)
+    :precondition (and (at-se ?r) (not (at-ne ?o)) (not (found)) (not (started)) (out))
+    :effects (:and (at-ne ?r) (not (at-se ?r)))
+  )
+  (:event e-sweep-se-ne-found
+    :parameters (?r ?o - agent)
+    :precondition (and (at-se ?r) (not (at-ne ?o)) (not (found)) (not (started)) (not (out)))
+    :effects (:and (found) (not (at-se ?r)))
+  )
+  (:event e-sweep-se-ne-to-n
+    :parameters (?r ?o - agent)
+    :precondition (and (at-se ?r) (not (at-ne ?o)) (not (found)) (not (started)) (or (and (or (at-nw ?o) (at-sw ?o)) (or (in-n) (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-s ?o) (or (in-n) (in-x) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2)))))
+    :effects (:and (in-n) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (not (in-e3)) (at-ne ?r) (not (at-se ?r)))
+  )
+  (:event e-sweep-se-ne-to-x
+    :parameters (?r ?o - agent)
+    :precondition (and (at-se ?r) (not (at-ne ?o)) (not (found)) (not (started)) (or (and (at-n ?o) (or (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e3))) (and (or (at-nw ?o) (at-sw ?o)) (or (in-n) (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-s ?o) (or (in-n) (in-x) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2)))))
+    :effects (:and (in-x) (not (in-n)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (not (in-e3)) (at-ne ?r) (not (at-se ?r)))
+  )
+  (:event e-sweep-se-ne-to-s
+    :parameters (?r ?o - agent)
+    :precondition (and (at-se ?r) (not (at-ne ?o)) (not (found)) (not (started)) (or (and (at-n ?o) (or (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e3))) (and (or (at-nw ?o) (at-sw ?o)) (or (in-n) (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3)))))
+    :effects (:and (in-s) (not (in-n)) (not (in-x)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (not (in-e3)) (at-ne ?r) (not (at-se ?r)))
+  )
+  (:event e-sweep-se-ne-to-w1
+    :parameters (?r ?o - agent)
+    :precondition (and (at-se ?r) (not (at-ne ?o)) (not (found)) (not (started)) (or (and (at-c ?o) (or (in-w1) (in-w2) (in-w3))) (and (at-n ?o) (or (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e3))) (and (or (at-nw ?o) (at-sw ?o)) (or (in-n) (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-s ?o) (or (in-n) (in-x) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2)))))
+    :effects (:and (in-w1) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (not (in-e3)) (at-ne ?r) (not (at-se ?r)))
+  )
+  (:event e-sweep-se-ne-to-w2
+    :parameters (?r ?o - agent)
+    :precondition (and (at-se ?r) (not (at-ne ?o)) (not (found)) (not (started)) (or (and (at-c ?o) (or (in-w1) (in-w2) (in-w3))) (and (at-n ?o) (or (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e3))) (and (or (at-nw ?o) (at-sw ?o)) (or (in-n) (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-s ?o) (or (in-n) (in-x) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2)))))
+    :effects (:and (in-w2) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (not (in-e3)) (at-ne ?r) (not (at-se ?r)))
+  )
+  (:event e-sweep-se-ne-to-w3
+    :parameters (?r ?o - agent)
+    :precondition (and (at-se ?r) (not (at-ne ?o)) (not (found)) (not (started)) (or (and (at-c ?o) (or (in-w1) (in-w2) (in-w3))) (and (at-n ?o) (or (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e3))) (and (or (at-nw ?o) (at-sw ?o)) (or (in-n) (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-s ?o) (or (in-n) (in-x) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2)))))
+    :effects (:and (in-w3) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-e1)) (not (in-e2)) (not (in-e3)) (at-ne ?r) (not (at-se ?r)))
+  )
+  (:event e-sweep-se-ne-to-e1
+    :parameters (?r ?o - agent)
+    :precondition (and (at-se ?r) (not (at-ne ?o)) (not (found)) (not (started)) (or (and (or (at-c ?o) (at-n ?o)) (or (in-e1) (in-e2))) (and (or (at-nw ?o) (at-sw ?o)) (or (in-n) (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-s ?o) (or (in-n) (in-x) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2)))))
+    :effects (:and (in-e1) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e2)) (not (in-e3)) (at-ne ?r) (not (at-se ?r)))
+  )
+  (:event e-sweep-se-ne-to-e2
+    :parameters (?r ?o - agent)
+    :precondition (and (at-se ?r) (not (at-ne ?o)) (not (found)) (not (started)) (or (and (or (at-c ?o) (at-s ?o)) (in-e3)) (and (at-n ?o) (or (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e3))) (and (or (at-nw ?o) (at-sw ?o)) (or (in-n) (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3)))))
+    :effects (:and (in-e2) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e3)) (at-ne ?r) (not (at-se ?r)))
+  )
+  (:event e-sweep-se-ne-to-e3
+    :parameters (?r ?o - agent)
+    :precondition (and (at-se ?r) (not (at-ne ?o)) (not (found)) (not (started)) (or (and (or (at-c ?o) (at-s ?o)) (in-e3)) (and (at-n ?o) (or (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e3))) (and (or (at-nw ?o) (at-sw ?o)) (or (in-n) (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3)))))
+    :effects (:and (in-e3) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (at-ne ?r) (not (at-se ?r)))
+  )
+  (:action sweep-se-ne
+    :parameters (?r ?o - agent | (/= ?r ?o))
+    :action-type (sweep-9 (e-sweep-se-ne-clear ?r ?o) (e-sweep-se-ne-found ?r ?o)
+                  (e-sweep-se-ne-to-n ?r ?o) (e-sweep-se-ne-to-x ?r ?o) (e-sweep-se-ne-to-s ?r ?o) (e-sweep-se-ne-to-w1 ?r ?o) (e-sweep-se-ne-to-w2 ?r ?o) (e-sweep-se-ne-to-w3 ?r ?o) (e-sweep-se-ne-to-e1 ?r ?o) (e-sweep-se-ne-to-e2 ?r ?o) (e-sweep-se-ne-to-e3 ?r ?o))
+    :observability-conditions (default Watching)
+  )
+
+  ;; From c to n, through the cross aisle.
+  (:event e-sweep-c-n-clear
+    :parameters (?r ?o - agent)
+    :precondition (and (at-c ?r) (not (at-n ?o)) (not (found)) (not (started)) (out))
+    :effects (:and (at-n ?r) (not (at-c ?r)))
+  )
+  (:event e-sweep-c-n-found
+    :parameters (?r ?o - agent)
+    :precondition (and (at-c ?r) (not (at-n ?o)) (not (found)) (not (started)) (not (out)))
+    :effects (:and (found) (not (at-c ?r)))
+  )
+  (:event e-sweep-c-n-to-x
+    :parameters (?r ?o - agent)
+    :precondition (and (at-c ?r) (not (at-n ?o)) (not (found)) (not (started)) (and (or (at-ne ?o) (at-nw ?o) (at-se ?o) (at-sw ?o)) (or (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))))
+    :effects (:and (in-x) (not (in-n)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (not (in-e3)) (at-n ?r) (not (at-c ?r)))
+  )
+  (:event e-sweep-c-n-to-s
+    :parameters (?r ?o - agent)
+    :precondition (and (at-c ?r) (not (at-n ?o)) (not (found)) (not (started)) (and (or (at-ne ?o) (at-nw ?o) (at-se ?o) (at-sw ?o)) (or (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))))
+    :effects (:and (in-s) (not (in-n)) (not (in-x)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (not (in-e3)) (at-n ?r) (not (at-c ?r)))
+  )
+  (:event e-sweep-c-n-to-w1
+    :parameters (?r ?o - agent)
+    :precondition (and (at-c ?r) (not (at-n ?o)) (not (found)) (not (started)) (and (or (at-ne ?o) (at-nw ?o) (at-s ?o) (at-se ?o) (at-sw ?o)) (or (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))))
+    :effects (:and (in-w1) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (not (in-e3)) (at-n ?r) (not (at-c ?r)))
+  )
+  (:event e-sweep-c-n-to-w2
+    :parameters (?r ?o - agent)
+    :precondition (and (at-c ?r) (not (at-n ?o)) (not (found)) (not (started)) (and (or (at-ne ?o) (at-nw ?o) (at-s ?o) (at-se ?o) (at-sw ?o)) (or (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))))
+    :effects (:and (in-w2) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (not (in-e3)) (at-n ?r) (not (at-c ?r)))
+  )
+  (:event e-sweep-c-n-to-w3
+    :parameters (?r ?o - agent)
+    :precondition (and (at-c ?r) (not (at-n ?o)) (not (found)) (not (started)) (and (or (at-ne ?o) (at-nw ?o) (at-s ?o) (at-se ?o) (at-sw ?o)) (or (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))))
+    :effects (:and (in-w3) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-e1)) (not (in-e2)) (not (in-e3)) (at-n ?r) (not (at-c ?r)))
+  )
+  (:event e-sweep-c-n-to-e1
+    :parameters (?r ?o - agent)
+    :precondition (and (at-c ?r) (not (at-n ?o)) (not (found)) (not (started)) (and (or (at-ne ?o) (at-nw ?o) (at-s ?o) (at-se ?o) (at-sw ?o)) (or (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))))
+    :effects (:and (in-e1) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e2)) (not (in-e3)) (at-n ?r) (not (at-c ?r)))
+  )
+  (:event e-sweep-c-n-to-e2
+    :parameters (?r ?o - agent)
+    :precondition (and (at-c ?r) (not (at-n ?o)) (not (found)) (not (started)) (and (or (at-ne ?o) (at-nw ?o) (at-s ?o) (at-se ?o) (at-sw ?o)) (or (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))))
+    :effects (:and (in-e2) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e3)) (at-n ?r) (not (at-c ?r)))
+  )
+  (:event e-sweep-c-n-to-e3
+    :parameters (?r ?o - agent)
+    :precondition (and (at-c ?r) (not (at-n ?o)) (not (found)) (not (started)) (and (or (at-ne ?o) (at-nw ?o) (at-s ?o) (at-se ?o) (at-sw ?o)) (or (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))))
+    :effects (:and (in-e3) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (at-n ?r) (not (at-c ?r)))
+  )
+  (:action sweep-c-n
+    :parameters (?r ?o - agent | (/= ?r ?o))
+    :action-type (sweep-8 (e-sweep-c-n-clear ?r ?o) (e-sweep-c-n-found ?r ?o)
+                  (e-sweep-c-n-to-x ?r ?o) (e-sweep-c-n-to-s ?r ?o) (e-sweep-c-n-to-w1 ?r ?o) (e-sweep-c-n-to-w2 ?r ?o) (e-sweep-c-n-to-w3 ?r ?o) (e-sweep-c-n-to-e1 ?r ?o) (e-sweep-c-n-to-e2 ?r ?o) (e-sweep-c-n-to-e3 ?r ?o))
+    :observability-conditions (default Watching)
+  )
+
+  ;; From s to c, through the cross aisle.
+  (:event e-sweep-s-c-clear
+    :parameters (?r ?o - agent)
+    :precondition (and (at-s ?r) (not (at-c ?o)) (not (found)) (not (started)) (out))
+    :effects (:and (at-c ?r) (not (at-s ?r)))
+  )
+  (:event e-sweep-s-c-found
+    :parameters (?r ?o - agent)
+    :precondition (and (at-s ?r) (not (at-c ?o)) (not (found)) (not (started)) (not (out)))
+    :effects (:and (found) (not (at-s ?r)))
+  )
+  (:event e-sweep-s-c-to-w1
+    :parameters (?r ?o - agent)
+    :precondition (and (at-s ?r) (not (at-c ?o)) (not (found)) (not (started)) (or (and (at-n ?o) (or (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (or (at-ne ?o) (at-nw ?o) (at-se ?o) (at-sw ?o) (at-s ?o)) (or (in-n) (in-x) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3)))))
+    :effects (:and (in-w1) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (not (in-e3)) (at-c ?r) (not (at-s ?r)))
+  )
+  (:event e-sweep-s-c-to-w2
+    :parameters (?r ?o - agent)
+    :precondition (and (at-s ?r) (not (at-c ?o)) (not (found)) (not (started)) (or (and (at-n ?o) (or (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (or (at-ne ?o) (at-nw ?o) (at-se ?o) (at-sw ?o) (at-s ?o)) (or (in-n) (in-x) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3)))))
+    :effects (:and (in-w2) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (not (in-e3)) (at-c ?r) (not (at-s ?r)))
+  )
+  (:event e-sweep-s-c-to-w3
+    :parameters (?r ?o - agent)
+    :precondition (and (at-s ?r) (not (at-c ?o)) (not (found)) (not (started)) (or (and (at-n ?o) (or (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (or (at-ne ?o) (at-nw ?o) (at-se ?o) (at-sw ?o) (at-s ?o)) (or (in-n) (in-x) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3)))))
+    :effects (:and (in-w3) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-e1)) (not (in-e2)) (not (in-e3)) (at-c ?r) (not (at-s ?r)))
+  )
+  (:event e-sweep-s-c-to-e1
+    :parameters (?r ?o - agent)
+    :precondition (and (at-s ?r) (not (at-c ?o)) (not (found)) (not (started)) (or (and (at-n ?o) (or (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (or (at-ne ?o) (at-nw ?o) (at-se ?o) (at-sw ?o) (at-s ?o)) (or (in-n) (in-x) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3)))))
+    :effects (:and (in-e1) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e2)) (not (in-e3)) (at-c ?r) (not (at-s ?r)))
+  )
+  (:event e-sweep-s-c-to-e2
+    :parameters (?r ?o - agent)
+    :precondition (and (at-s ?r) (not (at-c ?o)) (not (found)) (not (started)) (or (and (at-n ?o) (or (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (or (at-ne ?o) (at-nw ?o) (at-se ?o) (at-sw ?o) (at-s ?o)) (or (in-n) (in-x) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3)))))
+    :effects (:and (in-e2) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e3)) (at-c ?r) (not (at-s ?r)))
+  )
+  (:event e-sweep-s-c-to-e3
+    :parameters (?r ?o - agent)
+    :precondition (and (at-s ?r) (not (at-c ?o)) (not (found)) (not (started)) (or (and (at-n ?o) (or (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (or (at-ne ?o) (at-nw ?o) (at-se ?o) (at-sw ?o) (at-s ?o)) (or (in-n) (in-x) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3)))))
+    :effects (:and (in-e3) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (at-c ?r) (not (at-s ?r)))
+  )
+  (:action sweep-s-c
+    :parameters (?r ?o - agent | (/= ?r ?o))
+    :action-type (sweep-6 (e-sweep-s-c-clear ?r ?o) (e-sweep-s-c-found ?r ?o)
+                  (e-sweep-s-c-to-w1 ?r ?o) (e-sweep-s-c-to-w2 ?r ?o) (e-sweep-s-c-to-w3 ?r ?o) (e-sweep-s-c-to-e1 ?r ?o) (e-sweep-s-c-to-e2 ?r ?o) (e-sweep-s-c-to-e3 ?r ?o))
+    :observability-conditions (default Watching)
+  )
+
+  ;; From n to nw, through aisle 3.
+  (:event e-sweep-n-nw-clear
+    :parameters (?r ?o - agent)
+    :precondition (and (at-n ?r) (not (at-nw ?o)) (not (found)) (not (started)) (out))
+    :effects (:and (at-nw ?r) (not (at-n ?r)))
+  )
+  (:event e-sweep-n-nw-found
+    :parameters (?r ?o - agent)
+    :precondition (and (at-n ?r) (not (at-nw ?o)) (not (found)) (not (started)) (not (out)))
+    :effects (:and (found) (not (at-n ?r)))
+  )
+  (:event e-sweep-n-nw-to-n
+    :parameters (?r ?o - agent)
+    :precondition (and (at-n ?r) (not (at-nw ?o)) (not (found)) (not (started)) (or (and (or (at-ne ?o) (at-se ?o)) (or (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-s ?o) (or (in-x) (in-e1) (in-e2) (in-e3))) (and (at-sw ?o) (or (in-x) (in-s) (in-w1) (in-e1) (in-e2) (in-e3)))))
+    :effects (:and (in-n) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (not (in-e3)) (at-nw ?r) (not (at-n ?r)))
+  )
+  (:event e-sweep-n-nw-to-x
+    :parameters (?r ?o - agent)
+    :precondition (and (at-n ?r) (not (at-nw ?o)) (not (found)) (not (started)) (or (and (or (at-ne ?o) (at-se ?o) (at-n ?o)) (or (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-s ?o) (or (in-x) (in-e1) (in-e2) (in-e3))) (and (at-sw ?o) (or (in-x) (in-s) (in-w1) (in-e1) (in-e2) (in-e3)))))
+    :effects (:and (in-x) (not (in-n)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (not (in-e3)) (at-nw ?r) (not (at-n ?r)))
+  )
+  (:event e-sweep-n-nw-to-s
+    :parameters (?r ?o - agent)
+    :precondition (and (at-n ?r) (not (at-nw ?o)) (not (found)) (not (started)) (or (and (or (at-ne ?o) (at-se ?o) (at-n ?o)) (or (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-sw ?o) (or (in-x) (in-s) (in-w1) (in-e1) (in-e2) (in-e3)))))
+    :effects (:and (in-s) (not (in-n)) (not (in-x)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (not (in-e3)) (at-nw ?r) (not (at-n ?r)))
+  )
+  (:event e-sweep-n-nw-to-w1
+    :parameters (?r ?o - agent)
+    :precondition (and (at-n ?r) (not (at-nw ?o)) (not (found)) (not (started)) (or (and (or (at-c ?o) (at-s ?o)) (or (in-w1) (in-w2) (in-w3))) (and (or (at-ne ?o) (at-se ?o) (at-n ?o)) (or (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-sw ?o) (or (in-x) (in-s) (in-w1) (in-e1) (in-e2) (in-e3)))))
+    :effects (:and (in-w1) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (not (in-e3)) (at-nw ?r) (not (at-n ?r)))
+  )
+  (:event e-sweep-n-nw-to-w2
+    :parameters (?r ?o - agent)
+    :precondition (and (at-n ?r) (not (at-nw ?o)) (not (found)) (not (started)) (or (and (or (at-c ?o) (at-s ?o)) (or (in-w1) (in-w2) (in-w3))) (and (or (at-ne ?o) (at-se ?o) (at-n ?o)) (or (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-sw ?o) (or (in-w2) (in-w3)))))
+    :effects (:and (in-w2) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (not (in-e3)) (at-nw ?r) (not (at-n ?r)))
+  )
+  (:event e-sweep-n-nw-to-w3
+    :parameters (?r ?o - agent)
+    :precondition (and (at-n ?r) (not (at-nw ?o)) (not (found)) (not (started)) (or (and (or (at-ne ?o) (at-se ?o)) (or (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-s ?o) (or (in-x) (in-e1) (in-e2) (in-e3))) (and (at-sw ?o) (or (in-x) (in-s) (in-w1) (in-e1) (in-e2) (in-e3)))))
+    :effects (:and (in-w3) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-e1)) (not (in-e2)) (not (in-e3)) (at-nw ?r) (not (at-n ?r)))
+  )
+  (:event e-sweep-n-nw-to-e1
+    :parameters (?r ?o - agent)
+    :precondition (and (at-n ?r) (not (at-nw ?o)) (not (found)) (not (started)) (or (and (at-c ?o) (or (in-e1) (in-e2) (in-e3))) (and (or (at-ne ?o) (at-se ?o) (at-n ?o)) (or (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-s ?o) (or (in-x) (in-e1) (in-e2) (in-e3))) (and (at-sw ?o) (or (in-x) (in-s) (in-w1) (in-e1) (in-e2) (in-e3)))))
+    :effects (:and (in-e1) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e2)) (not (in-e3)) (at-nw ?r) (not (at-n ?r)))
+  )
+  (:event e-sweep-n-nw-to-e2
+    :parameters (?r ?o - agent)
+    :precondition (and (at-n ?r) (not (at-nw ?o)) (not (found)) (not (started)) (or (and (at-c ?o) (or (in-e1) (in-e2) (in-e3))) (and (or (at-ne ?o) (at-se ?o) (at-n ?o)) (or (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-s ?o) (or (in-x) (in-e1) (in-e2) (in-e3))) (and (at-sw ?o) (or (in-x) (in-s) (in-w1) (in-e1) (in-e2) (in-e3)))))
+    :effects (:and (in-e2) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e3)) (at-nw ?r) (not (at-n ?r)))
+  )
+  (:event e-sweep-n-nw-to-e3
+    :parameters (?r ?o - agent)
+    :precondition (and (at-n ?r) (not (at-nw ?o)) (not (found)) (not (started)) (or (and (at-c ?o) (or (in-e1) (in-e2) (in-e3))) (and (or (at-ne ?o) (at-se ?o) (at-n ?o)) (or (in-x) (in-s) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3))) (and (at-s ?o) (or (in-x) (in-e1) (in-e2) (in-e3))) (and (at-sw ?o) (or (in-x) (in-s) (in-w1) (in-e1) (in-e2) (in-e3)))))
+    :effects (:and (in-e3) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (at-nw ?r) (not (at-n ?r)))
+  )
+  (:action sweep-n-nw
+    :parameters (?r ?o - agent | (/= ?r ?o))
+    :action-type (sweep-9 (e-sweep-n-nw-clear ?r ?o) (e-sweep-n-nw-found ?r ?o)
+                  (e-sweep-n-nw-to-n ?r ?o) (e-sweep-n-nw-to-x ?r ?o) (e-sweep-n-nw-to-s ?r ?o) (e-sweep-n-nw-to-w1 ?r ?o) (e-sweep-n-nw-to-w2 ?r ?o) (e-sweep-n-nw-to-w3 ?r ?o) (e-sweep-n-nw-to-e1 ?r ?o) (e-sweep-n-nw-to-e2 ?r ?o) (e-sweep-n-nw-to-e3 ?r ?o))
+    :observability-conditions (default Watching)
+  )
+
+  ;; From s to se, through aisle 6.
+  (:event e-sweep-s-se-clear
+    :parameters (?r ?o - agent)
+    :precondition (and (at-s ?r) (not (at-se ?o)) (not (found)) (not (started)) (out))
+    :effects (:and (at-se ?r) (not (at-s ?r)))
+  )
+  (:event e-sweep-s-se-found
+    :parameters (?r ?o - agent)
+    :precondition (and (at-s ?r) (not (at-se ?o)) (not (found)) (not (started)) (not (out)))
+    :effects (:and (found) (not (at-s ?r)))
+  )
+  (:event e-sweep-s-se-to-n
+    :parameters (?r ?o - agent)
+    :precondition (and (at-s ?r) (not (at-se ?o)) (not (found)) (not (started)) (or (and (at-ne ?o) (or (in-n) (in-x) (in-w1) (in-w2) (in-w3) (in-e1))) (and (or (at-nw ?o) (at-sw ?o) (at-s ?o)) (or (in-n) (in-x) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3)))))
+    :effects (:and (in-n) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (not (in-e3)) (at-se ?r) (not (at-s ?r)))
+  )
+  (:event e-sweep-s-se-to-x
+    :parameters (?r ?o - agent)
+    :precondition (and (at-s ?r) (not (at-se ?o)) (not (found)) (not (started)) (or (and (at-n ?o) (or (in-x) (in-w1) (in-w2) (in-w3))) (and (at-ne ?o) (or (in-n) (in-x) (in-w1) (in-w2) (in-w3) (in-e1))) (and (or (at-nw ?o) (at-sw ?o) (at-s ?o)) (or (in-n) (in-x) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3)))))
+    :effects (:and (in-x) (not (in-n)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (not (in-e3)) (at-se ?r) (not (at-s ?r)))
+  )
+  (:event e-sweep-s-se-to-s
+    :parameters (?r ?o - agent)
+    :precondition (and (at-s ?r) (not (at-se ?o)) (not (found)) (not (started)) (or (and (at-n ?o) (or (in-x) (in-w1) (in-w2) (in-w3))) (and (at-ne ?o) (or (in-n) (in-x) (in-w1) (in-w2) (in-w3) (in-e1))) (and (or (at-nw ?o) (at-sw ?o)) (or (in-n) (in-x) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3)))))
+    :effects (:and (in-s) (not (in-n)) (not (in-x)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (not (in-e3)) (at-se ?r) (not (at-s ?r)))
+  )
+  (:event e-sweep-s-se-to-w1
+    :parameters (?r ?o - agent)
+    :precondition (and (at-s ?r) (not (at-se ?o)) (not (found)) (not (started)) (or (and (at-c ?o) (or (in-w1) (in-w2) (in-w3))) (and (at-n ?o) (or (in-x) (in-w1) (in-w2) (in-w3))) (and (at-ne ?o) (or (in-n) (in-x) (in-w1) (in-w2) (in-w3) (in-e1))) (and (or (at-nw ?o) (at-sw ?o) (at-s ?o)) (or (in-n) (in-x) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3)))))
+    :effects (:and (in-w1) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (not (in-e3)) (at-se ?r) (not (at-s ?r)))
+  )
+  (:event e-sweep-s-se-to-w2
+    :parameters (?r ?o - agent)
+    :precondition (and (at-s ?r) (not (at-se ?o)) (not (found)) (not (started)) (or (and (at-c ?o) (or (in-w1) (in-w2) (in-w3))) (and (at-n ?o) (or (in-x) (in-w1) (in-w2) (in-w3))) (and (at-ne ?o) (or (in-n) (in-x) (in-w1) (in-w2) (in-w3) (in-e1))) (and (or (at-nw ?o) (at-sw ?o) (at-s ?o)) (or (in-n) (in-x) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3)))))
+    :effects (:and (in-w2) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (not (in-e3)) (at-se ?r) (not (at-s ?r)))
+  )
+  (:event e-sweep-s-se-to-w3
+    :parameters (?r ?o - agent)
+    :precondition (and (at-s ?r) (not (at-se ?o)) (not (found)) (not (started)) (or (and (at-c ?o) (or (in-w1) (in-w2) (in-w3))) (and (at-n ?o) (or (in-x) (in-w1) (in-w2) (in-w3))) (and (at-ne ?o) (or (in-n) (in-x) (in-w1) (in-w2) (in-w3) (in-e1))) (and (or (at-nw ?o) (at-sw ?o) (at-s ?o)) (or (in-n) (in-x) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3)))))
+    :effects (:and (in-w3) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-e1)) (not (in-e2)) (not (in-e3)) (at-se ?r) (not (at-s ?r)))
+  )
+  (:event e-sweep-s-se-to-e1
+    :parameters (?r ?o - agent)
+    :precondition (and (at-s ?r) (not (at-se ?o)) (not (found)) (not (started)) (or (and (or (at-c ?o) (at-n ?o)) (or (in-e1) (in-e2) (in-e3))) (and (at-ne ?o) (or (in-n) (in-x) (in-w1) (in-w2) (in-w3) (in-e1))) (and (or (at-nw ?o) (at-sw ?o) (at-s ?o)) (or (in-n) (in-x) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3)))))
+    :effects (:and (in-e1) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e2)) (not (in-e3)) (at-se ?r) (not (at-s ?r)))
+  )
+  (:event e-sweep-s-se-to-e2
+    :parameters (?r ?o - agent)
+    :precondition (and (at-s ?r) (not (at-se ?o)) (not (found)) (not (started)) (or (and (or (at-c ?o) (at-n ?o)) (or (in-e1) (in-e2) (in-e3))) (and (at-ne ?o) (or (in-e2) (in-e3))) (and (or (at-nw ?o) (at-sw ?o) (at-s ?o)) (or (in-n) (in-x) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3)))))
+    :effects (:and (in-e2) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e3)) (at-se ?r) (not (at-s ?r)))
+  )
+  (:event e-sweep-s-se-to-e3
+    :parameters (?r ?o - agent)
+    :precondition (and (at-s ?r) (not (at-se ?o)) (not (found)) (not (started)) (or (and (at-n ?o) (or (in-x) (in-w1) (in-w2) (in-w3))) (and (at-ne ?o) (or (in-n) (in-x) (in-w1) (in-w2) (in-w3) (in-e1))) (and (or (at-nw ?o) (at-sw ?o)) (or (in-n) (in-x) (in-w1) (in-w2) (in-w3) (in-e1) (in-e2) (in-e3)))))
+    :effects (:and (in-e3) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (at-se ?r) (not (at-s ?r)))
+  )
+  (:action sweep-s-se
+    :parameters (?r ?o - agent | (/= ?r ?o))
+    :action-type (sweep-9 (e-sweep-s-se-clear ?r ?o) (e-sweep-s-se-found ?r ?o)
+                  (e-sweep-s-se-to-n ?r ?o) (e-sweep-s-se-to-x ?r ?o) (e-sweep-s-se-to-s ?r ?o) (e-sweep-s-se-to-w1 ?r ?o) (e-sweep-s-se-to-w2 ?r ?o) (e-sweep-s-se-to-w3 ?r ?o) (e-sweep-s-se-to-e1 ?r ?o) (e-sweep-s-se-to-e2 ?r ?o) (e-sweep-s-se-to-e3 ?r ?o))
+    :observability-conditions (default Watching)
+  )
+
+  ;; Whoever has been seen is called to the gate and leaves the hall by it.
+  (:event e-see-out
+    :parameters (?r - agent)
+    :precondition (and (found) (not (started)))
+    :effects (:and (out) (not (found)) (not (in-n)) (not (in-x)) (not (in-s)) (not (in-w1)) (not (in-w2)) (not (in-w3)) (not (in-e1)) (not (in-e2)) (not (in-e3)))
+  )
+
+  (:action see-out
+    :parameters (?r - agent)
+    :action-type (public-ontic (e-see-out ?r))
+    :observability-conditions (default Fully)
+  )
+
+  ;; The start is authorised when every robot knows that nobody is in the hall.
+  (:event e-start
+    :parameters (?r ?o - agent)
+    :precondition (and (not (started)) ([?r] (out)) ([?o] (out)))
+    :effects (started)
+  )
+
+  (:action start
+    :parameters (?r ?o - agent | (/= ?r ?o))
+    :action-type (public-ontic (e-start ?r ?o))
+    :observability-conditions (default Fully)
+  )
+)
