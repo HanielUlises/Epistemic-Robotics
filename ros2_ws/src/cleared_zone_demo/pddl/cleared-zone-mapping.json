@@ -1,0 +1,514 @@
+{
+ "sweep-s-sw_a_b": {
+  "action": "(drive robot_a s_to_sw)",
+  "duration": 28.6
+ },
+ "sweep-s-sw_a": {
+  "action": "(drive robot_a s_to_sw)",
+  "duration": 28.6
+ },
+ "check-s-sw_a": {
+  "action": "(drive robot_a s_to_sw)",
+  "duration": 28.6
+ },
+ "sweep-s-sw_b_a": {
+  "action": "(drive robot_b s_to_sw)",
+  "duration": 28.6
+ },
+ "sweep-s-sw_b": {
+  "action": "(drive robot_b s_to_sw)",
+  "duration": 28.6
+ },
+ "check-s-sw_b": {
+  "action": "(drive robot_b s_to_sw)",
+  "duration": 28.6
+ },
+ "sweep-sw-nw_a_b": {
+  "action": "(drive robot_a sw_to_nw)",
+  "duration": 33.0
+ },
+ "sweep-sw-nw_a": {
+  "action": "(drive robot_a sw_to_nw)",
+  "duration": 33.0
+ },
+ "check-sw-nw_a": {
+  "action": "(drive robot_a sw_to_nw)",
+  "duration": 33.0
+ },
+ "sweep-sw-nw_b_a": {
+  "action": "(drive robot_b sw_to_nw)",
+  "duration": 33.0
+ },
+ "sweep-sw-nw_b": {
+  "action": "(drive robot_b sw_to_nw)",
+  "duration": 33.0
+ },
+ "check-sw-nw_b": {
+  "action": "(drive robot_b sw_to_nw)",
+  "duration": 33.0
+ },
+ "sweep-n-ne_a_b": {
+  "action": "(drive robot_a n_to_ne)",
+  "duration": 28.6
+ },
+ "sweep-n-ne_a": {
+  "action": "(drive robot_a n_to_ne)",
+  "duration": 28.6
+ },
+ "check-n-ne_a": {
+  "action": "(drive robot_a n_to_ne)",
+  "duration": 28.6
+ },
+ "sweep-n-ne_b_a": {
+  "action": "(drive robot_b n_to_ne)",
+  "duration": 28.6
+ },
+ "sweep-n-ne_b": {
+  "action": "(drive robot_b n_to_ne)",
+  "duration": 28.6
+ },
+ "check-n-ne_b": {
+  "action": "(drive robot_b n_to_ne)",
+  "duration": 28.6
+ },
+ "sweep-ne-se_a_b": {
+  "action": "(drive robot_a ne_to_se)",
+  "duration": 33.0
+ },
+ "sweep-ne-se_a": {
+  "action": "(drive robot_a ne_to_se)",
+  "duration": 33.0
+ },
+ "check-ne-se_a": {
+  "action": "(drive robot_a ne_to_se)",
+  "duration": 33.0
+ },
+ "sweep-ne-se_b_a": {
+  "action": "(drive robot_b ne_to_se)",
+  "duration": 33.0
+ },
+ "sweep-ne-se_b": {
+  "action": "(drive robot_b ne_to_se)",
+  "duration": 33.0
+ },
+ "check-ne-se_b": {
+  "action": "(drive robot_b ne_to_se)",
+  "duration": 33.0
+ },
+ "sweep-n-c_a_b": {
+  "action": "(drive robot_a n_to_c)",
+  "duration": 19.0
+ },
+ "sweep-n-c_a": {
+  "action": "(drive robot_a n_to_c)",
+  "duration": 19.0
+ },
+ "check-n-c_a": {
+  "action": "(drive robot_a n_to_c)",
+  "duration": 19.0
+ },
+ "sweep-n-c_b_a": {
+  "action": "(drive robot_b n_to_c)",
+  "duration": 19.0
+ },
+ "sweep-n-c_b": {
+  "action": "(drive robot_b n_to_c)",
+  "duration": 19.0
+ },
+ "check-n-c_b": {
+  "action": "(drive robot_b n_to_c)",
+  "duration": 19.0
+ },
+ "sweep-c-s_a_b": {
+  "action": "(drive robot_a c_to_s)",
+  "duration": 19.0
+ },
+ "sweep-c-s_a": {
+  "action": "(drive robot_a c_to_s)",
+  "duration": 19.0
+ },
+ "check-c-s_a": {
+  "action": "(drive robot_a c_to_s)",
+  "duration": 19.0
+ },
+ "sweep-c-s_b_a": {
+  "action": "(drive robot_b c_to_s)",
+  "duration": 19.0
+ },
+ "sweep-c-s_b": {
+  "action": "(drive robot_b c_to_s)",
+  "duration": 19.0
+ },
+ "check-c-s_b": {
+  "action": "(drive robot_b c_to_s)",
+  "duration": 19.0
+ },
+ "sweep-nw-n_a_b": {
+  "action": "(drive robot_a nw_to_n)",
+  "duration": 28.6
+ },
+ "sweep-nw-n_a": {
+  "action": "(drive robot_a nw_to_n)",
+  "duration": 28.6
+ },
+ "check-nw-n_a": {
+  "action": "(drive robot_a nw_to_n)",
+  "duration": 28.6
+ },
+ "sweep-nw-n_b_a": {
+  "action": "(drive robot_b nw_to_n)",
+  "duration": 28.6
+ },
+ "sweep-nw-n_b": {
+  "action": "(drive robot_b nw_to_n)",
+  "duration": 28.6
+ },
+ "check-nw-n_b": {
+  "action": "(drive robot_b nw_to_n)",
+  "duration": 28.6
+ },
+ "sweep-se-s_a_b": {
+  "action": "(drive robot_a se_to_s)",
+  "duration": 28.6
+ },
+ "sweep-se-s_a": {
+  "action": "(drive robot_a se_to_s)",
+  "duration": 28.6
+ },
+ "check-se-s_a": {
+  "action": "(drive robot_a se_to_s)",
+  "duration": 28.6
+ },
+ "sweep-se-s_b_a": {
+  "action": "(drive robot_b se_to_s)",
+  "duration": 28.6
+ },
+ "sweep-se-s_b": {
+  "action": "(drive robot_b se_to_s)",
+  "duration": 28.6
+ },
+ "check-se-s_b": {
+  "action": "(drive robot_b se_to_s)",
+  "duration": 28.6
+ },
+ "sweep-sw-s_a_b": {
+  "action": "(drive robot_a sw_to_s)",
+  "duration": 28.6
+ },
+ "sweep-sw-s_a": {
+  "action": "(drive robot_a sw_to_s)",
+  "duration": 28.6
+ },
+ "check-sw-s_a": {
+  "action": "(drive robot_a sw_to_s)",
+  "duration": 28.6
+ },
+ "sweep-sw-s_b_a": {
+  "action": "(drive robot_b sw_to_s)",
+  "duration": 28.6
+ },
+ "sweep-sw-s_b": {
+  "action": "(drive robot_b sw_to_s)",
+  "duration": 28.6
+ },
+ "check-sw-s_b": {
+  "action": "(drive robot_b sw_to_s)",
+  "duration": 28.6
+ },
+ "sweep-nw-sw_a_b": {
+  "action": "(drive robot_a nw_to_sw)",
+  "duration": 33.0
+ },
+ "sweep-nw-sw_a": {
+  "action": "(drive robot_a nw_to_sw)",
+  "duration": 33.0
+ },
+ "check-nw-sw_a": {
+  "action": "(drive robot_a nw_to_sw)",
+  "duration": 33.0
+ },
+ "sweep-nw-sw_b_a": {
+  "action": "(drive robot_b nw_to_sw)",
+  "duration": 33.0
+ },
+ "sweep-nw-sw_b": {
+  "action": "(drive robot_b nw_to_sw)",
+  "duration": 33.0
+ },
+ "check-nw-sw_b": {
+  "action": "(drive robot_b nw_to_sw)",
+  "duration": 33.0
+ },
+ "sweep-ne-n_a_b": {
+  "action": "(drive robot_a ne_to_n)",
+  "duration": 28.6
+ },
+ "sweep-ne-n_a": {
+  "action": "(drive robot_a ne_to_n)",
+  "duration": 28.6
+ },
+ "check-ne-n_a": {
+  "action": "(drive robot_a ne_to_n)",
+  "duration": 28.6
+ },
+ "sweep-ne-n_b_a": {
+  "action": "(drive robot_b ne_to_n)",
+  "duration": 28.6
+ },
+ "sweep-ne-n_b": {
+  "action": "(drive robot_b ne_to_n)",
+  "duration": 28.6
+ },
+ "check-ne-n_b": {
+  "action": "(drive robot_b ne_to_n)",
+  "duration": 28.6
+ },
+ "sweep-se-ne_a_b": {
+  "action": "(drive robot_a se_to_ne)",
+  "duration": 33.0
+ },
+ "sweep-se-ne_a": {
+  "action": "(drive robot_a se_to_ne)",
+  "duration": 33.0
+ },
+ "check-se-ne_a": {
+  "action": "(drive robot_a se_to_ne)",
+  "duration": 33.0
+ },
+ "sweep-se-ne_b_a": {
+  "action": "(drive robot_b se_to_ne)",
+  "duration": 33.0
+ },
+ "sweep-se-ne_b": {
+  "action": "(drive robot_b se_to_ne)",
+  "duration": 33.0
+ },
+ "check-se-ne_b": {
+  "action": "(drive robot_b se_to_ne)",
+  "duration": 33.0
+ },
+ "sweep-c-n_a_b": {
+  "action": "(drive robot_a c_to_n)",
+  "duration": 19.0
+ },
+ "sweep-c-n_a": {
+  "action": "(drive robot_a c_to_n)",
+  "duration": 19.0
+ },
+ "check-c-n_a": {
+  "action": "(drive robot_a c_to_n)",
+  "duration": 19.0
+ },
+ "sweep-c-n_b_a": {
+  "action": "(drive robot_b c_to_n)",
+  "duration": 19.0
+ },
+ "sweep-c-n_b": {
+  "action": "(drive robot_b c_to_n)",
+  "duration": 19.0
+ },
+ "check-c-n_b": {
+  "action": "(drive robot_b c_to_n)",
+  "duration": 19.0
+ },
+ "sweep-s-c_a_b": {
+  "action": "(drive robot_a s_to_c)",
+  "duration": 19.0
+ },
+ "sweep-s-c_a": {
+  "action": "(drive robot_a s_to_c)",
+  "duration": 19.0
+ },
+ "check-s-c_a": {
+  "action": "(drive robot_a s_to_c)",
+  "duration": 19.0
+ },
+ "sweep-s-c_b_a": {
+  "action": "(drive robot_b s_to_c)",
+  "duration": 19.0
+ },
+ "sweep-s-c_b": {
+  "action": "(drive robot_b s_to_c)",
+  "duration": 19.0
+ },
+ "check-s-c_b": {
+  "action": "(drive robot_b s_to_c)",
+  "duration": 19.0
+ },
+ "sweep-n-nw_a_b": {
+  "action": "(drive robot_a n_to_nw)",
+  "duration": 28.6
+ },
+ "sweep-n-nw_a": {
+  "action": "(drive robot_a n_to_nw)",
+  "duration": 28.6
+ },
+ "check-n-nw_a": {
+  "action": "(drive robot_a n_to_nw)",
+  "duration": 28.6
+ },
+ "sweep-n-nw_b_a": {
+  "action": "(drive robot_b n_to_nw)",
+  "duration": 28.6
+ },
+ "sweep-n-nw_b": {
+  "action": "(drive robot_b n_to_nw)",
+  "duration": 28.6
+ },
+ "check-n-nw_b": {
+  "action": "(drive robot_b n_to_nw)",
+  "duration": 28.6
+ },
+ "sweep-s-se_a_b": {
+  "action": "(drive robot_a s_to_se)",
+  "duration": 28.6
+ },
+ "sweep-s-se_a": {
+  "action": "(drive robot_a s_to_se)",
+  "duration": 28.6
+ },
+ "check-s-se_a": {
+  "action": "(drive robot_a s_to_se)",
+  "duration": 28.6
+ },
+ "sweep-s-se_b_a": {
+  "action": "(drive robot_b s_to_se)",
+  "duration": 28.6
+ },
+ "sweep-s-se_b": {
+  "action": "(drive robot_b s_to_se)",
+  "duration": 28.6
+ },
+ "check-s-se_b": {
+  "action": "(drive robot_b s_to_se)",
+  "duration": 28.6
+ },
+ "sweep-nw-dw_a_b": {
+  "action": "(drive robot_a nw_to_dw)",
+  "duration": 18.6
+ },
+ "sweep-nw-dw_a": {
+  "action": "(drive robot_a nw_to_dw)",
+  "duration": 18.6
+ },
+ "check-nw-dw_a": {
+  "action": "(drive robot_a nw_to_dw)",
+  "duration": 18.6
+ },
+ "sweep-nw-dw_b_a": {
+  "action": "(drive robot_b nw_to_dw)",
+  "duration": 18.6
+ },
+ "sweep-nw-dw_b": {
+  "action": "(drive robot_b nw_to_dw)",
+  "duration": 18.6
+ },
+ "check-nw-dw_b": {
+  "action": "(drive robot_b nw_to_dw)",
+  "duration": 18.6
+ },
+ "sweep-se-de_a_b": {
+  "action": "(drive robot_a se_to_de)",
+  "duration": 18.6
+ },
+ "sweep-se-de_a": {
+  "action": "(drive robot_a se_to_de)",
+  "duration": 18.6
+ },
+ "check-se-de_a": {
+  "action": "(drive robot_a se_to_de)",
+  "duration": 18.6
+ },
+ "sweep-se-de_b_a": {
+  "action": "(drive robot_b se_to_de)",
+  "duration": 18.6
+ },
+ "sweep-se-de_b": {
+  "action": "(drive robot_b se_to_de)",
+  "duration": 18.6
+ },
+ "check-se-de_b": {
+  "action": "(drive robot_b se_to_de)",
+  "duration": 18.6
+ },
+ "sweep-dw-nw_a_b": {
+  "action": "(drive robot_a dw_to_nw)",
+  "duration": 18.6
+ },
+ "sweep-dw-nw_a": {
+  "action": "(drive robot_a dw_to_nw)",
+  "duration": 18.6
+ },
+ "check-dw-nw_a": {
+  "action": "(drive robot_a dw_to_nw)",
+  "duration": 18.6
+ },
+ "sweep-dw-nw_b_a": {
+  "action": "(drive robot_b dw_to_nw)",
+  "duration": 18.6
+ },
+ "sweep-dw-nw_b": {
+  "action": "(drive robot_b dw_to_nw)",
+  "duration": 18.6
+ },
+ "check-dw-nw_b": {
+  "action": "(drive robot_b dw_to_nw)",
+  "duration": 18.6
+ },
+ "sweep-de-se_a_b": {
+  "action": "(drive robot_a de_to_se)",
+  "duration": 18.6
+ },
+ "sweep-de-se_a": {
+  "action": "(drive robot_a de_to_se)",
+  "duration": 18.6
+ },
+ "check-de-se_a": {
+  "action": "(drive robot_a de_to_se)",
+  "duration": 18.6
+ },
+ "sweep-de-se_b_a": {
+  "action": "(drive robot_b de_to_se)",
+  "duration": 18.6
+ },
+ "sweep-de-se_b": {
+  "action": "(drive robot_b de_to_se)",
+  "duration": 18.6
+ },
+ "check-de-se_b": {
+  "action": "(drive robot_b de_to_se)",
+  "duration": 18.6
+ },
+ "see-out_a": {
+  "action": "(see_out robot_a)",
+  "duration": 40.0
+ },
+ "start_a": {
+  "action": "(start robot_a)",
+  "duration": 5.0
+ },
+ "start_a_b": {
+  "action": "(start robot_a)",
+  "duration": 5.0
+ },
+ "refuse_a": {
+  "action": "(refuse robot_a)",
+  "duration": 2.0
+ },
+ "see-out_b": {
+  "action": "(see_out robot_b)",
+  "duration": 40.0
+ },
+ "start_b": {
+  "action": "(start robot_b)",
+  "duration": 5.0
+ },
+ "start_b_a": {
+  "action": "(start robot_b)",
+  "duration": 5.0
+ },
+ "refuse_b": {
+  "action": "(refuse robot_b)",
+  "duration": 2.0
+ }
+}
