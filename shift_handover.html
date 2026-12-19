@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The shift handover &#183; The Epistemic Robotics Project</title>
+<meta name="description" content="Two mobile robots hand over a shift in a hall with three pumps, one of which has had its relief valve removed. The goal has modal depth two: the outgoing robot leaves only when it knows that the incoming robot knows the state. No communication, a permit, a face-to-face exchange over a lossy link and an inspection are compared in Gazebo under ePlanSys, with a formal analysis.">
+<!-- Link previews. og:image must be an absolute URL: the scrapers do not
+     resolve relative paths against the page they found it on. -->
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="The Epistemic Robotics Project">
+<meta property="og:title" content="The shift handover">
+<meta property="og:description" content="Two mobile robots hand over a shift in a hall with three pumps, one of which has had its relief valve removed. The goal has modal depth two: the outgoing robot leaves only when it knows that the incoming robot knows the state. No communication, a permit, a face-to-face exchange over a lossy link and an inspection are compared in Gazebo under ePlanSys, with a formal analysis.">
+<meta property="og:url" content="https://hanielulises.github.io/Epistemic-Robotics/shift_handover.html">
+
+
+
+
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="https://hanielulises.github.io/Epistemic-Robotics/media/og/shift_handover.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A frame of the film: RViz with the knowledge of each robot about the relief valves, Gazebo with the two robots at the meeting place, and the epistemic model after a lost read-back.">
+<meta name="twitter:image" content="https://hanielulises.github.io/Epistemic-Robotics/media/og/shift_handover.jpg">
+<meta name="twitter:title" content="The shift handover">
+<meta name="twitter:description" content="Two mobile robots hand over a shift in a hall with three pumps, one of which has had its relief valve removed. The goal has modal depth two: the outgoing robot leaves only when it knows that the incoming robot knows the state. No communication, a permit, a face-to-face exchange over a lossy link and an inspection are compared in Gazebo under ePlanSys, with a formal analysis.">
+
+
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['\\(','\\)']],
+    displayMath: [['\\[','\\]']],
+    packages: {'[+]': ['ams']}
+  },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre'] }
+};
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<meta name="twitter:image:alt" content="A frame of the film: RViz with the knowledge of each robot about the relief valves, Gazebo with the two robots at the meeting place, and the epistemic model after a lost read-back.">
+  <link rel="canonical" href="https://hanielulises.github.io/Epistemic-Robotics/shift_handover.html">
+<link rel="stylesheet" href="site.css">
+</head>
+<body class="portal">
+<a class="skip" href="#content">Skip to the text</a>
+
+<header>
+  <div class="container">
+    <div class="hdr-inner">
+      <div class="mast">
+        <h1><a href="index.html">The Epistemic Robotics Project</a></h1>
+        <p>Research on epistemic planning for autonomous multi-robot systems</p>
+      </div>
+      <button class="nav-burger" type="button" aria-label="Contents"
+              aria-expanded="false" aria-controls="site-contents">
+        <span></span><span></span><span></span>
+      </button>
+      <div class="nav-scrim"></div>
+      <details class="nav-menu" open>
+        <summary>Contents</summary>
+        <div class="nav-panel" id="site-contents">
+          <h6>Pages</h6>
+          <a href="index.html">Overview</a>
+          <details class="nav-folder">
+            <summary>Domains</summary>
+            <div class="nav-sub">
+          <a href="domain_catalogue.html">All domains<span class="sub">One agent or several, knowledge or belief</span></a>
+          <a href="domain_entries.html">The thirty-six domains<span class="sub">Each domain, stated and measured</span></a>
+          <details class="nav-folder">
+            <summary>One agent</summary>
+            <div class="nav-sub">
+          <a href="single_agent_knows.html">&#183; One agent knows<span class="sub">S5 &#183; lone-inspector</span></a>
+          <a href="single_agent_believes.html">&#183; One agent believes<span class="sub">KD45 &#183; remote-door</span></a>
+            </div>
+          </details>
+          <details class="nav-folder">
+            <summary>A fleet</summary>
+            <div class="nav-sub">
+          <a href="domains.html">&#183; A fleet knows<span class="sub">S5n &#183; ugv-coordination</span></a>
+          <a href="fleet_believes.html">&#183; A fleet believes<span class="sub">KD45n &#183; five domains</span></a>
+            </div>
+          </details>
+            </div>
+          </details>
+          <details class="nav-folder">
+            <summary>Demonstrations</summary>
+            <div class="nav-sub">
+          <a href="demos.html">All demonstrations<span class="sub">Every run, grouped by what it demonstrates</span></a>
+          <details class="nav-folder">
+            <summary>Single-agent sensing</summary>
+            <div class="nav-sub">
+          <a href="demos.html#single-agent">All single-agent sensing demos</a>
+          <a href="demo.html">&#183; The six-room run<span class="sub">Routing by a mu-calculus fixed point</span></a>
+          <a href="six_room_survey.html">&#183; The six-room survey<span class="sub">An EPDDL mission whose goal is knowledge</span></a>
+          <a href="two_lookouts.html">&#183; Where to look from<span class="sub">Knowing whether: two lookouts, a screen, and success the map backs</span></a>
+          <a href="lookout_board.html">&#183; The lookout board<span class="sub">Information gathering under epistemic and classical planning</span></a>
+            </div>
+          </details>
+          <details class="nav-folder">
+            <summary>Fleet missions at scale</summary>
+            <div class="nav-sub">
+          <a href="demos.html#fleet-missions">All fleet missions at scale demos</a>
+          <a href="warehouse_run.html">&#183; The warehouse run<span class="sub">One robot, then two, then three</span></a>
+          <a href="warehouse_rmf.html">&#183; Over Open-RMF<span class="sub">A floor RMF was never given</span></a>
+          <a href="warehouse_xl.html">&#183; Epistemic planning on a warehouse floor at scale<span class="sub">The same survey domain on a derived 42 &#215; 63 m floor</span></a>
+          <a href="warehouse_xl_sites.html">&#183; Knowing which, and knowing about a place nobody went<span class="sub">Three sites, two robots that look, one that is told</span></a>
+            </div>
+          </details>
+          <details class="nav-folder">
+            <summary>Higher-order and group knowledge</summary>
+            <div class="nav-sub">
+          <a href="demos.html#group-knowledge">All higher-order and group knowledge demos</a>
+          <a href="nested_run.html">&#183; Nested epistemic goals<span class="sub">What modal depth costs</span></a>
+          <a href="coordinated_attack.html">&#183; The coordinated attack on a warehouse floor<span class="sub">Common knowledge: a lossy radio, and a beacon</span></a>
+          <a href="coordinated_attack_scale.html">&#183; The coordinated attack among many robots<span class="sub">Bystanders, the cost of a level, four robots</span></a>
+          <a href="muddy_robots.html">&#183; The muddy children at a muster point<span class="sub">An announcement every robot already knew</span></a>
+          <a href="hotel_distributed.html">&#183; Knowledge no robot holds alone<span class="sub">Distributed knowledge, and an all-clear the guest could read</span></a>
+            </div>
+          </details>
+          <details class="nav-folder">
+            <summary>Belief and belief change</summary>
+            <div class="nav-sub">
+          <a href="demos.html#belief">All belief and belief change demos</a>
+          <a href="false_belief.html">&#183; A false belief on a warehouse floor<span class="sub">A move one robot did not see, and where it will look</span></a>
+          <a href="hotel_run.html">&#183; The hotel incident<span class="sub">Belief measured during a fleet mission</span></a>
+          <a href="stale_maps.html">&#183; Maps that go stale<span class="sub">Epistemic SLAM: eight robots, a forklift, a map sent as an update</span></a>
+          <a href="replanning_news.html">&#183; Replanning on news<span class="sub">Public announcements mid-drive, with one, two and three robots</span></a>
+          <a href="belief_revision.html">&#183; Belief revision in a changing ward<span class="sub">Spohn ranks in the epistemic state, a porter nobody sees, one and two robots</span></a>
+          <a href="mixed_fleet.html">&#183; Belief revision in a mixed fleet<span class="sub">A ranking per robot, belief reports weighed by trust, three robots</span></a>
+          <a href="faulty_sensor.html">&#183; A faulty sensor in the fleet<span class="sub">Readings that may be wrong, belief of degree 2 as a guard, four robots</span></a>
+            </div>
+          </details>
+          <details class="nav-folder">
+            <summary>Communication and coordination</summary>
+            <div class="nav-sub">
+          <a href="demos.html#communication">All communication and coordination demos</a>
+          <a href="pass_through.html">&#183; A route through a bay no map contains<span class="sub">Epistemic SLAM: two scouts, a carrier, knowledge by elimination</span></a>
+          <a href="link_outage.html">&#183; A link that actually falls<span class="sub">Epistemic SLAM: two robots, two maps, one radio cut</span></a>
+          <a href="when_planning_pays.html">&#183; When planning pays<span class="sub">The plan against flooding, pulling and gossip: when sharing is enough, and when not</span></a>
+          <a href="gate_signal.html">&#183; The gate signal<span class="sub">Implicit coordination: a route chosen to be seen, against classical teams</span></a>
+          <a href="watcher.html">&#183; The watcher<span class="sub">Knowledge that must not spread: told to one robot, hidden from another</span></a>
+          <a href="watcher_moves.html">&#183; The watcher that moves<span class="sub">Subjective branching, and a secret from a watcher that knows the plan</span></a>
+          <a href="open_secret.html">&#183; A secret told in the open<span class="sub">Public announcement by motion under a secrecy goal, and the optimal randomised selection rule</span></a>
+          <a href="link_grades.html">&#183; Link grades<span class="sub">Epistemic and classical planning over a link that is never, partly or always down</span></a>
+          <a href="shift_handover.html" aria-current="page">&#183; The shift handover<span class="sub">Second-order knowledge as a goal for a departing agent over a lossy link</span></a>
+          <a href="collapsed_wing.html">&#183; The collapsed wing<span class="sub">SLAM, knowledge preconditions, and a way known clear by elimination</span></a>
+          <a href="belief_empathy.html">&#183; Belief and empathy particles<span class="sub">Bramblett and Bezzo's heterogeneous team out of contact, recreated on ePlanSys</span></a>
+          <a href="gossip_coverage.html">&#183; Gossip out of contact<span class="sub">Bramblett and Bezzo's coverage and task allocation out of contact, recreated on ePlanSys</span></a>
+            </div>
+          </details>
+            </div>
+          </details>
+          <a href="execution.html">Execution</a>
+          <a href="next_phases.html">Next phases<span class="sub">Simplicial models, 3D perception, vision-language models</span></a>
+          <hr>
+          <details class="nav-folder">
+            <summary>Reports (PDF)</summary>
+            <div class="nav-sub">
+          <details class="nav-folder">
+            <summary>Single-agent sensing</summary>
+            <div class="nav-sub">
+          <a href="six_room_survey.pdf">The Six-Room Survey<span class="sub">That layer executing a mission whose goal is knowledge</span></a>
+          <a href="two_lookouts.pdf">Where to Look From<span class="sub">Knowing whether, a look with a modal precondition, and no conformant plan</span></a>
+          <a href="lookout_board.pdf">The Lookout Board<span class="sub">Information gathering under epistemic and classical planning, one robot and four lookouts</span></a>
+            </div>
+          </details>
+          <details class="nav-folder">
+            <summary>Fleet missions at scale</summary>
+            <div class="nav-sub">
+          <a href="warehouse_run.pdf">The Warehouse Run<span class="sub">The Amazon warehouse exercise, recast and executed</span></a>
+          <a href="warehouse_xl.pdf">Epistemic Planning on a Warehouse Floor at Scale<span class="sub">The survey domain executed on a derived 42 &#215; 63 m floor</span></a>
+          <a href="warehouse_xl_sites.pdf">Contamination with a Location<span class="sub">Three sites, two sensing robots, and a correction to the floor</span></a>
+            </div>
+          </details>
+          <details class="nav-folder">
+            <summary>Higher-order and group knowledge</summary>
+            <div class="nav-sub">
+          <a href="coordinated_attack.pdf">The Coordinated Attack on a Warehouse Floor<span class="sub">Common knowledge as an action precondition</span></a>
+          <a href="coordinated_attack_scale.pdf">The Coordinated Attack among Many Robots<span class="sub">Bystanders to a lossy message, and the cost of each level</span></a>
+          <a href="muddy_robots.pdf">The Muddy Children at a Muster Point<span class="sub">Common knowledge from an announcement every robot already knew</span></a>
+          <a href="hotel_distributed.pdf">Knowledge No Robot Holds Alone<span class="sub">Distributed knowledge, meeting places, and an all-clear the guest could read</span></a>
+            </div>
+          </details>
+          <details class="nav-folder">
+            <summary>Belief and belief change</summary>
+            <div class="nav-sub">
+          <a href="false_belief.pdf">A False Belief on a Warehouse Floor<span class="sub">A relocation one robot does not see, and the report that repairs it</span></a>
+          <a href="stale_maps.pdf">Maps That Go Stale<span class="sub">Stale maps as false beliefs, and a received map as an update</span></a>
+          <a href="replanning_news.pdf">Replanning on News<span class="sub">Public announcements during execution, persistence, and news invisible to planning over facts</span></a>
+          <a href="belief_revision.pdf">Belief Revision in a Changing Ward<span class="sub">Ranks as atoms, revision as conditioning, and change no robot sees</span></a>
+          <a href="mixed_fleet.pdf">Belief Revision in a Mixed Fleet<span class="sub">A ranking per robot, belief reports as conditioning on evidence, and what to tell</span></a>
+          <a href="faulty_sensor.pdf">A Faulty Sensor in the Fleet<span class="sub">Belief of a given degree as a guard, and errors that belong to a sensor or to a reading</span></a>
+            </div>
+          </details>
+          <details class="nav-folder">
+            <summary>Communication and coordination</summary>
+            <div class="nav-sub">
+          <a href="pass_through.pdf">The Pass-Through Problem<span class="sub">Multi-agent epistemic planning over maps the robots build</span></a>
+          <a href="link_outage.pdf">A Link That Actually Falls<span class="sub">Communication loss as an event, and two maps that stopped agreeing</span></a>
+          <a href="when_planning_pays.pdf">When Planning Pays<span class="sub">Epistemic planning against map-sharing protocols, condition by condition</span></a>
+          <a href="gate_signal.pdf">The Gate Signal<span class="sub">Implicit coordination by an observable route, against classical teams</span></a>
+          <a href="watcher.pdf">The Watcher<span class="sub">A negative knowledge goal, conditional observability, and no conformant plan</span></a>
+          <a href="watcher_moves.pdf">The Watcher That Moves<span class="sub">Policies a robot can follow, and opacity against a policy-aware watcher</span></a>
+          <a href="open_secret.pdf">A Secret Told in the Open<span class="sub">Public announcement by motion, information leaked by the selection rule and its optimum</span></a>
+          <a href="link_grades.pdf">Link Grades<span class="sub">Worst-case conditional planning, lossy messages, and success measured on the maps</span></a>
+          <a href="shift_handover.pdf">The Shift Handover<span class="sub">Second-order knowledge as a goal for a departing agent over a lossy link</span></a>
+          <a href="collapsed_wing.pdf">The Collapsed Wing<span class="sub">Knowledge preconditions over SLAM maps, and knowledge by elimination</span></a>
+          <a href="belief_empathy.pdf">Belief and Empathy Particles<span class="sub">A heterogeneous team out of contact as an epistemic planning task, against the paper's methods</span></a>
+          <a href="gossip_coverage.pdf">Gossip Out of Contact<span class="sub">Coverage and task allocation out of contact, recreated, with the gossip as an epistemic planning task</span></a>
+            </div>
+          </details>
+          <details class="nav-folder">
+            <summary>Methods and general reports</summary>
+            <div class="nav-sub">
+          <a href="fleet_scenarios.pdf">Three Fleet Scenarios for ePlanSys<span class="sub">EPDDL survey missions, grounded with plank and solved with Aletheia</span></a>
+          <a href="eplansys_execution.pdf">Executing Epistemic Policies on ROS 2<span class="sub">The execution layer: policies as behavior trees</span></a>
+          <a href="ugv_del_coordination.pdf">Coordinating UGV Fleets under Epistemic Uncertainty<span class="sub">Domain family, scaling study and results</span></a>
+          <a href="paper.pdf">ROS 2, PlanSys2 and Task Planning<span class="sub">Preliminary research for DEL-based multi-agent planning</span></a>
+            </div>
+          </details>
+            </div>
+          </details>
+        </div>
+      </details>
+    </div>
+  </div>
+</header>
+
+
+<style>
+.sh-d{color:#1a60dc;font-weight:600} .sh-n{color:#c77a06;font-weight:600}
+.sh-w{border:1px solid var(--border,#e2e2e2);border-radius:3px;padding:1rem 1.1rem;margin:1rem 0;background:#fff}
+.sh-ctl{display:flex;flex-wrap:wrap;gap:.6rem 1.3rem;align-items:center;font-size:.8rem;margin-bottom:.7rem}
+.sh-ctl select{font:inherit;padding:.15rem .3rem}
+.sh-btn{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.8rem}
+.sh-btn button{font:inherit;font-size:.76rem;padding:.28rem .6rem;border:1px solid #c4c8ce;border-radius:3px;background:#f6f7f8;cursor:pointer}
+.sh-btn button:hover{background:#eceef0}
+.sh-row{display:flex;flex-wrap:wrap;gap:1rem;align-items:flex-start}
+#sh-m{flex:2 1 360px;width:100%;height:auto;max-width:560px}
+.sh-right{flex:1 1 220px} .sh-k{width:100%;font-size:.8rem;border-collapse:collapse} .sh-k td{padding:.28rem .2rem;border-bottom:1px solid #eceef0} .sh-k td:last-child{text-align:right}
+#sh-say{min-height:3.4em}</style>
+
+<main class="sheet" id="content">
+<div class="front">
+    <p class="eyebrow">Safety &#183; goals of modal depth two &#183; lossy communication &#183; ranked belief &#183; two robots &#183; ROS 2</p>
+    <h2>The shift handover</h2>
+    <h3>Abstract</h3>
+    <p class="hero-p">
+      Two robots hand over a shift in a hall with three pumps. The day robot
+      <span class="sh-d">d</span> has removed the relief valve of a standby pump;
+      at the end of its shift it stows the valve and leaves. The night robot
+      <span class="sh-n">n</span> then has to start a standby pump when the pump on
+      duty trips, pump A by the standing order. A pump started without its relief
+      valve releases.
+    </p>
+    <p class="hero-p">
+      The state of the valves cannot be observed from the start panel. n does not
+      know it, knows that it does not, and believes the valves fitted, since a
+      removed valve is ranked as an exception.
+    </p>
+    <p class="hero-p">
+      The handover is stated as an epistemic planning problem whose goal has
+      modal depth two: when d leaves, d knows that n knows the state. Four
+      formulations are compared on the same initial states: no communication; a
+      permit left in the rack of suspended work, which n's round may or may not
+      include; a face-to-face exchange with read-back over a link that loses
+      utterances; and an inspection of the valve by n on arrival.
+    </p>
+    <p class="hero-p">
+      The scenario follows the public inquiry into the Piper Alpha disaster, which
+      found that the handovers between phase 1 operators and maintenance lead hands
+      on the evening of 6 July 1988 &#8220;failed to include communication of the fact
+      that PSV 504 had been removed for overhaul and had not been
+      replaced&#8221;<sup class="cite"><a href="#ref-cullen">[1]</a></sup>.
+      Only the distribution of information is taken from the report; the
+      accident is not reconstructed.
+    </p>
+    <p class="note" style="margin-top:1.4rem">
+      63 runs were executed in Gazebo, and 63 ended as predicted by the analysis. With A's valve removed the pump released in 3 of 3 runs without communication and in 3 of 3 runs with a permit that was not
+        read. Under the handover 0 of 27 runs ended in a release, with an utterance lost in 18 of them, and \(d\) had received a read-back at its departure in 27.
+    </p>
+    <p class="note" style="margin-top:1rem">
+      Package <span class="mono-inline">shift_handover_demo</span>; policies
+      executed by <a href="https://github.com/ePlanSys/eplansys">eplansys</a>,
+      the problems grounded by plank, solved by Aletheia and executed under
+      policies written by hand, each validated by the planner's validator and
+      replayed through an independent product update. Nothing in plank,
+      Aletheia or ePlanSys was changed; the runs use the executor patch of
+      <a href="belief_revision.html">belief revision in a changing ward</a>.
+      Full account in <a href="shift_handover.pdf">The Shift Handover</a>
+      (PDF): the encoding, the propositions and their proofs, the batch and the
+      implementation notes.
+    </p>
+</div>
+
+<nav class="toc" aria-label="On this page">
+  <details open>
+    <summary>On this page</summary>
+    <ol>
+      <li><a href="#film"><span class="n">1</span><span>Film</span></a></li>
+      <li><a href="#principal-findings"><span class="n">2</span><span>Results</span></a></li>
+      <li><a href="#hall"><span class="n">3</span><span>Environment</span></a></li>
+      <li><a href="#model"><span class="n">4</span><span>Model</span></a></li>
+      <li><a href="#exchange"><span class="n">5</span><span>Message exchange</span></a></li>
+      <li><a href="#analysis"><span class="n">6</span><span>Formal analysis</span></a></li>
+      <li><a href="#domain"><span class="n">7</span><span>EPDDL encoding</span></a></li>
+      <li><a href="#batch"><span class="n">8</span><span>Evaluation</span></a></li>
+      <li><a href="#findings"><span class="n">9</span><span>Implementation</span></a></li>
+      <li><a href="#refs"><span class="n"></span><span>References</span></a></li>
+      <li><a href="#reproduction"><span class="n">10</span><span>Reproduction</span></a></li>
+    </ol>
+  </details>
+</nav>
+
+<div class="body">
+
+<section id="film">
+  <div class="container">
+    <p class="sec-label"><span class="n">1</span> Film</p>
+    <h3>Recorded runs</h3>
+    <figure class="demo-figure">
+      <video controls preload="metadata" playsinline width="100%" poster="media/thumbs/shift_handover_poster.jpg">
+        <source src="media/shift_handover.mp4" type="video/mp4">
+      </video>
+      <figcaption><b>Figure 1.</b> 
+        Four runs with the relief valve of pump A removed, under the same standing order. Act I: no communication; \(n\) starts pump A and the pump releases. Act II: \(d\) leaves a permit and the round of \(n\) does not include the safety office; the pump releases. Act III: \(n\) reads the permit and starts pump C, and \(K_d K_n\,\sigma\) fails at the departure of \(d\). Act IV: \(d\) tells \(n\) the state over a link that loses the first read-back, repeats the telling after its waiting time, and leaves after a received read-back. Above left, RViz with the laser returns of the robots and, over each standby pump, the knowledge of \(d\), the knowledge or belief of \(n\), and the knowledge of \(d\) about \(n\); above right, Gazebo; below, the formulas, the current action with its events, and the epistemic model updated with the events reported in the run. The playback rate is shown in the corner, and the image is held at the updates that are explained.
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- FINDINGS BAND -->
+<section class="pt-findings" id="principal-findings">
+  <div class="pt-findings-inner">
+    <p class="sec-label"><span class="n">2</span> Results</p>
+    <h3 class="pt-findings-title">Principal findings</h3>
+    <div class="pt-cards">
+      <a class="pt-card" href="#analysis">
+        <span class="pt-card-img"><img src="media/thumbs/shift_handover_card_permit.jpg" alt="The film as the night robot stands before the rack of suspended work and reads the permit" loading="lazy"></span>
+        <span class="pt-card-k">Departure</span>
+        <span class="pt-card-h">Invariance of knowledge after departure</span>
+        <span class="pt-card-p">Every event after the departure is unobserved by the departed robot. A permit can inform the night robot, but cannot achieve the goal of the handover. In the domain without an exchange Aletheia exhausts the search space from every initial state and reports that no plan exists.</span>
+        <span class="pt-card-go">See the analysis <span>&#8594;</span></span>
+      </a>
+      <a class="pt-card" href="#exchange">
+        <span class="pt-card-img"><img src="media/thumbs/shift_handover_card_exchange.jpg" alt="The film as the two robots stand face to face and the read-back has been lost" loading="lazy"></span>
+        <span class="pt-card-k">Communication</span>
+        <span class="pt-card-h">Sufficiency of one telling and one received read-back</span>
+        <span class="pt-card-p">Over a link that loses utterances the day robot cannot distinguish a lost read-back from a lost telling, and repeats the message. A received read-back establishes that the night robot knows the state. Common knowledge is not reached, and the goal does not require it.</span>
+        <span class="pt-card-go">See the exchange <span>&#8594;</span></span>
+      </a>
+      <a class="pt-card" href="#batch">
+        <span class="pt-card-img"><img src="media/thumbs/shift_handover_card_batch.jpg" alt="Gazebo as pump A, started without its relief valve, releases into the service alley" loading="lazy"></span>
+        <span class="pt-card-k">Evaluation</span>
+        <span class="pt-card-h">Releases by formulation in 63 runs</span>
+        <span class="pt-card-p">Silent 3 of 9, permit 3 of 18, handover 0 of 27, inspection 0 of 9. The inspection achieves safety without the handover, and does not give d knowledge of what n knows.</span>
+        <span class="pt-card-go">See the evaluation <span>&#8594;</span></span>
+      </a>
+    </div>
+  </div>
+</section>
+<section id="hall">
+  <div class="container">
+    <p class="sec-label"><span class="n">3</span> Environment</p>
+    <h3>Environment and task</h3>
+    <p>
+      The hall measures 16 by 10.4&#8202;m. Three pumps stand in a row, A, B and C. B is on duty and the other two are standby pumps; the standing order prescribes that A is started when B stops, or C if A is out of service. Each pump has its start panel on the south side and its relief valve on the north side, over a service alley, so that the pump occludes the valve from the panel. The control room, with the night robot's desk, is in the south-east corner. The safety office, with the rack for the permits of suspended work, is in the south-west corner.
+    </p>
+    <p>
+      At the end of the day \(d\) stands behind a pump with a relief valve on its tray, A's or C's, or with no valve removed. It stows the valve on the workshop bench and ends its shift; \(n\) enters by the opposite door. B trips at the same simulated instant in every run, after \(d\) has left, and \(n\) drives from its desk to the panel of a standby pump and starts it. If that pump has no relief valve, the plant plugin vents at the open line, stops the pump and switches on an alarm lamp. The release has no further effect in the simulation; it marks the start as incorrect.
+    </p>
+    <figure class="demo-figure">
+      <img src="media/shift-handover-floor.png" alt="The hall from above: three pumps in a row with their relief valves to the north, the bench in the north-west, the safety office with the rack in the south-west, the control room with the desk in the south-east, and the routes of the two robots under each formulation" style="width:100%;max-width:960px" loading="lazy">
+      <figcaption><b>Figure 2.</b> 
+        Floor plan with A's valve removed, and the routes of the two robots. The valve of a pump is visible to the laser from the service alley only: of 303 positions sampled on \(n\)'s routes to the desk, the rack and the start panels, none has a valve in line of sight.
+      </figcaption>
+    </figure>
+    <p>
+      The distribution of information follows the findings of a public inquiry. On the evening of 6 July 1988 one of two condensate injection pumps on the Piper Alpha platform tripped, and the night shift took steps to restart the other, which was shut down for maintenance. The night shift did not know that its pressure safety valve had been removed, and the blank flange fitted in its place was not leak-tight (Cullen<sup class="cite"><a href="#ref-cullen">[1]</a></sup>, §1.5). The report attributes the lack of awareness to failures of communication at the handover and in the permit to work system. Suspended permits were kept in the Safety Office and not in the Control Room, and were not reviewed when the lead production operators changed over (§11.4). The handovers &#8220;between phase 1 operators and maintenance lead hands on the evening of 6 July 1988 were materially deficient in that they failed to include communication of the fact that PSV 504 had been removed for overhaul and had not been replaced&#8221; (§11.13).
+    </p>
+    <p>
+      The demonstration takes from these paragraphs the distribution of information between the shifts and the location of the written record. The hall, the robots, the standing order and the times are its own, and no claim is made about the accident beyond the paragraphs cited.
+    </p>
+  </div>
+</section>
+
+<section id="model">
+  <div class="container">
+    <p class="sec-label"><span class="n">4</span> Model</p>
+    <h3>Epistemic-doxastic model</h3>
+    <p>
+      A world determines the state in which \(d\) leaves the hall, with A's valve removed, C's removed, or none, and whether \(n\)'s round includes the safety office, which gives six worlds. \(d\) knows the state and not the round; \(n\) knows its round and not the state. The three states are written \(\sigma_a\), \(\sigma_c\) and \(\sigma_0\), and \(\sigma\) denotes the actual one. \(K_r\,\varphi\) holds if \(\varphi\) holds in every world that robot \(r\) cannot distinguish from the actual one.
+    </p>
+    <p>
+      Since \(n\) has to act without knowledge of the state, the model also represents belief. Each world carries a rank after Spohn<sup class="cite"><a href="#ref-spohn">[7]</a></sup>, 0 if every valve is fitted and 1 if one is removed, and \(B_n\,\varphi\) holds if \(\varphi\) holds in the least ranked worlds that \(n\) considers possible<sup class="cite"><a href="#ref-bs">[8]</a></sup>. The ranking expresses that a removed valve is an exception. \(n\) starts the first pump of the standing order whose valve it believes to be fitted.
+    </p>
+    <p>
+      If \(d\) does not communicate, the observations of \(n\) are the same in the three states. \(n\) then considers all three possible and believes \(\sigma_0\). It knows that it does not know the state, by negative introspection, and it knows that \(d\) knew the state. The absence of a message carries no information, because under this formulation \(d\) is not known to send one whenever a valve is removed.
+    </p>
+    <p>
+      As long as both robots are in the hall, \(\sigma\) is <i>distributed</i> knowledge of the group \(\{d, n\}\)<sup class="cite"><a href="#ref-fhmv">[4]</a></sup>. After the departure the group in the hall is \(\{n\}\), and its distributed knowledge is the knowledge of \(n\). The function of the handover is to convert distributed knowledge into knowledge of \(n\) before \(d\) leaves.
+    </p>
+    <h3 style="margin-top:2rem">Formulations</h3>
+    <div class="tbl"><table class="data l2 l3 l4"><caption><span><b>Table 1.</b> Formulations</span></caption>
+      <thead><tr><th class="br-l">formulation</th><th class="br-l">actions of \(d\) at the end of its shift</th><th class="br-l">actions of \(n\)</th><th class="br-l">goal</th></tr></thead>
+      <tbody>
+        <tr><td class="br-l">silent</td><td class="br-l">stows the valve and leaves</td><td class="br-l">round, ending at the desk</td><td class="br-l">\(d\) gone, a pump started</td></tr>
+        <tr><td class="br-l">permit</td><td class="br-l">also places a permit in the rack of suspended work</td><td class="br-l">round; reads the rack if the round includes the office</td><td class="br-l">a permit written, \(d\) gone, a pump started</td></tr>
+        <tr><td class="br-l">handover</td><td class="br-l">meets \(n\), tells it the state, and leaves after a received read-back</td><td class="br-l">meets \(d\) and reads back the message it has received</td><td class="br-l">\(K_d K_n\,\sigma\), \(d\) gone, a pump started, no release</td></tr>
+        <tr><td class="br-l">inspection</td><td class="br-l">as in the silent formulation</td><td class="br-l">inspects A's valve from the alley on arrival</td><td class="br-l">\(d\) gone, a pump started, no release</td></tr>
+      </tbody>
+    </table></div>
+    <p>
+      Under the permit formulation it is known to \(n\) that \(d\) places a permit for every removed valve, so an empty rack is as informative as a permit. The inspection requires no communication: it is carried out on arrival at every shift, whether or not a valve is removed.
+    </p>
+  </div>
+</section>
+
+<section id="exchange">
+  <div class="container">
+    <p class="sec-label"><span class="n">5</span> Communication</p>
+    <h3>Message exchange over a lossy link</h3>
+    <p>
+      At the meeting place the robots stand 1.2&#8202;m apart, within range of a short link that may lose an utterance. The sender is not notified of a loss. In the runs the link loses at most one utterance; the bound is a property of the link that neither robot knows, and both consider a loss possible at every utterance.
+    </p>
+    <p>
+      The action <i>tell</i> has one event for each state and one for the loss. \(n\) distinguishes all of them; \(d\) knows which state it has sent, and does not distinguish its arrival from its loss. In the action <i>answer</i>, \(n\) reads back the message it has received, if any. \(d\) receives the read-back or receives nothing, and in the second case does not distinguish a lost read-back from the absence of one. \(n\) knows whether it has answered, and does not know whether the answer was received.
+    </p>
+    <figure class="demo-figure">
+      <img src="media/shift-handover-kripke_exchange.svg" alt="Four epistemic models of the exchange. First three worlds in one cell of n; after a telling, a row in which it arrived, where n has one world per state, and a row in which it was lost; after a read-back, a third row; the cell of d holds one row if the read-back was received and two if it was not" style="width:100%;max-width:1000px" loading="lazy">
+      <figcaption><b>Figure 3.</b> 
+        Epistemic models of the exchange with A's valve removed. Columns are the states of the hall, rows the possible courses of the utterances. Solid outlines are the cells of \(d\), dashed ones those of \(n\); the actual world has a double frame, and the shaded worlds have rank 0. The models are the product updates of the grounded task, up to bisimulation.
+      </figcaption>
+    </figure>
+    <p>
+      After a telling that arrives (b) \(n\) knows the state and \(d\) does not know that it does: \(d\) considers the lower row possible, in which \(n\) cannot distinguish the three states. After a received read-back (c) the cell of \(d\) is a single world, in which \(n\) knows the state. After a lost read-back (d) \(d\) still considers the lower row possible, and the policy repeats the telling.
+    </p>
+    <p>
+      In (c) the cell of \(n\) contains two worlds, one in which the read-back was received and one in which it was not, so \(K_n K_d K_n\,\sigma\) fails. A further acknowledgement would establish it and leave the next level open; the sequence has no last step<sup class="cite"><a href="#ref-hm">[3]</a></sup>. The goal is stated at the second level because the departure is an action of \(d\) and must be conditioned on the knowledge of \(d\).
+    </p>
+
+    <h3 style="margin-top:2rem">Interactive model of the exchange</h3>
+    <p>
+      The panel computes the epistemic model of an exchange over a link that may
+      lose any utterance. Each button executes one utterance with a given
+      outcome. The rows are the courses of the exchange that at least one robot
+      considers possible. Solid outlines are the cells of d and dashed ones those
+      of n; the shaded worlds have rank 0.
+    </p>
+    <div class="sh-w" id="sh-w">
+      <div class="sh-ctl">
+        <label>State of the hall <select id="sh-s"><option value="0">A's valve off</option><option value="1">C's valve off</option><option value="2">no valve off</option></select></label>
+        <label><input type="checkbox" id="sh-rule"> d is known to leave only when it knows that n knows</label>
+      </div>
+      <div class="sh-btn">
+        <button type="button" data-a="ta">d tells: arrives</button><button type="button" data-a="tl">d tells: lost</button>
+        <button type="button" data-a="ah">n reads back: received</button><button type="button" data-a="al">n reads back: lost</button>
+        <button type="button" data-a="go">d leaves</button><button type="button" data-a="st">B trips, n starts a pump</button><button type="button" data-a="re">Reset</button>
+      </div>
+      <div class="sh-row">
+        <svg id="sh-m" viewBox="0 0 470 300" role="img" aria-label="The worlds the robots hold possible, with the cells of d and of n"></svg>
+        <div class="sh-right"><div class="tbl"><table class="sh-k"><caption><span><b>Table 2.</b> Interactive model of the exchange</span></caption><tbody id="sh-k"></tbody></table></div><p id="sh-say" class="note" aria-live="polite"></p></div>
+      </div>
+    </div>
+    <script>
+    (function () {
+      var $ = function (i) { return document.getElementById(i); }, NS = 'http://www.w3.org/2000/svg';
+      var STATES = ['A off', 'C off', 'none off'], ROWS = ['no telling has arrived', 'arrived, not read back', 'read back, not received', 'read back and received'];
+      var set, real, gone, ruled, started, log;
+      function begin() { set = [0]; real = 0; gone = ruled = false; started = null; log = 'The robots have met. No utterance has been made.'; }
+      function image(f) { var o = {}; set.forEach(function (c) { f(c).forEach(function (x) { o[x] = 1; }); }); set = Object.keys(o).map(Number).sort(); }
+      function act(a) {
+        if (a === 're') { begin(); }
+        else if (started) { return; }
+        else if (a === 'go') {
+          if (gone) return;
+          if ($('sh-rule').checked && real !== 3) { log = 'Under the rule d does not leave: it does not know that n knows the state.'; return; }
+          gone = true; ruled = $('sh-rule').checked; if (ruled) set = [3];
+          log = 'd has left. Its knowledge is unchanged by any later event.';
+        } else if (a === 'st') {
+          if (!gone) { log = 'B trips only after d has left.'; return; }
+          var s = +$('sh-s').value, p = real > 0 && s === 0 ? 'C' : 'A'; started = [p, s === 0 && p === 'A'];
+          log = 'n ' + (real > 0 ? 'knows the state' : 'believes the valves fitted') + ' and starts pump ' + p + '. ' + (started[1] ? 'The pump releases, and n learns the state from the event.' : 'The pump delivers.' + (real > 0 ? '' : ' n learns from the event that the valve of A is fitted, and does not know whether that of C is removed.')) + ' The cells of d are those of its departure.';
+        } else if (gone) { log = 'd has left the hall and receives no further utterance.'; }
+        else if (a === 'ta' || a === 'tl') {
+          image(function (c) { return c === 0 ? [0, 1] : [c]; }); if (a === 'ta' && real === 0) real = 1;
+          log = a === 'ta' ? 'The telling arrives. d does not distinguish this from a loss.' : 'The telling is lost. d does not distinguish this from an arrival.';
+        } else {
+          if (real === 0) { image(function (c) { return c === 0 ? [0] : c === 3 ? [3] : [2, 3]; }); log = 'n has received no message and has nothing to read back. d receives nothing.'; }
+          else { image(function (c) { return c === 0 ? [0] : c === 3 ? [3] : [2, 3]; }); if (a === 'ah') real = 3; else if (real === 1) real = 2; log = a === 'ah' ? 'd receives the read-back. n does not know that it was received.' : 'The read-back is lost. d does not distinguish this from the absence of an answer.'; }
+        }
+      }
+      function el(p, n, a, t) { var e = document.createElementNS(NS, n); for (var k in a) e.setAttribute(k, a[k]); if (t !== undefined) e.textContent = t; p.appendChild(e); return e; }
+      function draw() {
+        var g = $('sh-m'), s = +$('sh-s').value, X0 = 172, DX = 100, DY = 76, Y0 = 34; g.innerHTML = '';
+        var rows = set.slice().sort(function (a, b) { return b - a; }), at = {}; rows.forEach(function (c, j) { at[c] = Y0 + j * DY; });
+        rows.forEach(function (c) {
+          el(g, 'text', {x: 122, y: at[c] + 4, 'text-anchor': 'end', 'font-size': 10.5, fill: '#5c6570'}, ROWS[c]);
+          for (var i = 0; i < 3; i++) {
+            el(g, 'rect', {x: X0 + i * DX - 34, y: at[c] - 13, width: 68, height: 26, rx: 4, fill: i === 2 ? '#dfe2e6' : '#fff', stroke: '#1a1e24', 'stroke-width': 1.1});
+            if (i === s && c === real) el(g, 'rect', {x: X0 + i * DX - 31, y: at[c] - 10, width: 62, height: 20, rx: 3, fill: 'none', stroke: '#1a1e24', 'stroke-width': 1.1});
+            el(g, 'text', {x: X0 + i * DX, y: at[c] + 4, 'text-anchor': 'middle', 'font-size': 11, fill: '#1a1e24'}, STATES[i]);
+          }
+        });
+        function hull(cs, i0, i1, pad, col, dash) {
+          var ys = cs.map(function (c) { return at[c]; }), a = Math.min.apply(null, ys), b = Math.max.apply(null, ys);
+          el(g, 'rect', {x: X0 + i0 * DX - 34 - pad, y: a - 13 - pad, width: (i1 - i0) * DX + 68 + 2 * pad, height: b - a + 26 + 2 * pad, rx: 8, fill: 'none', stroke: col, 'stroke-width': 1.7, 'stroke-dasharray': dash});
+        }
+        var has = function (c) { return set.indexOf(c) >= 0; }, silent = set.filter(function (c) { return c !== 3; });
+        for (var i = 0; i < 3; i++) {
+          if (has(3)) hull([3], i, i, 11, '#1a60dc', 'none');
+          if (silent.length) hull(silent, i, i, 11, '#1a60dc', 'none');
+          if (has(1)) hull([1], i, i, 6, '#c77a06', '5 3');
+          var p = [2, 3].filter(has); if (p.length) hull(p, i, i, 6, '#c77a06', '5 3');
+        }
+        if (has(0) && started && real === 0) { hull([0], 0, 0, 6, '#c77a06', '5 3'); hull([0], 1, 2, 6, '#c77a06', '5 3'); }
+        else if (has(0)) hull([0], 0, 2, 6, '#c77a06', '5 3');
+        var kn = real > 0 || !!(started && started[1]), kdkn = real === 3, kk = ruled;
+        $('sh-k').innerHTML = [['n knows the state', kn], ['d knows that n knows', kdkn], ['n knows that d knows that n knows', kk], ['the state is common knowledge', kk]].map(function (r) {
+          return '<tr><td>' + r[0] + '</td><td class="' + (r[1] ? 'br-yes' : 'br-no') + '">' + (r[1] ? 'yes' : 'no') + '</td></tr>'; }).join('');
+        $('sh-say').textContent = log;
+      }
+      Array.prototype.forEach.call(document.querySelectorAll('#sh-w button'), function (b) { b.onclick = function () { act(b.getAttribute('data-a')); draw(); }; });
+      $('sh-s').onchange = $('sh-rule').onchange = function () { begin(); draw(); };
+      begin(); draw();
+    })();
+    </script>
+
+  </div>
+</section>
+
+<section id="analysis">
+  <div class="container">
+    <p class="sec-label"><span class="n">6</span> Analysis</p>
+    <h3>Formal analysis</h3>
+    <p>
+      The domain is interpreted in the action semantics of Baltag, Moss and Solecki<sup class="cite"><a href="#ref-bms">[5]</a><a href="#ref-del">[6]</a></sup>. An action is a set of events with preconditions, effects and an indistinguishability relation for each robot, and its execution is the product of the epistemic model with the event model. A robot that has left the hall is oblivious of every later event: it considers only the event nil possible, which has no precondition and no effect. We write \(\mathit{Kw}_n\,\sigma = K_n\,\sigma_a \vee K_n\,\sigma_c \vee K_n\,\sigma_0\). Since \(d\) knows the state, \(K_d\,\mathit{Kw}_n\,\sigma\) and \(K_d K_n\,\sigma\) are equivalent at the actual world.
+    </p>
+    <div class="br-prop"><b>Proposition 1 (silent departure).</b> Under the silent formulation, \(K_d\,\neg\mathit{Kw}_n\,\sigma\) and \(K_d B_n\,\sigma_0\) hold when \(d\) leaves. If a valve is removed, \(d\) knows at its departure that a belief of \(n\) is false.</div>
+    <div class="br-prop"><b>Proposition 2 (invariance after departure).</b> Let \(w\) be a world of the model in which \(d\) has just left, and \(w'\) a world obtained from \(w\) by later actions of \(n\) and of the plant. For every formula \(\varphi\), \(K_d\,\varphi\) holds at \(w'\) if and only if it holds at \(w\).</div>
+    <p>
+      Although the planning problem states \(K_d K_n\,\sigma\) as a condition on the final model, by Proposition 2 it is a condition on the model at the departure of \(d\).
+    </p>
+    <div class="br-prop"><b>Proposition 3 (insufficiency of a permit).</b> In the domain without the exchange no plan achieves \(K_d K_n\,\sigma\) from any of the initial states, including those in which \(n\) reads the permit.</div>
+    <p>
+      In the domain \(n\) makes its round after the departure of \(d\). The result does not depend on this order. If the round took place earlier and unobserved by \(d\), \(d\) would still consider a round possible that does not include the office, after which \(n\) has not read the rack.
+    </p>
+    <figure class="demo-figure">
+      <img src="media/shift-handover-kripke_permit.svg" alt="Left, six worlds in two rows, with and without the safety office in n's round, d's cells being the columns and n's cells the rows. Right, after the round, n's cells in the first row are single worlds, and those in the second row are unchanged" style="width:100%;max-width:1000px" loading="lazy">
+      <figcaption><b>Figure 4.</b> 
+        Epistemic models of the permit formulation with A's valve removed and a round of \(n\) that includes the safety office. After the round \(n\) knows the state in the upper row. The cells of \(d\) remain those of the left model, and contain the lower row, in which \(n\) has not read the rack.
+      </figcaption>
+    </figure>
+    <div class="br-prop"><b>Proposition 4 (telling and read-back).</b> Let the robots have met. (i) After a telling that arrives, and before \(d\) has received a read-back, \(K_n\,\sigma\) holds and \(K_d K_n\,\sigma\) does not. (ii) After a read-back that \(d\) receives, \(K_d K_n\,\sigma\) holds. (iii) Before \(d\) has received a read-back, \(K_d K_n\,\sigma\) fails for every sequence of utterances. Two utterances are therefore necessary, and sufficient if none is lost; if the link loses at most one, four suffice.</div>
+    <div class="br-prop"><b>Proposition 5 (common knowledge).</b> When \(d\) has received a read-back, \(K_n K_d K_n\,\sigma\) fails, and the state is not common knowledge. If \(d\) is known to leave only when \(K_d K_n\,\sigma\) holds, the state is common knowledge after the departure.</div>
+    <p>
+      The second part concerns a rule of operation. If the rule that forbids a departure before the read-back is itself known, the departure serves as an acknowledgement and requires no further utterance. The runs do not rely on this: the departure in the domain has no epistemic precondition, and the policy of \(d\) is not assumed to be known to \(n\). The nine courses of the handover were replayed under both assumptions through the product update. The state is common knowledge after the departure in none of them in the domain as given, and in all nine under the rule.
+    </p>
+    <div class="br-prop"><b>Proposition 6 (characterisation of releases).</b> Under the standing order and the belief guard, the pump that \(n\) starts releases if and only if A's valve is removed and \(n\) has not been told the state, has not read the rack and has not inspected A's valve.</div>
+    <p>
+      The outcome of a run is therefore weak evidence of a correct handover. Without communication the started pump delivers in two of the three states, since the first pump of the standing order happens to have its valve. The following figure compares the 21 cases.
+    </p>
+    <figure class="demo-figure">
+      <img src="media/shift-handover-cases.png" alt="A table of the 21 cases under the four formulations, with three knowledge conditions, the pump started and the outcome. Two cases release: silent with A off, and permit with A off and not read. The second condition, that d knows that n knows, holds in the nine cases of the handover and in no other case" style="width:100%;max-width:1180px" loading="lazy">
+      <figcaption><b>Figure 5.</b> 
+        The 21 cases. The first two columns are evaluated when \(d\) leaves. The third states whether \(n\) knows, at the start, that the pump \(p\) it starts has its valve. Outcomes are planned times from the trip of B to delivery.
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="domain">
+  <div class="container">
+    <p class="sec-label"><span class="n">7</span> Domain</p>
+    <h3>EPDDL encoding and planning</h3>
+    <p>
+      The domain has 13 actions and grounds, for the two robots, to 26 ground actions over 25 atoms<sup class="cite"><a href="#ref-plank">[11]</a></sup>. The six worlds are given explicitly, and the two that \(d\) cannot distinguish are designated, so that a plan has to be correct for both rounds of \(n\). The telling is a single action for the three states. With one action for each state, \(n\) would learn the state from the identity of the action, including when the utterance is lost.
+    </p>
+    <pre class="code">(:event e-tell-a
+  :parameters (?d ?n - agent)
+  :precondition (and (day ?d) (night ?n) (met ?d) (met ?n) (not (gone ?d))
+      (or ([?d] (off-a)) ([?d] (off-c)) ([?d] (and (not (off-a)) (not (off-c))))) (off-a))
+  :effects (taken)
+)
+
+(:event e-tell-lost
+  :parameters (?d ?n - agent)
+  :precondition (and (day ?d) (night ?n) (met ?d) (met ?n) (not (gone ?d))
+      (or ([?d] (off-a)) ([?d] (off-c)) ([?d] (and (not (off-a)) (not (off-c))))) (not (spent)))
+  :effects (spent)
+)
+
+(:action tell
+  :parameters (?d ?n - agent | (/= ?d ?n))
+  :action-type (lossy-telling (e-tell-a ?d ?n) (e-tell-c ?d ?n) (e-tell-none ?d ?n) (e-tell-lost ?d ?n)
+                               (e-tell-maybe-lost ?d ?n))
+  :observability-conditions (:and (?n Hearer) (?d Speaker))
+)
+
+(:event e-start-a-runs
+  :parameters (?n - agent)
+  :precondition (and (night ?n) (in ?n) (tripped) (not (started)) (not (off-a))
+                    (or (and (not ([?n] (not (rank0)))) ([?n] (imply (rank0) (not (off-a)))))
+                        (and ([?n] (not (rank0))) ([?n] (not (off-a))))))
+  :effects (started)
+)</pre>
+    <p>
+      The bound on the losses is encoded so that neither robot can use it. The atom <span class="mono-inline">spent</span> records that the link has lost its one utterance, and the designated event of loss has the negation of <span class="mono-inline">spent</span> as its precondition. A second event of loss has no such precondition and is not designated: it never occurs, and no robot distinguishes it from the first. A robot that has already missed one utterance therefore still considers a further loss possible.
+    </p>
+    <p>
+      Aletheia solves the four formulations from the three states, twelve problems, each in under 3&#8202;s, and its validator accepts the solutions. For the handover with A's valve removed it returns a policy of depth 10 after 15,751 expansions. Three further problems state the goal of the handover in a domain without the meeting, the telling and the read-back, in which a permit is the only means of communication. Aletheia exhausts the search space of each in 0.2&#8202;s or less and reports that no solution exists, in agreement with Proposition 3.
+    </p>
+    <p>
+      The problems are instances of epistemic planning in the sense of Bolander and Andersen<sup class="cite"><a href="#ref-ba">[9]</a></sup>. The policies that are executed are not those of the planner. A solution may branch on every event that is distinguishable to an external observer of the plan, and the one that Aletheia returns for the handover repeats the telling directly after a lost telling, and the read-back directly after a lost read-back. Neither robot observes these losses, so no robot can take these branches. The joint policies executed are therefore written by hand in <span class="mono-inline">tools/shift.py</span>, and that of the handover has depth 11. The part of \(d\) depends only on the state, which it knows, and on the read-backs it has received; the part of \(n\) depends only on what it has read, received or observed. The solver plugin validates each policy against the grounded task before ePlanSys<sup class="cite"><a href="#ref-ps2">[10]</a></sup> executes it.
+    </p>
+    <p>
+      All twelve policies were also replayed through the product update of this repository, which was written independently of the planner. At each of their 141 nodes the knowledge of the robots, and their knowledge of each other, was compared with a computation over runs, in which a robot knows what holds in every course of events with the same local history. No differences were found. The same check establishes that the policies are uniform: over the three states and all losses, each robot takes the same action wherever its local history is the same.
+    </p>
+    <p>
+      Every action after the departure is private to the robots in the hall, so the relation of \(d\) is no longer reflexive once it has left: the worlds it considers possible describe the hall at its departure, and do not include the actual world, in which a pump has since been started. For this reason the domain is declared with general frames.
+    </p>
+  </div>
+</section>
+
+<section id="batch">
+  <div class="container">
+    <p class="sec-label"><span class="n">8</span> Evaluation</p>
+    <h3>Experimental evaluation</h3>
+    <p>
+      Every case that is relevant to a formulation was run three times: the three states of the hall; under the permit formulation, with and without the safety office in \(n\)'s round; under the handover, without loss, with the first telling lost and with the first read-back lost. This gives 21 cases and 63 runs. The repetitions differ in the starting poses, which are perturbed by up to 3&#8202;cm and 3 degrees.
+    </p>
+    <p>
+      A run that ends without an outcome is repeated once; no run had to be repeated.
+    </p>
+    <p>
+      The state of the hall is a parameter of the action nodes of \(d\), of the sending end of the link, of the planner and of the grounded task, whose designated worlds are those of the actual state. The nodes of \(n\) receive it from none of them. The policy that is executed is therefore the one for the actual state, and the uniformity established in the section <a href="#domain">EPDDL encoding and planning</a> is what guarantees that the choice of \(n\) is a function of its own observations.
+    </p>
+    <div class="tbl"><table class="data"><caption><span><b>Table 3.</b> Experimental evaluation</span></caption>
+      <thead><tr><th class="br-l">formulation</th><th>completed</th><th>read-back received</th><th>\(n\) informed</th><th>releases</th><th>time to flow, s</th><th>planned, s</th><th>\(d\) departs, s</th><th>\(n\) at desk, s</th><th>utterances</th></tr></thead>
+      <tbody>
+        <tr><td class="br-l">silent</td><td>9 of 9</td><td>0 of 9</td><td>0 of 9</td><td>3 of 9</td><td>35.9</td><td>36.6</td><td>35</td><td>88</td><td>0.0</td></tr>
+        <tr><td class="br-l">permit</td><td>18 of 18</td><td>0 of 18</td><td>9 of 18</td><td>3 of 18</td><td>41.0</td><td>42.4</td><td>75</td><td>194</td><td>0.0</td></tr>
+        <tr><td class="br-l">handover</td><td>27 of 27</td><td>27 of 27</td><td>27 of 27</td><td>0 of 27</td><td>44.4</td><td>46.2</td><td>120</td><td>198</td><td>3.0</td></tr>
+        <tr><td class="br-l">inspection</td><td>9 of 9</td><td>0 of 9</td><td>9 of 9</td><td>0 of 9</td><td>44.3</td><td>46.2</td><td>35</td><td>143</td><td>0.0</td></tr>
+      </tbody>
+    </table></div>
+    <p>
+      In 63 of the 63 completed runs the pump started and the outcome are those predicted by Proposition 6. The pump released in 3 of 3 runs of the silent formulation with A's valve removed, and in 3 of 3 runs of the permit formulation with A's valve removed and a round that did not include the office. Under the handover \(d\) had received a read-back at its departure in 27 of 27 runs, and no pump released. At the end of each run the epistemic state maintained by the executor was queried for \(\mathit{Kw}_n\,\sigma\), \(K_d\,\mathit{Kw}_n\,\sigma\) and \(K_n K_d\,\mathit{Kw}_n\,\sigma\); the answers agreed with the computation over runs in 63 of 63 runs.
+    </p>
+    <p>
+      The sequence of utterances was the planned one in 63 runs. After a lost telling and after a lost read-back \(d\) receives nothing within its waiting time of 4&#8202;s and repeats the telling: 3 utterances were made in the first case and 4 in the second, against 2 without loss.
+    </p>
+    <figure class="demo-figure">
+      <img src="media/shift-handover-flow.png" alt="Seconds from the trip to delivery for each run, by formulation and case, with the planned times. Crosses mark releases, which occur under the silent formulation with A off and under the permit with A off and not read" style="width:100%;max-width:960px" loading="lazy">
+      <figcaption><b>Figure 6.</b> 
+        Time from the trip of B to delivery for each run. A, C and 0 denote the removed valve; <i>read</i> and <i>not</i> state whether \(n\)'s round included the rack, <i>tell</i> and <i>ans.</i> which utterance was lost. Crosses are releases, for which no time to flow is defined.
+      </figcaption>
+    </figure>
+    <p>
+      The handover has a cost for both robots. \(d\) departs 85&#8202;s later than under the silent formulation, and \(n\) reaches its desk 111&#8202;s later. The delays consist of the drive to the meeting place, the wait of \(n\) for \(d\) and the exchange; the loss of one utterance adds 11&#8202;s to the departure. The delay of \(n\) does not appear in the time to flow, because B trips at a fixed instant, 330&#8202;s, by which \(n\) has reached its desk in every run; a trip during the handover would be answered later. After the trip pump A delivers within 36&#8202;s on average and pump C within 62&#8202;s.
+    </p>
+    <p>
+      The inspection takes place on arrival, before \(n\) goes to its desk, which is its strongest form here: an inspection after the trip would add the drive into the alley to the time without a pump. It avoids every release, requires no action of \(d\), and its times to flow, 36&#8202;s for A and 62&#8202;s for C, differ from those of the handover by 0.2&#8202;s and 0.1&#8202;s. In time to flow it therefore costs nothing. Its cost is the drive behind the pumps, after which \(n\) reaches its desk 56&#8202;s later than under the silent formulation, but 56&#8202;s earlier than under the handover. It is incurred at every change of shift, whether or not a valve is removed. \(d\) leaves without \(K_d K_n\,\sigma\) in all of its runs.
+    </p>
+    <p>
+      If the only requirement is that no pump releases, the inspection is thus sufficient in this hall and cheaper than the handover. The handover is required by the goal on the knowledge of \(d\), and by facts that the incoming robot cannot observe at an acceptable cost. The permit delays the departure of \(d\) by 40&#8202;s, and its effect depends on the round of \(n\).
+    </p>
+    <figure class="demo-figure">
+      <img src="media/shift-handover-course.png" alt="Six runs with A's valve off as bars of actions over time, two rows for each run, d above and n below. Triangles mark when n knows the state and when d knows that n knows. Two of the six end in a release" style="width:100%;max-width:1080px" loading="lazy">
+      <figcaption><b>Figure 7.</b> 
+        Actions over time in one run of each kind with A's valve removed. The triangles mark the times from which \(K_n\,\sigma\) and \(K_d K_n\,\sigma\) hold. Under the permit formulation the first is reached after the departure of \(d\) and the second is not reached.
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="findings">
+  <div class="container">
+    <p class="sec-label"><span class="n">9</span> Implementation</p>
+    <h3>Implementation notes</h3>
+    <p>
+      <i>Encoding of the telling.</i> \(n\) observes which action is executed, including when the utterance is lost. With one telling action for each state the identity of the action would reveal the state to \(n\), and one utterance would achieve the goal. The telling is therefore a single action whose events are the states, and the robots execute the same script in the three states, with a different message.
+    </p>
+    <p>
+      <i>Observability of a loss.</i> The node of the link determines whether an utterance is lost, and the executor needs the event to update the epistemic state. \(d\) must not react to a loss that it cannot observe. The absence of a read-back is therefore reported only when the waiting time of \(d\) has elapsed, and in the same way for a read-back that was lost and for one that was not made. A telling that is lost and one that arrives take the same time and are followed by the same action.
+    </p>
+    <p>
+      <i>Line of sight.</i> In the model \(n\) learns the state only from a permit, an utterance or an inspection from the alley. Each valve stands between two low screens, and the floor check casts the laser from 303 distinct positions along the routes of \(n\). None of them has a valve in line of sight; without the screens there would be three.
+    </p>
+    <p>
+      <i>Object names.</i> ROS parameter files are YAML, in which an unquoted n is the Boolean false. The robots are therefore named <span class="mono-inline">robot_d</span> and <span class="mono-inline">robot_n</span> in the executor's vocabulary, and the mapping from the epistemic actions translates the names.
+    </p>
+    <p>
+      <i>Concurrent dispatch.</i> Under all formulations except the handover, \(n\) enters by the east door while \(d\) leaves by the west door. The executor is configured to dispatch independent consecutive actions of the policy together; the order of all other actions is that of the policy.
+    </p>
+    <h3 style="margin-top:2rem">Limitations</h3>
+    <p>
+      The state of the hall has three values and is known to one robot, and both robots know which question is open. A handover in practice concerns many facts, and their relevance may be unknown to the outgoing party. The selection of the content of the message is not modelled.
+    </p>
+    <p>
+      No tag is attached to the start panel. A tag that \(d\) fixes to the panel of the pump under maintenance would be read at every start, and could prevent the release without any exchange; the inquiry notes that the written procedure on the platform set out no system of tagging and locking-off of isolation valves (Cullen<sup class="cite"><a href="#ref-cullen">[1]</a></sup>, §11.12). It would inform \(n\) at the start and not before, so that \(K_d K_n\,\sigma\) would still fail at the departure of \(d\), by the argument of Proposition 3. As with the inspection, a tag is a sufficient measure against the release and does not achieve the goal of the handover.
+    </p>
+    <p>
+      The belief of \(n\) is an assumption of the model. If the three states had the same rank, \(n\) would hold no belief about A's valve and the guard would prevent it from starting any pump before an inspection. The silent formulation fails because of the ranking, which represents the rarity of removed valves in ordinary operation.
+    </p>
+    <p>
+      \(n\) has no action to request the state, although it knows that it does not know it. A robot that asked at every change of shift would obtain the information from its own side while \(d\) is present. After the departure a request cannot be answered.
+    </p>
+    <p>
+      The operator \(K_d\) describes knowledge at the present time. If \(d\) knew that the round of \(n\) includes the rack, it could predict that \(n\) will read the permit, and \(K_d K_n\,\sigma\) would still fail at the departure. A temporal logic would distinguish the two conditions. As long as \(d\) does not know the round, the result on the permit holds under both.
+    </p>
+    <p>
+      The link loses at most one utterance. Without the bound the length of the exchange is unbounded, and an offline policy of finite depth cannot cover every course. The trip occurs at the same instant in every run, after both robots have completed their actions at the change of shift. The release is a visual effect with a stopped pump and an alarm lamp; its physical consequences are not simulated.
+    </p>
+  </div>
+</section>
+
+<section id="refs">
+  <div class="container">
+    <p class="sec-label">References</p>
+    <ol class="ref-list">
+      <li id="ref-cullen">The Hon. Lord Cullen. <i>The Public Inquiry into the Piper Alpha Disaster</i>. HMSO, Cm 1310, November 1990. <a href="https://www.hse.gov.uk/offshore/piper-alpha-disaster-public-inquiry.htm">Scan published by the Health and Safety Executive</a>.</li>
+      <li id="ref-hse">Health and Safety Executive. Human factors: shift handover. <a href="https://www.hse.gov.uk/humanfactors/topics/shift-handover.htm">hse.gov.uk</a>.</li>
+      <li id="ref-hm">J. Y. Halpern and Y. Moses. Knowledge and common knowledge in a distributed environment. <i>Journal of the ACM</i> 37(3):549-587, 1990.</li>
+      <li id="ref-fhmv">R. Fagin, J. Y. Halpern, Y. Moses and M. Y. Vardi. <i>Reasoning about Knowledge</i>. MIT Press, 1995.</li>
+      <li id="ref-bms">A. Baltag, L. S. Moss and S. Solecki. The logic of public announcements, common knowledge, and private suspicions. In <i>TARK</i>, 43-56, 1998.</li>
+      <li id="ref-del">H. van Ditmarsch, W. van der Hoek and B. Kooi. <i>Dynamic Epistemic Logic</i>. Springer, 2007.</li>
+      <li id="ref-spohn">W. Spohn. Ordinal conditional functions: a dynamic theory of epistemic states. In W. L. Harper and B. Skyrms (eds.), <i>Causation in Decision, Belief Change, and Statistics</i>, vol. II, 105-134. Kluwer, 1988.</li>
+      <li id="ref-bs">A. Baltag and S. Smets. A qualitative theory of dynamic interactive belief revision. In <i>Logic and the Foundations of Game and Decision Theory (LOFT 7)</i>, 11-58. Amsterdam University Press, 2008.</li>
+      <li id="ref-ba">T. Bolander and M. B. Andersen. Epistemic planning for single- and multi-agent systems. <i>Journal of Applied Non-Classical Logics</i> 21(1):9-34, 2011.</li>
+      <li id="ref-ps2">F. Martín, J. Ginés, F. J. Rodríguez-Lera and V. Matellán. PlanSys2: a planning system framework for ROS2. In <i>IROS</i>, 9742-9749, 2021.</li>
+      <li id="ref-plank">plank: a grounder for EPDDL. <a href="https://github.com/a-burigana/plank">github.com/a-burigana/plank</a>.</li>
+    </ol>
+  </div>
+</section>
+
+<section id="reproduction">
+  <div class="container">
+    <p class="sec-label"><span class="n">10</span> Reproduction</p>
+    <h3>Commands</h3>
+    <pre class="code">bash tools/validate.sh                                    <span class="c"># floor, policies, and Aletheia on the fifteen problems</span>
+python3 tools/shift.py                                    <span class="c"># the 21 cases: knowledge, pump started, planned times</span>
+python3 tools/plan.py --state a --formulation handover --show
+bash tools/run_one.sh a handover no answer 1 RUN 1        <span class="c"># state, formulation, office, loss, seed, output, lane</span>
+bash tools/batch.sh BATCH 7
+python3 tools/analyse.py BATCH                            <span class="c"># runs.csv and analysis.json</span></pre>
+  </div>
+</section>
+
+</div>
+</main>
+
+<footer>
+  <div class="container">
+    <div class="ftr">
+      <div class="ftr-h">
+        <p class="ftr-t">The Epistemic Robotics Project</p>
+        <span class="ftr-r">safety &#183; second-order knowledge goals &#183; lossy communication</span>
+        <span class="ftr-s"><a href="https://github.com/ePlanSys/eplansys-rmf">eplansys-rmf</a> &#183; <a href="https://github.com/ePlanSys/eplansys">ePlanSys</a></span>
+      </div>
+      <nav aria-label="Pages">
+        <h2>Pages</h2>
+        <ul>
+          <li><a href="index.html">Overview</a></li>
+          <li><a href="domain_catalogue.html">Domains</a></li>
+          <li><a href="demos.html">Demonstrations</a></li>
+          <li><a href="execution.html">Execution</a></li>
+          <li><a href="next_phases.html">Next phases</a></li>
+        </ul>
+      </nav>
+      <nav aria-label="Newest demonstrations">
+        <h2>Newest demonstrations</h2>
+        <ul>
+          <li><a href="shift_handover.html">The shift handover</a></li>
+          <li><a href="open_secret.html">A secret told in the open</a></li>
+          <li><a href="faulty_sensor.html">A faulty sensor in the fleet</a></li>
+        </ul>
+      </nav>
+      <nav aria-label="Software">
+        <h2>Software</h2>
+        <ul>
+          <li><a href="https://github.com/HanielUlises/epistemic-robotics">epistemic-robotics</a></li>
+          <li><a href="https://github.com/HanielUlises/Aletheia">ALETHEIA</a></li>
+          <li><a href="https://github.com/a-burigana/plank">plank</a></li>
+        </ul>
+      </nav>
+      <div class="ftr-c">
+        <h2>Contact</h2>
+        <ul>
+          <li><a href="index.html#contact">Haniel Ulises Vasquez Morales</a></li>
+          <li>Project lead and principal maintainer</li>
+          <li><a href="mailto:hanielulises2003@gmail.com">hanielulises2003@gmail.com</a></li>
+          <li>With the collaboration of<br> Dr.&nbsp;Everardo B&aacute;rcenas</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</footer>
+
+
+
+<script src="site.js"></script>
+</body>
+</html>
