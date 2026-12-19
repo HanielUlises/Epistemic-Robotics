@@ -4,14 +4,14 @@
 <meta charset="UTF-8">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>The thirty-five domains &#183; The Epistemic Robotics Project</title>
-<meta name="description" content="The thirty-five planning domains one by one: signature, event types, initial model, grounded size and solution, measured.">
+<title>The thirty-six domains &#183; The Epistemic Robotics Project</title>
+<meta name="description" content="The thirty-six planning domains one by one: signature, event types, initial model, grounded size and solution, measured.">
 <!-- Link previews. og:image must be an absolute URL: the scrapers do not
      resolve relative paths against the page they found it on. -->
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="The Epistemic Robotics Project">
-<meta property="og:title" content="The thirty-five domains">
-<meta property="og:description" content="The thirty-five planning domains one by one: signature, event types, initial model, grounded size and solution, measured.">
+<meta property="og:title" content="The thirty-six domains">
+<meta property="og:description" content="The thirty-six planning domains one by one: signature, event types, initial model, grounded size and solution, measured.">
 <meta property="og:url" content="https://hanielulises.github.io/Epistemic-Robotics/domain_entries.html">
 
 
@@ -21,10 +21,10 @@
 <meta property="og:image" content="https://hanielulises.github.io/Epistemic-Robotics/media/og/domain_entries.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Link card: The thirty-five domains, over the Open-RMF hotel floorplan.">
+<meta property="og:image:alt" content="Link card: The thirty-six domains, over the Open-RMF hotel floorplan.">
 <meta name="twitter:image" content="https://hanielulises.github.io/Epistemic-Robotics/media/og/domain_entries.jpg">
-<meta name="twitter:title" content="The thirty-five domains">
-<meta name="twitter:description" content="The thirty-five planning domains one by one: signature, event types, initial model, grounded size and solution, measured.">
+<meta name="twitter:title" content="The thirty-six domains">
+<meta name="twitter:description" content="The thirty-six planning domains one by one: signature, event types, initial model, grounded size and solution, measured.">
 
 
 <script>
@@ -38,7 +38,7 @@ MathJax = {
 };
 </script>
 <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
-<meta name="twitter:image:alt" content="Link card: The thirty-five domains, over the Open-RMF hotel floorplan.">
+<meta name="twitter:image:alt" content="Link card: The thirty-six domains, over the Open-RMF hotel floorplan.">
   <link rel="canonical" href="https://hanielulises.github.io/Epistemic-Robotics/domain_entries.html">
 <link rel="stylesheet" href="site.css">
 </head>
@@ -66,7 +66,7 @@ MathJax = {
             <summary>Domains</summary>
             <div class="nav-sub">
           <a href="domain_catalogue.html">All domains<span class="sub">One agent or several, knowledge or belief</span></a>
-          <a href="domain_entries.html" aria-current="page">The thirty-five domains<span class="sub">Each domain, stated and measured</span></a>
+          <a href="domain_entries.html" aria-current="page">The thirty-six domains<span class="sub">Each domain, stated and measured</span></a>
           <details class="nav-folder">
             <summary>One agent</summary>
             <div class="nav-sub">
@@ -143,6 +143,7 @@ MathJax = {
           <a href="watcher_moves.html">&#183; The watcher that moves<span class="sub">Subjective branching, and a secret from a watcher that knows the plan</span></a>
           <a href="open_secret.html">&#183; A secret told in the open<span class="sub">Public announcement by motion under a secrecy goal, and the optimal randomised selection rule</span></a>
           <a href="link_grades.html">&#183; Link grades<span class="sub">Epistemic and classical planning over a link that is never, partly or always down</span></a>
+          <a href="shift_handover.html">&#183; The shift handover<span class="sub">Second-order knowledge as a goal for a departing agent over a lossy link</span></a>
           <a href="collapsed_wing.html">&#183; The collapsed wing<span class="sub">SLAM, knowledge preconditions, and a way known clear by elimination</span></a>
           <a href="belief_empathy.html">&#183; Belief and empathy particles<span class="sub">Bramblett and Bezzo's heterogeneous team out of contact, recreated on ePlanSys</span></a>
           <a href="gossip_coverage.html">&#183; Gossip out of contact<span class="sub">Bramblett and Bezzo's coverage and task allocation out of contact, recreated on ePlanSys</span></a>
@@ -203,6 +204,7 @@ MathJax = {
           <a href="watcher_moves.pdf">The Watcher That Moves<span class="sub">Policies a robot can follow, and opacity against a policy-aware watcher</span></a>
           <a href="open_secret.pdf">A Secret Told in the Open<span class="sub">Public announcement by motion, information leaked by the selection rule and its optimum</span></a>
           <a href="link_grades.pdf">Link Grades<span class="sub">Worst-case conditional planning, lossy messages, and success measured on the maps</span></a>
+          <a href="shift_handover.pdf">The Shift Handover<span class="sub">Second-order knowledge as a goal for a departing agent over a lossy link</span></a>
           <a href="collapsed_wing.pdf">The Collapsed Wing<span class="sub">Knowledge preconditions over SLAM maps, and knowledge by elimination</span></a>
           <a href="belief_empathy.pdf">Belief and Empathy Particles<span class="sub">A heterogeneous team out of contact as an epistemic planning task, against the paper's methods</span></a>
           <a href="gossip_coverage.pdf">Gossip Out of Contact<span class="sub">Coverage and task allocation out of contact, recreated, with the gossip as an epistemic planning task</span></a>
@@ -228,8 +230,8 @@ MathJax = {
 
 <main class="sheet" id="content">
 <div class="front">
-    <p class="eyebrow">EPDDL &#183; plank &#183; Aletheia &#183; 35 domains</p>
-    <h2>The thirty-five domains</h2>
+    <p class="eyebrow">EPDDL &#183; plank &#183; Aletheia &#183; 36 domains</p>
+    <h2>The thirty-six domains</h2>
     <p class="hero-p">
       Every planning domain of the project, stated in EPDDL over the
       <span class="mono-inline">intermediate</span> action-type library,
@@ -770,6 +772,39 @@ goal:    Kw_r1 blocked-z</pre>
             ([Kw. r2] (blocked))))</pre>
       </details>
     </article>
+    <article class="dom" id="d-shift-handover">
+      <div class="dom-h">
+        <h4>shift-handover</h4>
+        <span class="dom-f">general frames, ranked &#183; 2 agents</span>
+      </div>
+      <dl class="dom-dl">
+        <dt>Agents</dt><dd><i>d</i>, the robot of the outgoing shift, and <i>n</i>, the robot of the incoming shift</dd>
+        <dt>Objects</dt><dd><code>&#8211;</code>; valves, permits, pump states and ranks are propositional atoms</dd>
+        <dt>Event types</dt><dd class="tys"><span class="ty">public-ontic</span><span class="ty">private-ontic</span><span class="ty">private-sensing</span><span class="ty">private-outcome</span><span class="ty">lossy-telling</span><span class="ty">read-back</span><span class="ty">open-outcome</span></dd>
+        <dt>Initial model</dt><dd>given explicitly: \(|W_0| = 6\), the three states of the hall times whether the round of <i>n</i> includes the safety office; \(|W_d| = 2\), the two rounds that <i>d</i> does not distinguish; a Spohn rank of 0 or 1 as an atom. The relations of the initial model are equivalences. The frame is declared general, because <i>d</i> is oblivious of every event after its departure and its relation is then no longer reflexive</dd>
+        <dt>Grounded</dt><dd>25 atoms, 26 ground actions; a start requires \(B_n \neg\mathit{off}_k\), with \(B_n\) a formula over knowledge and the grades; the goal \(K_d(K_n\,\mathit{off}_a \vee K_n\,\mathit{off}_c \vee K_n(\neg\mathit{off}_a \wedge \neg\mathit{off}_c))\) has modal depth 2</dd>
+        <dt>Solved</dt><dd>twelve instances, four formulations in three states, the handover at depth 10 with 15&#8239;751 expansions, each in under 2 s; three instances of a domain without the exchange, <code>shift-handover-note</code>, have no solution, the search space exhausted. The runs execute policies written by hand, since the planner's branch on losses that no robot observes</dd>
+        <dt>Library</dt><dd><code>shift-handover-lib.epddl</code>: <span class="ty">lossy-telling</span> and <span class="ty">read-back</span>, each with an event of loss that is not designated and leaves the bound of the link unknown to the agents</dd>
+        <dt>Stated in</dt><dd><a href="shift_handover.html">The shift handover</a> &#183; <a href="shift_handover.pdf">the report</a></dd>
+      </dl>
+      <details class="dom-src"><summary>Predicates and goal, as written</summary>
+<pre class="code">(:predicates
+    (off-a) (off-c)            ; the relief valve of the pump is off
+    (rank0) (rank1)            ; the world's grade
+    (checks)                   ; the round of n includes the safety office
+    (card-a) (card-c)          ; a permit in the rack of suspended work
+    (taken)                    ; n has taken down what d said
+    (spent)                    ; the link has lost its one utterance
+    (tripped) (started) (released)
+    (stowed) (written) (rounded)
+    (day ?r - agent) (night ?r - agent)
+    (in ?r - agent) (met ?r - agent) (gone ?r - agent)
+  )
+
+(:goal (and (gone d) (started) (not (released))
+    ([d] (or ([n] (off-a)) ([n] (off-c)) ([n] (and (not (off-a)) (not (off-c))))))))</pre>
+      </details>
+    </article>
     <article class="dom" id="d-collapsed-wing">
       <div class="dom-h">
         <h4>collapsed-wing</h4>
@@ -1306,9 +1341,9 @@ goal:    Kw_r1 blocked-z</pre>
       <nav aria-label="Newest demonstrations">
         <h2>Newest demonstrations</h2>
         <ul>
+          <li><a href="shift_handover.html">The shift handover</a></li>
           <li><a href="open_secret.html">A secret told in the open</a></li>
           <li><a href="faulty_sensor.html">A faulty sensor in the fleet</a></li>
-          <li><a href="mixed_fleet.html">Belief revision in a mixed fleet</a></li>
         </ul>
       </nav>
       <nav aria-label="Software">
