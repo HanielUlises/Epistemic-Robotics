@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The cleared zone &#183; The Epistemic Robotics Project</title>
+<meta name="description" content="The start of a press and a robot arm is guarded by the condition that every robot knows that nobody is in the hall, while a technician may be present and moves unobserved. An event model of this movement, a proof that the resulting epistemic state is the contaminated set of graph searching, the order of quantifiers that separates a checklist from the required knowledge, and the number of robots needed. Planned by Aletheia, executed by ePlanSys in Gazebo, with a formal analysis.">
+<!-- Link previews. og:image must be an absolute URL: the scrapers do not
+     resolve relative paths against the page they found it on. -->
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="The Epistemic Robotics Project">
+<meta property="og:title" content="The cleared zone">
+<meta property="og:description" content="The start of a press and a robot arm is guarded by the condition that every robot knows that nobody is in the hall, while a technician may be present and moves unobserved. An event model of this movement, a proof that the resulting epistemic state is the contaminated set of graph searching, the order of quantifiers that separates a checklist from the required knowledge, and the number of robots needed. Planned by Aletheia, executed by ePlanSys in Gazebo, with a formal analysis.">
+<meta property="og:url" content="https://hanielulises.github.io/Epistemic-Robotics/cleared_zone.html">
+
+
+
+
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="https://hanielulises.github.io/Epistemic-Robotics/media/og/cleared_zone.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The film: the plan of the hall in RViz with the contaminated area in red, the hall in Gazebo, and below them the zones that remain possible, the step in formulas and the area over time.">
+<meta name="twitter:image" content="https://hanielulises.github.io/Epistemic-Robotics/media/og/cleared_zone.jpg">
+<meta name="twitter:title" content="The cleared zone">
+<meta name="twitter:description" content="The start of a press and a robot arm is guarded by the condition that every robot knows that nobody is in the hall, while a technician may be present and moves unobserved. An event model of this movement, a proof that the resulting epistemic state is the contaminated set of graph searching, the order of quantifiers that separates a checklist from the required knowledge, and the number of robots needed. Planned by Aletheia, executed by ePlanSys in Gazebo, with a formal analysis.">
+
+
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['\\(','\\)']],
+    displayMath: [['\\[','\\]']],
+    packages: {'[+]': ['ams']}
+  },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre'] }
+};
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<meta name="twitter:image:alt" content="The film: the plan of the hall in RViz with the contaminated area in red, the hall in Gazebo, and below them the zones that remain possible, the step in formulas and the area over time.">
+  <link rel="canonical" href="https://hanielulises.github.io/Epistemic-Robotics/cleared_zone.html">
+<link rel="stylesheet" href="site.css">
+</head>
+<body class="portal">
+<a class="skip" href="#content">Skip to the text</a>
+
+<header>
+  <div class="container">
+    <div class="hdr-inner">
+      <div class="mast">
+        <h1><a href="index.html">The Epistemic Robotics Project</a></h1>
+        <p>Research on epistemic planning for autonomous multi-robot systems</p>
+      </div>
+      <button class="nav-burger" type="button" aria-label="Contents"
+              aria-expanded="false" aria-controls="site-contents">
+        <span></span><span></span><span></span>
+      </button>
+      <div class="nav-scrim"></div>
+      <details class="nav-menu" open>
+        <summary>Contents</summary>
+        <div class="nav-panel" id="site-contents">
+          <h6>Pages</h6>
+          <a href="index.html">Overview</a>
+          <details class="nav-folder">
+            <summary>Domains</summary>
+            <div class="nav-sub">
+          <a href="domain_catalogue.html">All domains<span class="sub">One agent or several, knowledge or belief</span></a>
+          <a href="domain_entries.html">The thirty-seven domains<span class="sub">Each domain, stated and measured</span></a>
+          <details class="nav-folder">
+            <summary>One agent</summary>
+            <div class="nav-sub">
+          <a href="single_agent_knows.html">&#183; One agent knows<span class="sub">S5 &#183; lone-inspector</span></a>
+          <a href="single_agent_believes.html">&#183; One agent believes<span class="sub">KD45 &#183; remote-door</span></a>
+            </div>
+          </details>
+          <details class="nav-folder">
+            <summary>A fleet</summary>
+            <div class="nav-sub">
+          <a href="domains.html">&#183; A fleet knows<span class="sub">S5n &#183; ugv-coordination</span></a>
+          <a href="fleet_believes.html">&#183; A fleet believes<span class="sub">KD45n &#183; five domains</span></a>
+            </div>
+          </details>
+            </div>
+          </details>
+          <details class="nav-folder">
+            <summary>Demonstrations</summary>
+            <div class="nav-sub">
+          <a href="demos.html">All demonstrations<span class="sub">Every run, grouped by what it demonstrates</span></a>
+          <details class="nav-folder">
+            <summary>Single-agent sensing</summary>
+            <div class="nav-sub">
+          <a href="demos.html#single-agent">All single-agent sensing demos</a>
+          <a href="demo.html">&#183; The six-room run<span class="sub">Routing by a mu-calculus fixed point</span></a>
+          <a href="six_room_survey.html">&#183; The six-room survey<span class="sub">An EPDDL mission whose goal is knowledge</span></a>
+          <a href="two_lookouts.html">&#183; Where to look from<span class="sub">Knowing whether: two lookouts, a screen, and success the map backs</span></a>
+          <a href="lookout_board.html">&#183; The lookout board<span class="sub">Information gathering under epistemic and classical planning</span></a>
+            </div>
+          </details>
+          <details class="nav-folder">
+            <summary>Fleet missions at scale</summary>
+            <div class="nav-sub">
+          <a href="demos.html#fleet-missions">All fleet missions at scale demos</a>
+          <a href="warehouse_run.html">&#183; The warehouse run<span class="sub">One robot, then two, then three</span></a>
+          <a href="warehouse_rmf.html">&#183; Over Open-RMF<span class="sub">A floor RMF was never given</span></a>
+          <a href="warehouse_xl.html">&#183; Epistemic planning on a warehouse floor at scale<span class="sub">The same survey domain on a derived 42 &#215; 63 m floor</span></a>
+          <a href="warehouse_xl_sites.html">&#183; Knowing which, and knowing about a place nobody went<span class="sub">Three sites, two robots that look, one that is told</span></a>
+            </div>
+          </details>
+          <details class="nav-folder">
+            <summary>Higher-order and group knowledge</summary>
+            <div class="nav-sub">
+          <a href="demos.html#group-knowledge">All higher-order and group knowledge demos</a>
+          <a href="nested_run.html">&#183; Nested epistemic goals<span class="sub">What modal depth costs</span></a>
+          <a href="coordinated_attack.html">&#183; The coordinated attack on a warehouse floor<span class="sub">Common knowledge: a lossy radio, and a beacon</span></a>
+          <a href="coordinated_attack_scale.html">&#183; The coordinated attack among many robots<span class="sub">Bystanders, the cost of a level, four robots</span></a>
+          <a href="muddy_robots.html">&#183; The muddy children at a muster point<span class="sub">An announcement every robot already knew</span></a>
+          <a href="hotel_distributed.html">&#183; Knowledge no robot holds alone<span class="sub">Distributed knowledge, and an all-clear the guest could read</span></a>
+            </div>
+          </details>
+          <details class="nav-folder">
+            <summary>Belief and belief change</summary>
+            <div class="nav-sub">
+          <a href="demos.html#belief">All belief and belief change demos</a>
+          <a href="false_belief.html">&#183; A false belief on a warehouse floor<span class="sub">A move one robot did not see, and where it will look</span></a>
+          <a href="hotel_run.html">&#183; The hotel incident<span class="sub">Belief measured during a fleet mission</span></a>
+          <a href="stale_maps.html">&#183; Maps that go stale<span class="sub">Epistemic SLAM: eight robots, a forklift, a map sent as an update</span></a>
+          <a href="replanning_news.html">&#183; Replanning on news<span class="sub">Public announcements mid-drive, with one, two and three robots</span></a>
+          <a href="belief_revision.html">&#183; Belief revision in a changing ward<span class="sub">Spohn ranks in the epistemic state, a porter nobody sees, one and two robots</span></a>
+          <a href="mixed_fleet.html">&#183; Belief revision in a mixed fleet<span class="sub">A ranking per robot, belief reports weighed by trust, three robots</span></a>
+          <a href="faulty_sensor.html">&#183; A faulty sensor in the fleet<span class="sub">Readings that may be wrong, belief of degree 2 as a guard, four robots</span></a>
+            </div>
+          </details>
+          <details class="nav-folder">
+            <summary>Communication and coordination</summary>
+            <div class="nav-sub">
+          <a href="demos.html#communication">All communication and coordination demos</a>
+          <a href="pass_through.html">&#183; A route through a bay no map contains<span class="sub">Epistemic SLAM: two scouts, a carrier, knowledge by elimination</span></a>
+          <a href="link_outage.html">&#183; A link that actually falls<span class="sub">Epistemic SLAM: two robots, two maps, one radio cut</span></a>
+          <a href="when_planning_pays.html">&#183; When planning pays<span class="sub">The plan against flooding, pulling and gossip: when sharing is enough, and when not</span></a>
+          <a href="gate_signal.html">&#183; The gate signal<span class="sub">Implicit coordination: a route chosen to be seen, against classical teams</span></a>
+          <a href="watcher.html">&#183; The watcher<span class="sub">Knowledge that must not spread: told to one robot, hidden from another</span></a>
+          <a href="watcher_moves.html">&#183; The watcher that moves<span class="sub">Subjective branching, and a secret from a watcher that knows the plan</span></a>
+          <a href="open_secret.html">&#183; A secret told in the open<span class="sub">Public announcement by motion under a secrecy goal, and the optimal randomised selection rule</span></a>
+          <a href="link_grades.html">&#183; Link grades<span class="sub">Epistemic and classical planning over a link that is never, partly or always down</span></a>
+          <a href="shift_handover.html">&#183; The shift handover<span class="sub">Second-order knowledge as a goal for a departing agent over a lossy link</span></a>
+          <a href="cleared_zone.html" aria-current="page">&#183; The cleared zone<span class="sub">Guaranteed clearance of a hall with an unobserved moving agent, one robot and two</span></a>
+          <a href="collapsed_wing.html">&#183; The collapsed wing<span class="sub">SLAM, knowledge preconditions, and a way known clear by elimination</span></a>
+          <a href="belief_empathy.html">&#183; Belief and empathy particles<span class="sub">Bramblett and Bezzo's heterogeneous team out of contact, recreated on ePlanSys</span></a>
+          <a href="gossip_coverage.html">&#183; Gossip out of contact<span class="sub">Bramblett and Bezzo's coverage and task allocation out of contact, recreated on ePlanSys</span></a>
+            </div>
+          </details>
+            </div>
+          </details>
+          <a href="execution.html">Execution</a>
+          <a href="next_phases.html">Next phases<span class="sub">Simplicial models, 3D perception, vision-language models</span></a>
+          <hr>
+          <details class="nav-folder">
+            <summary>Reports (PDF)</summary>
+            <div class="nav-sub">
+          <details class="nav-folder">
+            <summary>Single-agent sensing</summary>
+            <div class="nav-sub">
+          <a href="six_room_survey.pdf">The Six-Room Survey<span class="sub">That layer executing a mission whose goal is knowledge</span></a>
+          <a href="two_lookouts.pdf">Where to Look From<span class="sub">Knowing whether, a look with a modal precondition, and no conformant plan</span></a>
+          <a href="lookout_board.pdf">The Lookout Board<span class="sub">Information gathering under epistemic and classical planning, one robot and four lookouts</span></a>
+            </div>
+          </details>
+          <details class="nav-folder">
+            <summary>Fleet missions at scale</summary>
+            <div class="nav-sub">
+          <a href="warehouse_run.pdf">The Warehouse Run<span class="sub">The Amazon warehouse exercise, recast and executed</span></a>
+          <a href="warehouse_xl.pdf">Epistemic Planning on a Warehouse Floor at Scale<span class="sub">The survey domain executed on a derived 42 &#215; 63 m floor</span></a>
+          <a href="warehouse_xl_sites.pdf">Contamination with a Location<span class="sub">Three sites, two sensing robots, and a correction to the floor</span></a>
+            </div>
+          </details>
+          <details class="nav-folder">
+            <summary>Higher-order and group knowledge</summary>
+            <div class="nav-sub">
+          <a href="coordinated_attack.pdf">The Coordinated Attack on a Warehouse Floor<span class="sub">Common knowledge as an action precondition</span></a>
+          <a href="coordinated_attack_scale.pdf">The Coordinated Attack among Many Robots<span class="sub">Bystanders to a lossy message, and the cost of each level</span></a>
+          <a href="muddy_robots.pdf">The Muddy Children at a Muster Point<span class="sub">Common knowledge from an announcement every robot already knew</span></a>
+          <a href="hotel_distributed.pdf">Knowledge No Robot Holds Alone<span class="sub">Distributed knowledge, meeting places, and an all-clear the guest could read</span></a>
+            </div>
+          </details>
+          <details class="nav-folder">
+            <summary>Belief and belief change</summary>
+            <div class="nav-sub">
+          <a href="false_belief.pdf">A False Belief on a Warehouse Floor<span class="sub">A relocation one robot does not see, and the report that repairs it</span></a>
+          <a href="stale_maps.pdf">Maps That Go Stale<span class="sub">Stale maps as false beliefs, and a received map as an update</span></a>
+          <a href="replanning_news.pdf">Replanning on News<span class="sub">Public announcements during execution, persistence, and news invisible to planning over facts</span></a>
+          <a href="belief_revision.pdf">Belief Revision in a Changing Ward<span class="sub">Ranks as atoms, revision as conditioning, and change no robot sees</span></a>
+          <a href="mixed_fleet.pdf">Belief Revision in a Mixed Fleet<span class="sub">A ranking per robot, belief reports as conditioning on evidence, and what to tell</span></a>
+          <a href="faulty_sensor.pdf">A Faulty Sensor in the Fleet<span class="sub">Belief of a given degree as a guard, and errors that belong to a sensor or to a reading</span></a>
+            </div>
+          </details>
+          <details class="nav-folder">
+            <summary>Communication and coordination</summary>
+            <div class="nav-sub">
+          <a href="pass_through.pdf">The Pass-Through Problem<span class="sub">Multi-agent epistemic planning over maps the robots build</span></a>
+          <a href="link_outage.pdf">A Link That Actually Falls<span class="sub">Communication loss as an event, and two maps that stopped agreeing</span></a>
+          <a href="when_planning_pays.pdf">When Planning Pays<span class="sub">Epistemic planning against map-sharing protocols, condition by condition</span></a>
+          <a href="gate_signal.pdf">The Gate Signal<span class="sub">Implicit coordination by an observable route, against classical teams</span></a>
+          <a href="watcher.pdf">The Watcher<span class="sub">A negative knowledge goal, conditional observability, and no conformant plan</span></a>
+          <a href="watcher_moves.pdf">The Watcher That Moves<span class="sub">Policies a robot can follow, and opacity against a policy-aware watcher</span></a>
+          <a href="open_secret.pdf">A Secret Told in the Open<span class="sub">Public announcement by motion, information leaked by the selection rule and its optimum</span></a>
+          <a href="link_grades.pdf">Link Grades<span class="sub">Worst-case conditional planning, lossy messages, and success measured on the maps</span></a>
+          <a href="shift_handover.pdf">The Shift Handover<span class="sub">Second-order knowledge as a goal for a departing agent over a lossy link</span></a>
+          <a href="cleared_zone.pdf">The Cleared Zone<span class="sub">Epistemic state as contaminated set, order of quantifiers, number of robots required</span></a>
+          <a href="collapsed_wing.pdf">The Collapsed Wing<span class="sub">Knowledge preconditions over SLAM maps, and knowledge by elimination</span></a>
+          <a href="belief_empathy.pdf">Belief and Empathy Particles<span class="sub">A heterogeneous team out of contact as an epistemic planning task, against the paper's methods</span></a>
+          <a href="gossip_coverage.pdf">Gossip Out of Contact<span class="sub">Coverage and task allocation out of contact, recreated, with the gossip as an epistemic planning task</span></a>
+            </div>
+          </details>
+          <details class="nav-folder">
+            <summary>Methods and general reports</summary>
+            <div class="nav-sub">
+          <a href="fleet_scenarios.pdf">Three Fleet Scenarios for ePlanSys<span class="sub">EPDDL survey missions, grounded with plank and solved with Aletheia</span></a>
+          <a href="eplansys_execution.pdf">Executing Epistemic Policies on ROS 2<span class="sub">The execution layer: policies as behavior trees</span></a>
+          <a href="ugv_del_coordination.pdf">Coordinating UGV Fleets under Epistemic Uncertainty<span class="sub">Domain family, scaling study and results</span></a>
+          <a href="paper.pdf">ROS 2, PlanSys2 and Task Planning<span class="sub">Preliminary research for DEL-based multi-agent planning</span></a>
+            </div>
+          </details>
+            </div>
+          </details>
+        </div>
+      </details>
+    </div>
+  </div>
+</header>
+
+
+<style>
+.cz-a{color:#1e64d6} .cz-b{color:#c77d0a}
+.cz-w{border:1px solid var(--border,#e2e2e2);border-radius:3px;padding:1rem 1.1rem;margin:1rem 0;background:#fff}
+.cz-ctl{display:flex;flex-wrap:wrap;gap:.6rem 1.1rem;align-items:center;font-size:.8rem;margin-bottom:.8rem}
+.cz-ctl select,.cz-ctl button{font:inherit;padding:.15rem .5rem}
+.cz-who label{margin-left:.4rem}
+#cz-hall{width:100%;max-width:760px;height:auto;display:block;margin:0 auto}
+#cz-say{min-height:2.6em}</style>
+
+<main class="sheet" id="content">
+<div class="front">
+    <p class="eyebrow">Dynamic epistemic logic &#183; graph searching &#183; an epistemic guard on a machine start &#183; two robots &#183; ROS 2</p>
+    <h2>The cleared zone</h2>
+    <h3>Abstract</h3>
+    <p class="hero-p">
+      A press and a robot arm stand in a hall whose corridors surround them.
+      They may be started only when nobody is in the hall. A technician may be
+      present, at work in one of the service bays or on the way between two of
+      them, and their position is unknown.
+    </p>
+    <p class="hero-p">
+      Mobile robots search the hall. A robot that has just driven through an
+      aisle knows that nobody is in it. Once the aisle is out of sight, the
+      technician may enter it without being observed, and the robot no longer
+      knows that it is empty, although no observation has contradicted the
+      earlier one. The demonstration models this loss of knowledge as part of
+      the product update.
+    </p>
+    <p class="hero-p">
+      The start is guarded by the condition that every robot knows that nobody
+      is in the hall. A checklist, on which each aisle is inspected once,
+      does not establish this condition: it gives for every aisle a moment at
+      which the aisle was empty, and the start requires one moment at which
+      all aisles are. The difference is stated as an epistemic planning
+      problem, the number of robots that it requires is proved, and the
+      policies are executed in Gazebo.
+    </p>
+    <p class="note" style="margin-top:1.4rem">
+      In 80 of 80 runs in Gazebo the policy was carried to its end. The checklist started the machine with the technician in the hall in 5 of the 15 runs in which there was one, each time the worst case; an emergency stop during the warning ended each of them. Of 1,000 simulated technicians going about their work it misses 8. The single robot refused the start in every run in which it had seen nobody. Two robots, and one robot with the fire doors shut, started the machine 40 times and in no run with the technician inside, the worst case included.
+    </p>
+    <p class="note" style="margin-top:1rem">
+      Package <span class="mono-inline">cleared_zone_demo</span>; policies
+      executed by <a href="https://github.com/ePlanSys/eplansys">eplansys</a>,
+      the problems grounded by plank and solved by Aletheia, every policy
+      replayed through an independent product update. plank and Aletheia are
+      unchanged. The runs use two patches of the executor, that of
+      <a href="belief_revision.html">belief revision in a changing ward</a>
+      and one that contracts the epistemic state after every update.
+      Full account in <a href="cleared_zone.pdf">The Cleared Zone</a> (PDF):
+      the encoding, the propositions and their proofs, the batch and the
+      implementation findings. The search of a graph for a fugitive who moves
+      unseen is due to Parsons<sup class="cite"><a href="#ref-parsons">[1]</a></sup>.
+    </p>
+</div>
+
+<nav class="toc" aria-label="On this page">
+  <details open>
+    <summary>On this page</summary>
+    <ol>
+      <li><a href="#film"><span class="n">1</span><span>Film</span></a></li>
+      <li><a href="#principal-findings"><span class="n">2</span><span>Results</span></a></li>
+      <li><a href="#hall"><span class="n">3</span><span>Environment</span></a></li>
+      <li><a href="#expiry"><span class="n">4</span><span>Event model</span></a></li>
+      <li><a href="#contaminated"><span class="n">5</span><span>Epistemic state</span></a></li>
+      <li><a href="#checklist"><span class="n">6</span><span>Checklist</span></a></li>
+      <li><a href="#robots"><span class="n">7</span><span>Number of robots</span></a></li>
+      <li><a href="#floor"><span class="n">8</span><span>Zone abstraction</span></a></li>
+      <li><a href="#analysis"><span class="n">9</span><span>Analysis</span></a></li>
+      <li><a href="#domain"><span class="n">10</span><span>Encoding and planning</span></a></li>
+      <li><a href="#batch"><span class="n">11</span><span>Evaluation</span></a></li>
+      <li><a href="#findings"><span class="n">12</span><span>Findings</span></a></li>
+      <li><a href="#refs"><span class="n"></span><span>References</span></a></li>
+      <li><a href="#reproduction"><span class="n">13</span><span>Reproduction</span></a></li>
+    </ol>
+  </details>
+</nav>
+
+<div class="body">
+
+<section id="film">
+  <div class="container">
+    <p class="sec-label"><span class="n">1</span> Film</p>
+    <h3>Recorded runs</h3>
+    <figure class="demo-figure">
+      <video controls preload="metadata" playsinline width="100%" poster="media/thumbs/cleared_zone_poster.jpg">
+        <source src="media/cleared_zone.mp4" type="video/mp4">
+      </video>
+      <figcaption><b>Figure 1.</b> 
+        Three formulations in the same hall and with the same technician: a checklist, one robot, and two robots of which one is stationed in the cross aisle. The technician represents the worst case and moves at every moment to where they remain unseen longest; a technician going about their work is missed by the checklist in eight of 1,000 simulated courses. Act I: two robots inspect every aisle once and start the machine; the technician is in the hall and presses the emergency stop during the warning. Act II: one robot drives round both circuits twice, sees nobody, and refuses the start. Act III: one robot is stationed in the cross aisle while the other drives round; the zones possible for the technician decrease until the technician is seen and called out, and the machine starts with nobody in the hall. Above, RViz, with the contaminated area in red, as computed from the robots' own poses, and Gazebo, with the actual position of the technician; below, the zones that remain possible, the step with its precondition and its effect on the model, and the contaminated area in square metres. The time runs at the factor shown, higher in act II, and is held at the moments marked.
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- FINDINGS BAND -->
+<section class="pt-findings" id="principal-findings">
+  <div class="pt-findings-inner">
+    <p class="sec-label"><span class="n">2</span> Results</p>
+    <h3 class="pt-findings-title">Principal findings</h3>
+    <div class="pt-cards">
+      <a class="pt-card" href="#expiry">
+        <span class="pt-card-img"><img src="media/thumbs/cleared_zone_card_expiry.jpg" alt="The film: on the plan of the hall the red area has closed again behind two robots that have inspected two aisles" loading="lazy"></span>
+        <span class="pt-card-k">Epistemic model</span>
+        <span class="pt-card-h">Loss of knowledge through unobserved movement</span>
+        <span class="pt-card-p">A leg has one event for every zone in which the technician may be, unobserved, when it ends. The product update removes exactly the knowledge that this movement has made uncertain, and the resulting epistemic state is the contaminated set of graph searching.</span>
+        <span class="pt-card-go">See the model <span>&#8594;</span></span>
+      </a>
+      <a class="pt-card" href="#robots">
+        <span class="pt-card-img"><img src="media/thumbs/cleared_zone_card_robots.jpg" alt="The film: one robot stands in the cross aisle while the other drives round, and the red area has gone from half of the hall" loading="lazy"></span>
+        <span class="pt-card-k">Search number</span>
+        <span class="pt-card-h">Two robots are necessary and sufficient</span>
+        <span class="pt-card-p">For a single robot at least six of the nine zones remain possible after every sequence of legs. With a second robot stationed in the cross aisle seven legs suffice. With two fire doors shut a single robot suffices.</span>
+        <span class="pt-card-go">See the proofs <span>&#8594;</span></span>
+      </a>
+      <a class="pt-card" href="#batch">
+        <span class="pt-card-img"><img src="media/thumbs/cleared_zone_card_batch.jpg" alt="The film's closing table: for each formulation, how often the machine was started, how often with the technician inside, and how often the start was refused" loading="lazy"></span>
+        <span class="pt-card-k">Evaluation</span>
+        <span class="pt-card-h">Checklist: technician inside at the start in 5 of 15 runs (5 of the 15 are worst-case runs)</span>
+        <span class="pt-card-p">In 40 runs with two robots, or with one robot and the doors shut, there were none. The single robot refused the start in every run in which it had seen nobody. The true place of the technician was inside the computed area at every sample.</span>
+        <span class="pt-card-go">See the evaluation <span>&#8594;</span></span>
+      </a>
+    </div>
+  </div>
+</section>
+<section id="hall">
+  <div class="container">
+    <p class="sec-label"><span class="n">3</span> Environment</p>
+    <h3>Environment and sensing model</h3>
+    <p>
+      The hall measures 14&#8202;m by 9&#8202;m. A press and a robot arm stand in two fenced cells, a corridor surrounds both, and a cross aisle passes between them. Six service bays are let into the cells; a person at work in a bay is visible only from in front of it. There is one gate, in the south wall. The technician is in the hall or has already left it, and the robots know neither which of the two is the case nor, in the first case, the position.
+    </p>
+    <p>
+      The corridor and the aisle are divided into nine zones: the cross aisle x, the north and the south crossing n and s, and three stretches of the corridor on either side, w1 to w3 and e1 to e3, denoted aisles 1 to 6 on the page and in the film. The robots drive <i>legs</i>, straight lines between nine stations, and observe their surroundings while driving. A person is recognised at up to 4.6&#8202;m if the line of sight is free.
+    </p>
+    <figure class="demo-figure">
+      <img src="media/cleared-zone-hall.png" alt="Plan of the hall from above: two machine cells with three service bays each, a corridor round them, a cross aisle between them, nine stations joined by dashed lines, the gate in the south, and the area in sight from the station in the middle of the cross aisle, which covers the aisle and both crossings" style="width:100%;max-width:960px" loading="lazy">
+      <figcaption><b>Figure 2.</b> 
+        Plan of the hall. Circles are the stations, dashed lines the legs between them, dotted lines the borders of the zones. The blue area is in sight from station c: the cross aisle and both crossings. The red bars are the two fire doors, which are open unless stated otherwise.
+      </figcaption>
+    </figure>
+    <p>
+      Three properties of the sensing model are used below. A robot that drives through a stretch of corridor has its whole width in sight, so that nobody can pass it, and the parts of the corridor ahead of it and behind it are separated. A robot at a corner blocks the corridor there. A robot at c, in the middle of the cross aisle, has the aisle and both crossings in sight at the same time.
+    </p>
+  </div>
+</section>
+
+<section id="expiry">
+  <div class="container">
+    <p class="sec-label"><span class="n">4</span> Epistemic model</p>
+    <h3>Event model of an unobserved agent</h3>
+    <p>
+      A world \(w\) gives the position of the technician: \(\mathit{in}_z\) for one of the nine zones, or \(\mathit{out}\). Initially the robots stand at the south crossing and see that it is empty, so that there are nine worlds, eight zones and \(\mathit{out}\), which are indistinguishable to every robot. The actions of the robots are common knowledge among them, and a sighting is announced to the whole team at once.
+    </p>
+    <p>
+      A leg by robot \(r\) from \(u\) to \(v\) is an event model<sup class="cite"><a href="#ref-bms">[5]</a><a href="#ref-del">[6]</a></sup> with at most eleven events. In \(\mathit{found}\) the technician is seen. In \(\mathit{clear}\) the technician is out of the hall and nobody is seen. For every zone \(z\) there is an event \(\mathit{to}_z\) in which the technician is in \(z\) when the leg ends and has not been seen:
+    </p>
+    <p>
+      \[\mathrm{pre}(\mathit{to}_z) \;=\; \bigvee_{z' \in S(z)} \mathit{in}_{z'}, \qquad \mathrm{post}(\mathit{to}_z) :\; \mathit{in}_z \text{ and no other,}\]
+    </p>
+    <p>
+      where \(S(z)\) is the set of zones from which \(z\) can be reached during the leg without entering the sight of any robot, by a technician whose speed is not limited. It depends on the leg and on the position of the other robot. A limit on the speed can only make \(S(z)\) smaller, so that the model without one is conservative. Every robot distinguishes \(\mathit{found}\) from the other events and cannot distinguish those from each other. The movement of the technician is thus represented as part of the robots' own action: it is not observed, and it is common knowledge that it would not be observed.
+    </p>
+    <figure class="demo-figure">
+      <img src="media/cleared-zone-expire.png" alt="Two tables of nine zones by nine for the leg from the south crossing to the south-west corner. With nobody else in the hall, a technician in any zone but the south crossing may be in any zone at all when the leg ends. With the other robot in the cross aisle, one who is in the west stays in aisles 2 and 3, and one who is in the east stays in the east" style="width:100%;max-width:960px" loading="lazy">
+      <figcaption><b>Figure 3.</b> 
+        The leg from s to sw. Rows give the zone of the technician when the leg begins, columns the zones in which they may be, unobserved, when it ends. Left, without a second robot: every zone is reachable from every other, and no knowledge is preserved. Right, with the other robot at c: the technician remains on their side of the hall, and aisle 1, which the leg has just traversed, remains empty.
+      </figcaption>
+    </figure>
+    <p>
+      The product update retains a pair of a world and an event if the precondition holds in the world. Consider a robot that knows aisle 1 to be empty, \(K_r \neg \mathit{in}_{w1}\), and begins another leg. If there is a world in which the technician is in a zone from which aisle 1 can be reached unseen, its pair with \(\mathit{to}_{w1}\) is a world of the updated model, and \(K_r \neg \mathit{in}_{w1}\) is false there. The update involves no forgetting and no belief revision. The proposition known before, that aisle 1 was empty at the earlier moment, remains known; the proposition that it is empty at the present moment is a different one, and it is known only if no event \(\mathit{to}_{w1}\) is applicable in any world that the robot considers possible.
+    </p>
+    <p>
+      This differs from the forms of change in the earlier demonstrations. A stale map is wrong about a door that was moved once, at a moment outside the model. A retracted belief is given up on account of a contrary observation. Here no observation occurs, and the loss of knowledge does not depend on a plausibility order: it follows from correct reasoning about the parts of the hall that are not in sight. Conversely, knowledge is preserved wherever movement into the zone is excluded, by a door, by the dead end of an aisle, or by a robot that keeps the access in sight.
+    </p>
+  </div>
+</section>
+
+<section id="contaminated">
+  <div class="container">
+    <p class="sec-label"><span class="n">5</span> Epistemic state</p>
+    <h3>Epistemic state and contaminated set</h3>
+    <p>
+      Let \(D = \{ z : \neg K_r \neg \mathit{in}_z \}\) be the set of zones in which the technician may be according to the knowledge of the robots. As long as nobody is seen, \(D\) determines the epistemic state. A leg takes \(D\) to the set of zones that can be reached unseen from it,
+    </p>
+    <p>
+      \[D' \;=\; \{\, z \;:\; S(z) \cap D \neq \emptyset \,\},\]
+    </p>
+    <p>
+      and the robots know the hall to be empty if and only if \(D = \emptyset\) (Proposition 1). This is the recursion that defines the <i>contaminated set</i> in the search of a graph<sup class="cite"><a href="#ref-parsons">[1]</a></sup>: a searched edge remains clear until an unobserved path leads back to it. The robots need no separate representation of this set. The planner is given the events of single legs, the epistemic state is maintained by the ordinary product update, and the contaminated set is the result of the update.
+    </p>
+    <figure class="demo-figure">
+      <img src="media/cleared-zone-worlds.png" alt="Eight pictures of the graph of zones, one for the initial state and one after each leg of the plan with two robots. The zones that remain possible go from eight to none, and with them the worlds from nine to one, in which the technician is out" style="width:100%;max-width:960px" loading="lazy">
+      <figcaption><b>Figure 4.</b> 
+        The epistemic state along the plan with two robots, as long as nobody is seen. A red node is a world in which the technician is in that zone; the world <i>out</i> is always present. All worlds of one picture are indistinguishable to both robots. After the last leg one world is left, and it is common knowledge between a and b that the hall is empty.
+      </figcaption>
+    </figure>
+    <p>
+      The robots observe each other's legs and announce every sighting, so that knowledge and common knowledge of \(\mathit{out}\) coincide in this model. The start of the machine is guarded by the weaker condition \(K_a\, \mathit{out} \wedge K_b\, \mathit{out}\), with one conjunct for each robot of the team.
+    </p>
+  </div>
+</section>
+
+<section id="checklist">
+  <div class="container">
+    <p class="sec-label"><span class="n">6</span> Checklist</p>
+    <h3>Order of quantifiers in the checklist</h3>
+    <p>
+      The baseline is an inspection round. On the checklist of the demonstration two robots divide the aisles, one to the east and one to the west, meet at the north crossing, and one of them returns through the cross aisle. It is the quickest round of two robots in which every aisle is driven through, 99&#8202;s as planned. After 79&#8202;s each of the 7,680 floor cells of 0.1&#8202;m has been in sight of a robot at some moment, with nobody in it; the last leg, through the cross aisle, adds no coverage and completes the list. The robots then start the machine.
+    </p>
+    <p>
+      Let \(I(p, t)\) state that the place \(p\) is in sight at time \(t\) and nobody is there. The property that the checklist establishes and the one that the start requires differ in the order of two quantifiers:
+    </p>
+    <p>
+      \[\forall p\, \exists t \;\, I(p, t) \qquad\text{and}\qquad \exists t\, \forall p \;\, \text{nobody is at } p \text{ at } t \text{, and this is known.}\]
+    </p>
+    <p>
+      For a technician who stands still the first implies the second at the end of the round, and the checklist is a correct procedure. For a technician who moves the implication fails (Proposition 2).
+    </p>
+    <figure class="demo-figure">
+      <img src="media/cleared-zone-spacetime.png" alt="Two charts with a row for each zone and time to the right. Under the checklist every row is ticked at some moment, but red, where the technician could be, returns in most rows after the tick, and a black line shows a technician who passes from aisle 2 by the north crossing and the cross aisle to aisle 1 without being seen. Under the plan with two robots the red ends in one row after another and does not return" style="width:100%;max-width:960px" loading="lazy">
+      <figcaption><b>Figure 5.</b> 
+        The zones over time, computed on the floor plan. Red: the technician could be in some part of the zone. The ticks mark the inspections of the checklist. The black line is a technician who starts in aisle 2 and walks 11.3&#8202;m in all, at no more than 0.8&#8202;m/s and always at least 0.35&#8202;m from the area in sight, and who is in aisle 1 when the last aisle is ticked.
+      </figcaption>
+    </figure>
+    <p>
+      The technician of the figure leaves aisle 2 before the robot arrives there, spends half a minute in the cross aisle, and enters aisle 1 while a robot approaches along the cross aisle. The walk was found by a search over all walks and does not represent the behaviour of a person at work, whose frequency of passing unseen is estimated in the evaluation. For the knowledge of the robots the existence of such a walk is sufficient. The shortest one is 4.9&#8202;m long, by a technician who works in the cross aisle and moves once. Among the 3,868 places, in cells of 0.1&#8202;m, at which a technician can stand when the round begins there are 3,861 from which an unseen walk exists.
+    </p>
+    <p>
+      The robots of the checklist reason correctly from a model in which a technician who has not been seen has not moved. In that model an inspected aisle remains known to be empty, one world is left after the last leg, and \(K_a\, \mathit{out} \wedge K_b\, \mathit{out}\) is true in it. The planner accepts the plan and the executor finds the guard of the start satisfied while the technician is in the hall. The knowledge operator is factive with respect to the model, and the movement that took place is not represented by any of its events.
+    </p>
+  </div>
+</section>
+
+<section id="robots">
+  <div class="container">
+    <p class="sec-label"><span class="n">7</span> Search number</p>
+    <h3>Number of robots required</h3>
+    <p>
+      The zones and their joins form a graph with two circuits that share the cross aisle. Whether knowledge that the hall is empty can be reached depends on this graph and on the number of robots.
+    </p>
+    <figure class="demo-figure">
+      <img src="media/cleared-zone-graph.png" alt="The graph of the nine zones: a hexagon of aisles with the cross aisle as a middle path between the two crossings. With the two fire doors shut the same zones form a single path from aisle 3 to aisle 6" style="width:100%;max-width:960px" loading="lazy">
+      <figcaption><b>Figure 6.</b> 
+        The nine zones and their joins. Left, with the fire doors open: n and s are joined by three paths without common inner nodes. Right, with both fire doors shut: the graph is a path.
+      </figcaption>
+    </figure>
+    <p>
+      <i>One robot.</i> A robot that stands or drives on one of the two outer paths blocks one place of the graph, and the rest remains connected through the other two paths. At c this is not the case: the cross aisle and both crossings are in sight, and the west is separated from the east. On every leg to or from c, however, one of the crossings is out of sight for a part of the time, and it joins the two sides again. A technician of unlimited speed at any unobserved place can therefore reach every other unobserved zone during each leg, and after it \(D\) consists of all zones that the robot does not have in sight at that moment: nine zones at a corner, eight at a crossing, six at c (Proposition 3). An exhaustive search confirms this: from any of the seven stations only seven epistemic states can arise, one for each station the robot may be at, and \(D\) is empty in none of them. Aletheia, given the domain, exhausts its search space and reports that no solution exists. The result holds for courses of any length.
+    </p>
+    <p>
+      The proposition assumes a technician of unlimited speed. For one of at most 1.0&#8202;m/s the sequences of legs of a robot that drives at 0.26&#8202;m/s were enumerated on the floor plan, with the time of its turns neglected, which favours the robot. In none of them is the area in which the technician could be ever less than 54 of 77 square metres. A robot that is fast in comparison with the technician is not covered by this computation.
+    </p>
+    <p>
+      <i>Two robots.</i> One robot is stationed at c. The two crossings and the aisle are then permanently in sight, and the rest of the hall is divided into two chains without a connection between them. The first leg, to c, removes n and x from \(D\). The other robot then drives round once, each of its six legs removes one aisle, no zone is recontaminated, and after seven legs \(D\) is empty (Proposition 4). This holds for a technician of any speed. No plan from the south crossing has fewer legs. The robot at c inspects no further aisle, so that a checklist would not record its contribution, and it is the condition under which the knowledge acquired by the other robot is preserved.
+    </p>
+    <p>
+      <i>Two doors.</i> With the two fire doors shut the circuits are cut, and the hall is a path with a dead end at either side. A robot that begins in one dead end and drives to the other leaves behind it only zones that the technician cannot reach. From the south crossing this takes eleven legs, three of them to reach the first dead end (Proposition 5). The two doors thus replace the second robot.
+    </p>
+    <figure class="demo-figure">
+      <img src="media/cleared-zone-frames.png" alt="Plans of the hall at five moments of each of the four courses, with the area where the technician could still be in red. Under the checklist and with one robot the red moves about and never shrinks for good; with two robots and with the doors shut it shrinks to nothing" style="width:100%;max-width:960px" loading="lazy">
+      <figcaption><b>Figure 7.</b> 
+        The area in which the technician could still be, at five moments of each course as planned, with its size. At each step it grows over the floor at 1.0&#8202;m/s, the greatest speed assumed for the technician, and the cells in sight are then removed.
+      </figcaption>
+    </figure>
+
+    <h3 style="margin-top:2rem">Interactive model</h3>
+    <p>
+      The panel applies one leg at a time. Red zones are those of the set
+      \(D\), in which the technician may be according to the knowledge of the
+      robots. The transitions are those of the event model of this page,
+      tabulated for every epistemic state that can arise from the south
+      crossing.
+    </p>
+    <div class="cz-w" id="cz-w">
+      <div class="cz-ctl">
+        <label>robots <select id="cz-n"><option value="1">one</option><option value="2" selected>two</option></select></label>
+        <label><input type="checkbox" id="cz-d"> fire doors shut</label>
+        <span class="cz-who" id="cz-who">next leg by
+          <label><input type="radio" name="cz-r" value="0" checked> <b class="cz-a">a</b></label>
+          <label><input type="radio" name="cz-r" value="1"> <b class="cz-b">b</b></label></span>
+        <button type="button" id="cz-plan">next leg of the plan</button>
+        <button type="button" id="cz-new">start again</button>
+      </div>
+      <svg id="cz-hall" viewBox="-7.3 -4.8 14.6 9.6" role="img" aria-label="Plan of the hall with the zones that remain possible"></svg>
+      <p id="cz-say" class="note" aria-live="polite"></p>
+    </div>
+    <script>
+    (function () {
+      var DATA = {"zones":["n","x","s","w1","w2","w3","e1","e2","e3"],"bays":[["w1",-4.2,2.0,1.2,0.8],["w2",-5.3,-1.5,0.8,1.2],["w3",-3.2,-2.8,1.2,0.8],["e1",3.0,-2.8,1.2,0.8],["e2",4.5,0.3,0.8,1.2],["e3",2.0,2.0,1.2,0.8]],"place":{"c":[0.0,0.0],"n":[0.0,3.65],"s":[0.0,-3.65],"nw":[-6.15,3.65],"sw":[-6.15,-3.65],"ne":[6.15,3.65],"se":[6.15,-3.65],"dw":[-2.6,3.65],"de":[2.6,-3.65]},"modes":{"1o":{"at":[["s"],["sw"],["c"],["se"],["nw"],["n"],["ne"]],"d":[507,511,504,511,511,510,511],"go":[{"0sw":1,"0c":2,"0se":3},{"0nw":4,"0s":0},{"0s":0,"0n":5},{"0s":0,"0ne":6},{"0n":5,"0sw":1},{"0ne":6,"0c":2,"0nw":4},{"0se":3,"0n":5}],"stations":["c","n","ne","nw","s","se","sw"],"plan":null},"1d":{"at":[["s"],["sw"],["c"],["nw"],["n"],["dw"],["ne"],["nw"],["se"],["sw"],["de"],["s"],["se"],["c"],["ne"],["n"],["n"],["ne"],["c"],["se"],["s"],["de"],["sw"],["se"],["nw"],["ne"],["dw"],["n"],["nw"],["c"],["sw"],["s"]],"d":[507,511,504,511,510,479,511,479,511,463,255,451,255,448,127,448,62,384,56,256,56,0,48,0,32,0,0,0,0,0,0,0],"go":[{"0sw":1,"0c":2},{"0nw":3,"0s":0},{"0s":0,"0n":4},{"0dw":5,"0sw":1},{"0ne":6,"0c":2},{"0nw":7},{"0se":8,"0n":4},{"0dw":5,"0sw":9},{"0de":10,"0ne":6},{"0nw":7,"0s":11},{"0se":12},{"0sw":9,"0c":13},{"0de":10,"0ne":14},{"0s":11,"0n":15},{"0se":12,"0n":16},{"0ne":17,"0c":13},{"0ne":14,"0c":18},{"0se":19,"0n":15},{"0s":20,"0n":16},{"0de":21,"0ne":17},{"0sw":22,"0c":18},{"0se":23},{"0nw":24,"0s":20},{"0de":21,"0ne":25},{"0dw":26,"0sw":22},{"0se":23,"0n":27},{"0nw":28},{"0ne":25,"0c":29},{"0dw":26,"0sw":30},{"0s":31,"0n":27},{"0nw":28,"0s":31},{"0sw":30,"0c":29}],"stations":["c","de","dw","n","ne","nw","s","se","sw"],"plan":["0sw","0nw","0dw","0nw","0sw","0s","0c","0n","0ne","0se","0de"]},"2o":{"at":[["s","s"],["sw","s"],["c","s"],["se","s"],["s","sw"],["s","c"],["s","se"],["nw","s"],["sw","c"],["sw","se"],["n","s"],["c","sw"],["c","se"],["ne","s"],["se","sw"],["se","c"],["c","sw"],["s","nw"],["sw","c"],["se","c"],["s","n"],["c","se"],["s","ne"],["n","s"],["nw","sw"],["nw","c"],["nw","se"],["sw","s"],["sw","n"],["s","se"],["sw","ne"],["ne","s"],["nw","s"],["n","sw"],["n","c"],["n","se"],["s","sw"],["c","nw"],["c","ne"],["n","s"],["ne","sw"],["ne","c"],["ne","se"],["se","nw"],["se","s"],["se","n"],["c","nw"],["sw","nw"],["s","n"],["nw","c"],["ne","c"],["c","n"],["s","ne"],["s","nw"],["c","ne"],["se","ne"],["s","n"],["n","sw"],["nw","n"],["nw","ne"],["s","n"],["sw","nw"],["n","s"],["ne","se"],["nw","sw"],["n","nw"],["ne","c"],["nw","c"],["n","ne"],["c","n"],["c","n"],["n","se"],["ne","nw"],["ne","n"],["se","ne"],["sw","n"],["n","c"],["n","c"],["c","ne"],["c","nw"],["se","n"],["n","nw"],["se","c"],["sw","c"],["c","ne"],["c","nw"],["c","ne"],["c","nw"],["n","ne"],["nw","n"],["ne","c"],["nw","c"],["ne","c"],["nw","c"],["c","se"],["c","sw"],["ne","n"],["s","c"],["s","c"],["c","se"],["c","sw"],["c","se"],["c","sw"],["se","c"],["sw","c"],["se","c"],["sw","c"],["c","s"],["c","s"],["sw","c"],["se","c"],["c","s"],["s","c"],["c","sw"],["c","se"],["nw","c"],["ne","c"],["n","s"],["c","sw"],["c","se"],["sw","c"],["se","c"],["s","n"],["c","nw"],["c","ne"],["n","c"],["ne","s"],["nw","s"],["n","sw"],["n","se"],["s","sw"],["c","nw"],["s","se"],["c","ne"],["nw","c"],["sw","s"],["sw","n"],["ne","c"],["se","s"],["se","n"],["c","n"],["s","ne"],["s","nw"],["ne","sw"],["ne","se"],["nw","sw"],["nw","se"],["n","nw"],["n","ne"],["se","sw"],["sw","se"],["nw","n"],["sw","ne"],["sw","nw"],["ne","n"],["se","ne"],["se","nw"],["ne","nw"],["nw","ne"]],"d":[507,499,504,251,499,504,251,483,504,511,504,496,248,123,511,504,504,483,496,248,504,504,123,450,495,504,511,507,510,507,511,507,507,510,504,510,507,480,120,58,511,504,383,511,507,510,504,495,450,480,120,504,507,507,504,383,58,462,510,511,506,511,506,511,511,510,440,472,510,448,56,318,511,510,511,462,448,56,440,472,318,478,312,456,384,448,56,24,446,478,384,448,56,24,312,456,446,56,448,256,448,56,8,256,448,56,8,56,448,48,192,0,0,48,192,32,64,0,0,0,0,0,0,32,64,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"go":[{"0sw":1,"0c":2,"0se":3,"1sw":4,"1c":5,"1se":6},{"0nw":7,"1c":8,"1se":9},{"0n":10,"1sw":11,"1se":12},{"0ne":13,"1sw":14,"1c":15},{"0c":16,"0se":14,"1nw":17},{"0sw":18,"0se":19,"1n":20},{"0sw":9,"0c":21,"1ne":22},{"0n":23,"0sw":1,"1sw":24,"1c":25,"1se":26},{"0nw":25,"0s":5,"1s":27,"1n":28},{"0nw":26,"0s":29,"1s":27,"1ne":30},{"0ne":31,"0c":2,"0nw":32,"1sw":33,"1c":34,"1se":35},{"0s":36,"0n":33,"1nw":37,"1s":2},{"0s":29,"0n":35,"1s":2,"1ne":38},{"0se":3,"0n":39,"1sw":40,"1c":41,"1se":42},{"0s":36,"0ne":40,"1nw":43,"1s":44},{"0s":5,"0ne":41,"1s":44,"1n":45},{"0s":36,"0n":33,"1nw":46,"1s":2},{"0sw":47,"0c":46,"0se":43,"1n":48,"1sw":4},{"0nw":49,"0s":5,"1s":27,"1n":28},{"0s":5,"0ne":50,"1s":44,"1n":45},{"0sw":28,"0c":51,"0se":45,"1ne":52,"1c":5,"1nw":53},{"0s":29,"0n":35,"1s":2,"1ne":54},{"0sw":30,"0c":54,"0se":55,"1se":6,"1n":56},{"0ne":31,"0c":2,"0nw":7,"1sw":57,"1c":34,"1se":35},{"0n":57,"1s":7},{"0n":34,"0sw":8,"1s":32,"1n":58},{"0n":35,"0sw":9,"1s":32,"1ne":59},{"0nw":32,"1c":8,"1se":9},{"0nw":58,"0s":60,"1ne":30,"1c":8,"1nw":61},{"0sw":9,"0c":21,"1ne":52},{"0nw":59,"0s":52,"1se":9,"1n":28},{"0se":44,"0n":62,"1sw":40,"1c":41,"1se":63},{"0n":62,"0sw":27,"1sw":64,"1c":25,"1se":26},{"0ne":40,"0c":16,"0nw":64,"1nw":65,"1s":62},{"0ne":66,"0nw":67,"1s":10},{"0ne":63,"0c":21,"0nw":26,"1s":62,"1ne":68},{"0c":16,"0se":14,"1nw":53},{"0s":53,"0n":65,"1n":69,"1sw":11},{"0s":52,"0n":68,"1se":12,"1n":70},{"0ne":13,"0c":2,"0nw":32,"1sw":33,"1c":34,"1se":71},{"0se":14,"0n":33,"1nw":72,"1s":31},{"0se":15,"0n":34,"1s":31,"1n":73},{"0n":71,"1s":13},{"0s":53,"0ne":72,"1n":45,"1sw":14},{"0ne":31,"1sw":14,"1c":15},{"0s":60,"0ne":73,"1ne":74,"1c":15,"1nw":43},{"0s":53,"0n":65,"1n":51,"1sw":16},{"0s":17,"1n":75},{"0sw":75,"0c":51,"0se":45,"1ne":52,"1c":5,"1nw":17},{"0n":76,"0sw":18,"1s":32,"1n":58},{"0se":19,"0n":77,"1s":31,"1n":73},{"0s":20,"1ne":78,"1nw":79},{"0sw":30,"0c":54,"0se":74,"1se":29,"1n":60},{"0sw":61,"0c":46,"0se":43,"1n":60,"1sw":36},{"0s":52,"0n":68,"1se":21,"1n":51},{"0s":22,"1n":80},{"0sw":28,"0c":51,"0se":80,"1ne":22,"1c":5,"1nw":53},{"0ne":40,"0c":16,"0nw":24,"1nw":81,"1s":23},{"0sw":28,"1ne":59,"1c":25},{"0n":68,"0sw":30,"1se":26,"1n":58},{"0sw":28,"0c":51,"0se":45,"1ne":52,"1c":5,"1nw":53},{"0s":53,"1n":28},{"0ne":31,"0c":2,"0nw":32,"1sw":33,"1c":34,"1se":35},{"0n":35,"1s":31},{"0n":33,"1s":32},{"0ne":72,"0c":46,"1sw":33},{"0se":82,"0n":34,"1s":31,"1n":73},{"0n":34,"0sw":83,"1s":32,"1n":58},{"0c":54,"0nw":59,"1se":35},{"0s":20,"1ne":84,"1nw":85},{"0s":20,"1ne":86,"1nw":87},{"0ne":42,"0c":21,"0nw":26,"1s":39,"1ne":88},{"0se":43,"0n":65,"1n":73,"1sw":40},{"0se":45,"1c":41,"1nw":72},{"0s":52,"1n":45},{"0nw":89,"0s":48,"1ne":30,"1c":8,"1nw":47},{"0ne":90,"0nw":91,"1s":10},{"0ne":92,"0nw":93,"1s":10},{"0s":52,"0n":68,"1se":94,"1n":51},{"0s":53,"0n":65,"1n":51,"1sw":95},{"0s":56,"0ne":96,"1ne":55,"1c":15,"1nw":43},{"0ne":72,"0c":46,"1sw":57},{"0s":97,"0ne":66,"1s":44,"1n":45},{"0nw":67,"0s":98,"1s":27,"1n":28},{"0s":52,"0n":68,"1se":99,"1n":69},{"0s":53,"0n":65,"1n":69,"1sw":100},{"0s":52,"0n":68,"1se":101,"1n":70},{"0s":53,"0n":65,"1n":70,"1sw":102},{"0c":54,"0nw":59,"1se":71},{"0sw":75,"1ne":59,"1c":25},{"0se":103,"0n":76,"1s":31,"1n":73},{"0n":76,"0sw":104,"1s":32,"1n":58},{"0se":105,"0n":77,"1s":31,"1n":73},{"0n":77,"0sw":106,"1s":32,"1n":58},{"0s":29,"0n":35,"1s":107,"1ne":78},{"0s":36,"0n":33,"1nw":79,"1s":108},{"0se":80,"1c":41,"1nw":72},{"0sw":109,"0se":105,"1n":20},{"0sw":104,"0se":110,"1n":20},{"0s":29,"0n":35,"1s":111,"1ne":84},{"0s":36,"0n":33,"1nw":85,"1s":108},{"0s":29,"0n":35,"1s":107,"1ne":86},{"0s":36,"0n":33,"1nw":87,"1s":111},{"0s":112,"0ne":90,"1s":44,"1n":45},{"0nw":91,"0s":98,"1s":27,"1n":28},{"0s":97,"0ne":92,"1s":44,"1n":45},{"0nw":93,"0s":112,"1s":27,"1n":28},{"0n":10,"1sw":113,"1se":101},{"0n":10,"1sw":100,"1se":114},{"0nw":115,"0s":97,"1s":27,"1n":28},{"0s":98,"0ne":116,"1s":44,"1n":45},{"0n":117,"1sw":118,"1se":119},{"0sw":120,"0se":121,"1n":122},{"0s":36,"0n":33,"1nw":123,"1s":107},{"0s":29,"0n":35,"1s":108,"1ne":124},{"0n":125,"0sw":109,"1s":32,"1n":58},{"0se":110,"0n":125,"1s":31,"1n":73},{"0ne":126,"0c":111,"0nw":127,"1sw":128,"1c":125,"1se":129},{"0s":130,"0n":128,"1nw":131,"1s":111},{"0s":132,"0n":129,"1s":111,"1ne":133},{"0nw":134,"0s":112,"1s":135,"1n":136},{"0s":112,"0ne":137,"1s":138,"1n":139},{"0sw":136,"0c":140,"0se":139,"1ne":141,"1c":112,"1nw":142},{"0s":53,"0n":65,"1n":140,"1sw":113},{"0s":52,"0n":68,"1se":114,"1n":140},{"0ne":137,"0nw":134,"1s":117},{"0se":138,"0n":117,"1sw":143,"1c":137,"1se":144},{"0n":117,"0sw":135,"1sw":145,"1c":134,"1se":146},{"0ne":143,"0c":118,"0nw":145,"1nw":147,"1s":117},{"0ne":144,"0c":119,"0nw":146,"1s":117,"1ne":148},{"0c":118,"0se":149,"1nw":142},{"0s":142,"0n":147,"1n":140,"1sw":118},{"0sw":150,"0c":119,"1ne":141},{"0s":141,"0n":148,"1se":119,"1n":140},{"0n":125,"0sw":120,"1s":127,"1n":151},{"0nw":127,"1c":120,"1se":150},{"0nw":151,"0s":122,"1ne":152,"1c":120,"1nw":153},{"0se":121,"0n":125,"1s":126,"1n":154},{"0ne":126,"1sw":149,"1c":121},{"0s":122,"0ne":154,"1ne":155,"1c":121,"1nw":156},{"0s":122,"1ne":133,"1nw":131},{"0sw":152,"0c":133,"0se":155,"1se":132,"1n":122},{"0sw":153,"0c":131,"0se":156,"1n":122,"1sw":130},{"0se":149,"0n":128,"1nw":157,"1s":126},{"0n":129,"1s":126},{"0n":128,"1s":127},{"0n":129,"0sw":150,"1s":127,"1ne":158},{"0ne":157,"0c":131,"1sw":128},{"0c":133,"0nw":158,"1se":129},{"0s":130,"0ne":143,"1nw":156,"1s":138},{"0nw":146,"0s":132,"1s":135,"1ne":152},{"0sw":136,"1ne":158,"1c":134},{"0nw":158,"0s":141,"1se":150,"1n":136},{"0s":142,"1n":136},{"0se":139,"1c":137,"1nw":157},{"0s":141,"1n":139},{"0s":142,"0ne":157,"1n":139,"1sw":149},{"0se":156,"0n":147,"1n":154,"1sw":143},{"0n":148,"0sw":152,"1se":146,"1n":151}],"stations":["c","n","ne","nw","s","se","sw"],"plan":["0c","1sw","1nw","1n","1ne","1se","1s"]},"2d":{"at":[["s","s"],["sw","s"],["c","s"],["s","sw"],["s","c"],["nw","s"],["sw","c"],["n","s"],["c","sw"],["s","nw"],["s","n"],["dw","s"],["nw","sw"],["nw","c"],["sw","n"],["ne","s"],["n","sw"],["n","c"],["c","nw"],["sw","nw"],["s","dw"],["c","n"],["s","ne"],["nw","s"],["dw","sw"],["dw","c"],["nw","n"],["sw","ne"],["se","s"],["ne","sw"],["ne","c"],["n","nw"],["c","dw"],["sw","dw"],["s","nw"],["c","ne"],["s","se"],["sw","s"],["nw","sw"],["nw","c"],["dw","nw"],["dw","n"],["nw","ne"],["sw","se"],["de","s"],["se","sw"],["se","c"],["ne","nw"],["ne","n"],["n","dw"],["c","nw"],["nw","dw"],["sw","nw"],["s","sw"],["n","ne"],["c","se"],["s","de"],["sw","c"],["nw","n"],["dw","ne"],["nw","se"],["sw","de"],["se","s"],["de","sw"],["de","c"],["se","nw"],["se","n"],["ne","dw"],["n","nw"],["c","sw"],["n","se"],["c","de"],["s","se"],["s","c"],["sw","n"],["nw","ne"],["dw","se"],["nw","de"],["sw","se"],["ne","s"],["se","sw"],["se","c"],["de","nw"],["de","n"],["se","dw"],["se","ne"],["ne","nw"],["n","sw"],["c","s"],["ne","se"],["n","de"],["c","se"],["s","ne"],["s","n"],["sw","ne"],["nw","se"],["dw","de"],["nw","se"],["sw","ne"],["n","s"],["ne","sw"],["ne","c"],["se","nw"],["se","n"],["de","dw"],["de","ne"],["se","nw"],["ne","sw"],["n","s"],["ne","de"],["n","se"],["c","ne"],["s","n"],["c","n"],["s","ne"],["sw","se"],["nw","de"],["dw","se"],["nw","ne"],["sw","n"],["c","s"],["n","sw"],["n","c"],["ne","nw"],["ne","n"],["se","dw"],["se","ne"],["de","nw"],["de","se"],["se","sw"],["ne","s"],["n","c"],["se","de"],["ne","se"],["n","ne"],["c","n"],["s","c"],["c","ne"],["s","se"],["sw","de"],["nw","se"],["dw","ne"],["nw","n"],["sw","c"],["c","sw"],["n","nw"],["ne","dw"],["se","nw"],["de","sw"],["se","s"],["ne","c"],["n","ne"],["c","se"],["s","de"],["sw","se"],["nw","ne"],["dw","n"],["nw","c"],["sw","s"],["s","sw"],["c","nw"],["n","dw"],["ne","nw"],["se","sw"],["de","s"],["se","c"],["ne","n"],["n","se"],["c","de"],["s","se"],["sw","ne"],["nw","n"],["dw","c"],["nw","s"],["s","nw"],["c","dw"],["n","nw"],["ne","sw"],["se","s"],["de","c"],["se","n"],["ne","se"],["n","de"],["c","se"],["s","ne"],["sw","n"],["nw","c"],["dw","s"],["nw","sw"],["sw","nw"],["s","dw"],["c","nw"],["n","sw"],["ne","s"],["se","c"],["de","n"],["se","ne"],["ne","de"],["n","se"],["c","ne"],["s","n"],["sw","c"],["nw","s"],["dw","sw"],["sw","dw"],["s","nw"],["c","sw"],["n","s"],["ne","c"],["se","n"],["de","ne"],["se","de"],["ne","se"],["n","ne"],["c","n"],["s","c"],["sw","s"],["nw","sw"],["dw","nw"],["nw","dw"],["sw","nw"],["s","sw"],["c","s"],["n","c"],["ne","n"],["se","ne"],["de","se"]],"d":[507,499,504,499,504,483,496,504,496,483,504,451,495,480,496,440,496,504,480,495,451,504,440,451,463,448,480,432,312,432,440,480,448,463,451,440,312,451,463,448,479,448,416,304,56,304,312,416,446,448,448,479,463,451,446,312,56,448,448,384,288,48,56,48,56,288,318,384,448,448,318,56,56,448,448,384,256,32,48,56,48,56,32,62,256,383,384,448,448,383,62,56,56,448,384,256,0,32,48,56,48,56,32,62,0,127,256,384,448,127,62,56,56,448,384,256,0,0,32,48,56,48,56,32,62,0,127,0,255,256,384,448,255,127,62,56,56,384,256,0,0,0,32,48,48,32,0,0,0,256,384,384,256,0,0,0,0,32,48,48,32,0,0,0,0,256,384,256,0,0,0,0,0,32,32,0,0,0,0,0,256,256,0,0,0,0,0,0,32,32,0,0,0,0,0,0,256,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"go":[{"0sw":1,"0c":2,"1sw":3,"1c":4},{"0nw":5,"1c":6},{"0n":7,"1sw":8},{"0c":8,"1nw":9},{"0sw":6,"1n":10},{"0dw":11,"0sw":1,"1sw":12,"1c":13},{"0nw":13,"0s":4,"1s":1,"1n":14},{"0ne":15,"0c":2,"1sw":16,"1c":17},{"0s":3,"0n":16,"1nw":18,"1s":2},{"0sw":19,"0c":18,"1dw":20,"1sw":3},{"0sw":14,"0c":21,"1ne":22,"1c":4},{"0nw":23,"1sw":24,"1c":25},{"0dw":24,"1s":5},{"0dw":25,"0sw":6,"1s":5,"1n":26},{"0nw":26,"0s":10,"1ne":27,"1c":6},{"0se":28,"0n":7,"1sw":29,"1c":30},{"0ne":29,"0c":8,"1nw":31,"1s":7},{"0ne":30,"1s":7},{"0s":9,"0n":31,"1dw":32,"1sw":8},{"0s":9,"1dw":33},{"0sw":33,"0c":32,"1nw":34},{"0s":10,"1ne":35},{"0sw":27,"0c":35,"1se":36,"1n":10},{"0dw":11,"0sw":37,"1sw":38,"1c":39},{"0nw":38,"1nw":40,"1s":11},{"0nw":39,"1s":11,"1n":41},{"0dw":41,"0sw":14,"1ne":42,"1c":13},{"0nw":42,"0s":22,"1se":43,"1n":14},{"0de":44,"0ne":15,"1sw":45,"1c":46},{"0se":45,"0n":16,"1nw":47,"1s":15},{"0se":46,"0n":17,"1s":15,"1n":48},{"0ne":47,"0c":18,"1dw":49,"1sw":16},{"0s":20,"0n":49,"1nw":50},{"0nw":51,"0s":20,"1nw":52},{"0sw":52,"0c":50,"1dw":20,"1sw":53},{"0s":22,"0n":54,"1se":55,"1n":21},{"0sw":43,"0c":55,"1de":56,"1ne":22},{"0nw":23,"1c":57},{"0dw":24,"1s":23},{"0dw":25,"0sw":57,"1s":23,"1n":58},{"1sw":24},{"0nw":58,"1ne":59,"1c":25},{"0dw":59,"0sw":27,"1se":60,"1n":26},{"0nw":60,"0s":36,"1de":61,"1ne":27},{"0se":62,"1sw":63,"1c":64},{"0de":63,"0ne":29,"1nw":65,"1s":28},{"0de":64,"0ne":30,"1s":28,"1n":66},{"0se":65,"0n":31,"1dw":67,"1sw":29},{"0se":66,"1c":30},{"0ne":67,"0c":32,"1nw":68},{"0s":34,"0n":68,"1dw":32,"1sw":69},{"0sw":33},{"0s":34,"1dw":33},{"0c":69,"1nw":34},{"0c":35,"1se":70},{"0s":36,"0n":70,"1de":71,"1ne":35},{"0sw":61,"0c":71,"1se":72},{"0nw":39,"0s":73,"1s":37,"1n":74},{"0dw":41,"0sw":74,"1ne":75,"1c":39},{"0nw":75,"1se":76,"1n":41},{"0dw":76,"0sw":43,"1de":77,"1ne":42},{"0nw":77,"0s":56,"1se":78},{"0de":44,"0ne":79,"1sw":80,"1c":81},{"0se":80,"1nw":82,"1s":44},{"0se":81,"1s":44,"1n":83},{"0de":82,"0ne":47,"1dw":84,"1sw":45},{"0de":83,"0ne":48,"1ne":85,"1c":46},{"0se":84,"0n":49,"1nw":86},{"0ne":86,"0c":50,"1dw":49,"1sw":87},{"0s":53,"0n":87,"1nw":50,"1s":88},{"0ne":89,"0c":55,"1de":90,"1ne":54},{"0s":56,"0n":90,"1se":91},{"0sw":78,"0c":91,"1de":56,"1ne":92},{"0sw":57,"1n":93},{"0nw":58,"0s":93,"1ne":94,"1c":57},{"0dw":59,"0sw":94,"1se":95,"1n":58},{"0nw":95,"1de":96,"1ne":59},{"0dw":96,"0sw":61,"1se":97},{"0nw":97,"0s":72,"1de":61,"1ne":98},{"0se":62,"0n":99,"1sw":100,"1c":101},{"0de":63,"0ne":100,"1nw":102,"1s":62},{"0de":64,"0ne":101,"1s":62,"1n":103},{"0se":102,"1dw":104,"1sw":63},{"0se":103,"1ne":105,"1c":64},{"0de":104,"0ne":67,"1nw":106},{"0de":105,"1n":66},{"0se":106,"0n":68,"1dw":67,"1sw":107},{"0ne":107,"0c":69,"1nw":68,"1s":108},{"0n":108,"1sw":69},{"0n":70,"1de":109},{"0ne":109,"0c":71,"1se":110},{"0s":72,"0n":110,"1de":71,"1ne":111},{"0sw":98,"0c":111,"1se":72,"1n":112},{"0sw":74,"0c":113,"1ne":114,"1c":73},{"0nw":75,"0s":114,"1se":115,"1n":74},{"0dw":76,"0sw":115,"1de":116,"1ne":75},{"0nw":116,"1se":117},{"0dw":117,"0sw":78,"1de":77,"1ne":118},{"0nw":118,"0s":92,"1se":78,"1n":119},{"0ne":79,"0c":120,"1sw":121,"1c":122},{"0se":80,"0n":121,"1nw":123,"1s":79},{"0se":81,"0n":122,"1s":79,"1n":124},{"0de":82,"0ne":123,"1dw":125,"1sw":80},{"0de":83,"0ne":124,"1ne":126,"1c":81},{"0se":125,"1nw":127},{"0se":126,"1se":128,"1n":83},{"0de":127,"0ne":86,"1dw":84,"1sw":129},{"0se":129,"0n":87,"1nw":86,"1s":130},{"0ne":130,"0c":88,"1sw":87,"1c":131},{"0se":132,"0n":90,"1se":133},{"0ne":133,"0c":91,"1de":90,"1ne":134},{"0s":92,"0n":134,"1se":91,"1n":135},{"0sw":119,"0c":135,"1ne":92,"1c":136},{"0s":93,"1ne":137},{"0sw":94,"0c":137,"1se":138,"1n":93},{"0nw":95,"0s":138,"1de":139,"1ne":94},{"0dw":96,"0sw":139,"1se":140},{"0nw":140,"1de":96,"1ne":141},{"0dw":141,"0sw":98,"1se":97,"1n":142},{"0nw":142,"0s":112,"1ne":98,"1c":143},{"0n":99,"1sw":144},{"0ne":100,"0c":144,"1nw":145,"1s":99},{"0ne":101,"1s":99},{"0se":102,"0n":145,"1dw":146,"1sw":100},{"0se":103,"1c":101},{"0de":104,"0ne":146,"1nw":147},{"0de":105,"1n":103},{"0se":147,"1dw":104,"1sw":148},{"1ne":105},{"0de":148,"0ne":107,"1nw":106,"1s":149},{"0se":149,"0n":108,"1sw":107,"1c":150},{"0ne":150,"1s":108},{"0ne":109},{"0n":110,"1de":109},{"0c":111,"1se":110},{"0s":112,"1ne":111},{"0sw":143,"1n":112},{"0s":114,"0n":151,"1se":152,"1n":113},{"0sw":115,"0c":152,"1de":153,"1ne":114},{"0nw":116,"0s":153,"1se":154},{"0dw":117,"0sw":154,"1de":116,"1ne":155},{"0nw":155,"1se":117,"1n":156},{"0dw":156,"0sw":119,"1ne":118,"1c":157},{"0nw":157,"0s":136,"1s":158,"1n":119},{"0s":159,"0n":121,"1nw":160,"1s":120},{"0ne":123,"0c":160,"1dw":161,"1sw":121},{"0se":125,"0n":161,"1nw":162},{"0de":127,"0ne":162,"1dw":125,"1sw":163},{"0se":163,"1nw":127,"1s":164},{"0de":164,"0ne":130,"1sw":129,"1c":165},{"0se":165,"0n":131,"1s":130,"1n":166},{"0c":137,"1se":167},{"0s":138,"0n":167,"1de":168,"1ne":137},{"0sw":139,"0c":168,"1se":169},{"0nw":140,"0s":169,"1de":139,"1ne":170},{"0dw":141,"0sw":170,"1se":140,"1n":171},{"0nw":171,"1ne":141,"1c":172},{"0dw":172,"0sw":143,"1s":173,"1n":142},{"0nw":173,"1c":143},{"0c":144,"1nw":174},{"0s":174,"0n":145,"1dw":175,"1sw":144},{"0ne":146,"0c":175,"1nw":176},{"0se":147,"0n":176,"1dw":146,"1sw":177},{"0de":148,"0ne":177,"1nw":147,"1s":178},{"0se":178,"1sw":148,"1c":179},{"0de":179,"0ne":150,"1s":149,"1n":180},{"0se":180,"1c":150},{"0ne":181,"0c":152,"1de":182,"1ne":151},{"0s":153,"0n":182,"1se":183},{"0sw":154,"0c":183,"1de":153,"1ne":184},{"0nw":155,"0s":184,"1se":154,"1n":185},{"0dw":156,"0sw":185,"1ne":155,"1c":186},{"0nw":186,"1s":187,"1n":156},{"0dw":187,"0sw":158,"1sw":188,"1c":157},{"0sw":189,"0c":160,"1dw":190,"1sw":159},{"0s":190,"0n":161,"1nw":191},{"0ne":162,"0c":191,"1dw":161,"1sw":192},{"0se":163,"0n":192,"1nw":162,"1s":193},{"0de":164,"0ne":193,"1sw":163,"1c":194},{"0se":194,"1s":164,"1n":195},{"0de":195,"0ne":166,"1ne":196,"1c":165},{"0n":167,"1de":197},{"0ne":197,"0c":168,"1se":198},{"0s":169,"0n":198,"1de":168,"1ne":199},{"0sw":170,"0c":199,"1se":169,"1n":200},{"0nw":171,"0s":200,"1ne":170,"1c":201},{"0dw":172,"0sw":201,"1s":202,"1n":171},{"0nw":202,"1sw":203,"1c":172},{"0dw":203,"1s":173},{"0s":174,"1dw":204},{"0sw":204,"0c":175,"1nw":205},{"0s":205,"0n":176,"1dw":175,"1sw":206},{"0ne":177,"0c":206,"1nw":176,"1s":207},{"0se":178,"0n":207,"1sw":177,"1c":208},{"0de":179,"0ne":208,"1s":178,"1n":209},{"0se":209,"1ne":210,"1c":179},{"0de":210,"1n":180},{"0se":211,"0n":182,"1se":212},{"0ne":212,"0c":183,"1de":182,"1ne":213},{"0s":184,"0n":213,"1se":183,"1n":214},{"0sw":185,"0c":214,"1ne":184,"1c":215},{"0nw":186,"0s":215,"1s":216,"1n":185},{"0dw":187,"0sw":216,"1sw":217,"1c":186},{"0nw":217,"1nw":218,"1s":187},{"0nw":219,"0s":190,"1nw":220},{"0sw":220,"0c":191,"1dw":190,"1sw":221},{"0s":221,"0n":192,"1nw":191,"1s":222},{"0ne":193,"0c":222,"1sw":192,"1c":223},{"0se":194,"0n":223,"1s":193,"1n":224},{"0de":195,"0ne":224,"1ne":225,"1c":194},{"0se":225,"1se":226,"1n":195},{"0ne":197},{"0n":198,"1de":197},{"0c":199,"1se":198},{"0s":200,"1ne":199},{"0sw":201,"1n":200},{"0nw":202,"1c":201},{"0dw":203,"1s":202},{"1sw":203},{"0sw":204},{"0s":205,"1dw":204},{"0c":206,"1nw":205},{"0n":207,"1sw":206},{"0ne":208,"1s":207},{"0se":209,"1c":208},{"0de":210,"1n":209},{"1ne":210}],"stations":["c","de","dw","n","ne","nw","s","se","sw"],"plan":["0sw","0nw","0dw","1c","1n","1ne","1se","1de"]}}};
+      var $ = function (i) { return document.getElementById(i); }, NS = 'http://www.w3.org/2000/svg', COL = ['#1e64d6', '#dc8a0a'];
+      function el(p, n, a, t) { var e = document.createElementNS(NS, n); for (var k in a) e.setAttribute(k, a[k]); if (t !== undefined) e.textContent = t; p.appendChild(e); return e; }
+      var A = {n: [[-0.8, -4.5, 1.6, 1.7]], x: [[-0.8, -2.8, 1.6, 5.6]], s: [[-0.8, 2.8, 1.6, 1.7]], w1: [[-5.3, 2.8, 4.5, 1.7]], w2: [[-7, -4.5, 1.7, 9]], w3: [[-5.3, -4.5, 4.5, 1.7]],
+        e1: [[0.8, -4.5, 4.5, 1.7]], e2: [[5.3, -4.5, 1.7, 9]], e3: [[0.8, 2.8, 4.5, 1.7]]};
+      DATA.bays.forEach(function (b) { A[b[0]].push(b.slice(1)); });
+      var at, legs, plan;
+      function mode() { return $('cz-n').value + ($('cz-d').checked ? 'd' : 'o'); }
+      function table() { return DATA.modes[mode()]; }
+      function fresh() { at = 0; legs = 0; plan = 0; draw(); }
+      function drive(i, v) { var to = table().go[at][i + v]; if (to === undefined) return; at = to; legs += 1; draw(); }
+      function draw() {
+        var T = table(), st = T.at[at], two = st.length === 2, g = $('cz-hall'), D = DATA.zones.filter(function (z, k) { return T.d[at] >> k & 1; });
+        $('cz-who').style.visibility = two ? 'visible' : 'hidden';
+        $('cz-plan').disabled = !T.plan || plan < 0 || plan >= T.plan.length;
+        g.innerHTML = '';
+        el(g, 'rect', {x: -7, y: -4.5, width: 14, height: 9, fill: '#c3c8ce', stroke: '#3a4048', 'stroke-width': 0.14});
+        DATA.zones.forEach(function (z) { A[z].forEach(function (r) { el(g, 'rect', {x: r[0], y: r[1], width: r[2], height: r[3], fill: D.indexOf(z) >= 0 ? '#ec9299' : '#f7f8f9'}); }); });
+        el(g, 'rect', {x: -0.7, y: 4.42, width: 1.4, height: 0.16, fill: '#e0b424'});
+        if ($('cz-d').checked) [[-0.86, -4.5], [0.74, 2.8]].forEach(function (p) { el(g, 'rect', {x: p[0], y: p[1], width: 0.12, height: 1.7, fill: '#ce1c2c'}); });
+        var i = two ? +document.querySelector('input[name=cz-r]:checked').value : 0, go = T.go[at];
+        T.stations.forEach(function (s) {
+          var p = DATA.place[s], can = go[i + s] !== undefined;
+          var c = el(g, 'circle', {cx: p[0], cy: -p[1], r: 0.34, fill: 'white', stroke: can ? COL[i] : '#8a929c', 'stroke-width': can ? 0.09 : 0.04, style: can ? 'cursor:pointer' : ''});
+          var x = el(g, 'text', {x: p[0], y: -p[1] + 0.11, 'text-anchor': 'middle', 'font-size': 0.31, fill: can ? COL[i] : '#5c6570', 'pointer-events': 'none'}, s);
+          if (can) c.addEventListener('click', function () { plan = -1; drive(i, s); });
+        });
+        st.forEach(function (s, k) { var p = DATA.place[s], dx = two && st[0] === st[1] ? (k ? -0.42 : 0.42) : 0;
+          el(g, 'rect', {x: p[0] - 0.3 + dx, y: -p[1] - 0.3, width: 0.6, height: 0.6, rx: 0.08, fill: COL[k], stroke: 'white', 'stroke-width': 0.05});
+          el(g, 'text', {x: p[0] + dx, y: -p[1] + 0.13, 'text-anchor': 'middle', 'font-size': 0.38, 'font-weight': 700, fill: 'white'}, 'ab'[k]); });
+        $('cz-say').textContent = (legs ? 'After ' + legs + (legs === 1 ? ' leg' : ' legs') : 'At the outset') + ' the technician may be in ' + (D.length ? D.length + ' of 9 zones: ' + D.join(', ') + '. The guard of the start fails.' :
+          'no zone. Every robot knows the hall to be empty, and the guard of the start holds.') + (T.plan ? '' : ' There is no plan for one robot with the doors open.');
+      }
+      $('cz-n').onchange = $('cz-d').onchange = fresh; $('cz-new').onclick = fresh;
+      Array.prototype.forEach.call(document.querySelectorAll('input[name=cz-r]'), function (e) { e.onchange = draw; });
+      $('cz-plan').onclick = function () { var T = table(); if (plan < 0) return; var m = T.plan[plan]; plan += 1; var r = document.querySelector('input[name=cz-r][value="' + m[0] + '"]'); if (r) r.checked = true; drive(m[0], m.slice(1)); };
+      fresh();
+    })();
+    </script>
+
+  </div>
+</section>
+
+<section id="floor">
+  <div class="container">
+    <p class="sec-label"><span class="n">8</span> Verification</p>
+    <h3>Soundness of the zone abstraction</h3>
+    <p>
+      The model has nine zones, and the technician stands on a continuous floor. That a zone is empty, that nobody passes a robot, and that a robot at a corner blocks the corridor are claims about lines of sight in a hall with bays and corners. They were verified on a plan of the hall in cells of 0.1&#8202;m. For every leg, every station at which a second robot may stand, or none, and every zone, a person who starts anywhere in that zone is followed over the floor, at any speed, and the zones in which they can be unseen when the leg ends are compared with those of the event model. In 2,592 cases, 1,152 with the circuits open and 1,440 with the doors shut, no reachable zone is missing from the model. In 2,364 of them the two sets are equal; in the others the model contains further zones and is conservative.
+    </p>
+    <p>
+      Containment is sufficient for the plans that clear the hall. It does not support the negative result, since a plan that fails in a conservative model might succeed on the floor. For a single robot with the circuits open the two sets are equal in all 144 cases. As the equality of single legs does not carry over to their sequences, on account of the different places within a zone, the sequences were also enumerated on the floor: for a person of any speed, 17 sets of cells arise at the seven stations, and the contaminated area is at no moment less than 54 m².
+    </p>
+    <p>
+      A related computation, for a person who walks at 1.0&#8202;m/s at most, gives the red area of the film. At every step the area grows by the distance a person can walk, and the cells in sight of a robot are then removed. It contains the technician's true place as long as they have not been seen (Proposition 6); the evaluation compares the two at every sample.
+    </p>
+    <figure class="demo-figure">
+      <img src="media/cleared-zone-area.png" alt="Four curves of square metres over time. The checklist varies between 43 and 54 square metres and ends at 48. One robot stays between 54 and 65 for the whole of two rounds. Two robots go from 54 to zero in 183 seconds, and one robot with the fire doors shut from 62 to zero in 261" style="width:100%;max-width:960px" loading="lazy">
+      <figcaption><b>Figure 8.</b> 
+        The area in which the technician could still be along the four courses as planned, of 77 m² of floor. The checklist ends first, with 48 m² left. At the end of each course the area is the same for a person of unlimited speed as for one of at most 1.0&#8202;m/s.
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="analysis">
+  <div class="container">
+    <p class="sec-label"><span class="n">9</span> Analysis</p>
+    <h3>Formal analysis</h3>
+    <p>
+      Throughout, \(Z\) is the set of the nine zones, \(S_\ell(z)\) the zones from which \(z\) can be reached unseen during the leg \(\ell\) by a technician of unlimited speed, and \(V(p)\) the zones that are in sight whole from the station \(p\). The robots of the team are the agents. &#8220;Nobody seen&#8221; refers to a course on which the event \(\mathit{found}\) has not occurred. The proofs are in the report.
+    </p>
+    <div class="br-prop"><b>Proposition 1 (epistemic state and contaminated set).</b> Let the initial model have the worlds \(\{\mathit{in}_z : z \in D_0\} \cup \{\mathit{out}\}\), all indistinguishable to every robot. After any sequence of legs \(\ell_1, \dots, \ell_k\) with nobody seen, the model is bisimilar to the one with worlds \(\{\mathit{in}_z : z \in D_k\} \cup \{\mathit{out}\}\), all indistinguishable to every robot, where \(D_i = \{ z : S_{\ell_i}(z) \cap D_{i-1} \neq \emptyset \}\). Hence \(K_r \neg \mathit{in}_z\) holds iff \(z \notin D_k\), and \(K_r\, \mathit{out}\), for one robot or for all, and common knowledge of \(\mathit{out}\), hold iff \(D_k = \emptyset\).</div>
+    <div class="br-prop"><b>Proposition 2 (order of quantifiers).</b> Let a course give for every place \(p\) of the floor a time at which \(p\) is in sight and nobody is there. If the technician does not move, nobody is in the hall at the end of the course. If they may move at 0.8&#8202;m/s, this does not follow: there is a course of two robots with this property, the checklist, and a walk of the technician of at most 0.8&#8202;m/s, such that nobody sees them and they are in the hall at the end and at all times before.</div>
+    <div class="br-prop"><b>Proposition 3 (insufficiency of one robot).</b> Let the circuits be open and the speed of the technician unlimited. A single robot that starts from any station with \(D_0 = Z \setminus V(p_0)\) has \(D_k = Z \setminus V(p_k)\) after every leg on which nobody is seen, where \(p_k\) is the station it has reached. In particular \(|D_k| \ge 6\), and no policy leads to \(K_r\, \mathit{out}\) on the branch on which nobody is seen.</div>
+    <div class="br-prop"><b>Proposition 4 (sufficiency of two robots).</b> Two robots at the south crossing can reach \(D = \emptyset\) with the circuits open: one drives to c and stays, and the other drives s, sw, nw, n, ne, se, s. The leg to c takes n and x out of \(D\), the six legs of the other robot take out the aisles 1 to 6, one each, and no leg adds a zone. The speed of the technician is not limited.</div>
+    <div class="br-prop"><b>Proposition 5 (sufficiency of one robot with the doors shut).</b> With both fire doors shut a single robot can reach \(D = \emptyset\) from every station, for a technician of unlimited speed.</div>
+    <div class="br-prop"><b>Proposition 6 (soundness of the area).</b> Let the floor be divided into cells of 0.1&#8202;m, let \(A_0\) be the set of all of them, and let the poses of the robots be taken at steps of \(\Delta t\). At each step let \(A\) grow over the floor by \(m = \lceil v\, \Delta t / 0.1\,\mathrm{m} \rceil\) cells in the eight directions, and then lose the cells in sight of a robot. The cell of a technician who walks at \(v\) or less and has not been seen is in \(A\) after every step.</div>
+    <div class="br-prop"><b>Proposition 7 (factivity with respect to the hall).</b> Suppose that (i) at most one technician is in the hall at the outset, not in the south crossing, and nobody enters later, so that the actual state is a world of the initial model; (ii) a technician in sight of a robot is detected, and a detection occurs only then; and (iii) for every leg, and for every movement of the technician during it, the domain has an event whose precondition holds before the leg and whose effect describes the hall after it. Then the actual state of the hall is a world of the model after every leg, and \(K_r\, \mathit{out}\) in the model implies that nobody is in the hall.</div>
+    <p>
+      Proposition 7 locates the failure of the checklist. Its robots draw no invalid conclusion, and the axiom that what is known is true is not violated<sup class="cite"><a href="#ref-fhmv">[7]</a></sup>. The actual world has been eliminated from the model in which they reason, and the axiom applies to the worlds that remain.
+    </p>
+  </div>
+</section>
+
+<section id="domain">
+  <div class="container">
+    <p class="sec-label"><span class="n">10</span> Planning</p>
+    <h3>EPDDL encoding and planning</h3>
+    <p>
+      Four domains over the same hall are generated by one program from the reachability table of the legs: two robots with a technician who moves; one robot, with the circuits open; one robot, with the fire doors shut; and that of the checklist, in which a leg is an observation of its aisle and has no other effect. The first three have the same form of event model. They differ in the number of agents, in the preconditions of the events \(\mathit{to}_z\), and, with the doors shut, in the legs, which do not pass the doors and include two further stations at the dead ends. The last has no events \(\mathit{to}_z\). In all four a technician who is seen is called to the gate and leaves the hall, and the start has the precondition that every robot of the team knows the hall to be empty. The goal is that the machine has been started and that this knowledge holds.
+    </p>
+    <div class="tbl"><table class="data l5 l6"><caption><span><b>Table 1.</b> EPDDL encoding and planning</span></caption>
+      <thead><tr><th class="br-l">domain</th><th>agents</th><th>atoms</th><th>ground actions</th><th>a leg is</th><th>Aletheia</th><th>states expanded</th><th>time, s</th></tr></thead>
+      <tbody>
+        <tr><td class="br-l"><span class="mono-inline">cleared-zone-pair</span></td><td>2</td><td>26</td><td>36</td><td><span class="mono-inline">sweep</span></td><td>policy of depth 9</td><td>29,145</td><td>11.7</td></tr>
+        <tr><td class="br-l"><span class="mono-inline">cleared-zone-one</span></td><td>1</td><td>20</td><td>19</td><td><span class="mono-inline">sweep</span></td><td>no solution exists</td><td>all</td><td>3.3</td></tr>
+        <tr><td class="br-l"><span class="mono-inline">cleared-zone-doors</span></td><td>1</td><td>21</td><td>18</td><td><span class="mono-inline">sweep</span></td><td>policy of depth 13</td><td>346</td><td>0.1</td></tr>
+        <tr><td class="br-l"><span class="mono-inline">cleared-zone-checklist</span></td><td>2</td><td>26</td><td>36</td><td><span class="mono-inline">check</span></td><td>policy of depth 9</td><td>167,859</td><td>20.3</td></tr>
+      </tbody>
+    </table></div>
+    <p>
+      Aletheia, unmodified, was applied to all four problems. With two robots it finds the course of Proposition 4, driven in the opposite direction: one robot goes to c and stays, and the other makes the six remaining legs. The policy has depth 9, since on its longest branch the technician is seen on the last leg, is called out, and the machine starts. With one robot and the doors shut it finds the eleven legs of Proposition 5, with depth 13. With one robot and the circuits open it exhausts its search space at depth 13 and reports that no solution exists. For the checklist's domain it returns a policy of depth 9, and its validator accepts it, as it does the other two. This policy coincides, leg for leg, with the one it finds for a technician who moves, and it would clear the hall. The coincidence has no basis in the checklist's model, in which every order of the seven legs is equally valid; the round of the two robots side by side, which is the quickest that drives through every aisle, passes the same validator.
+    </p>
+    <p>
+      The problem is an epistemic planning problem in the sense of Bolander and Andersen<sup class="cite"><a href="#ref-ba">[8]</a></sup>, with a policy that branches on the observations of the robots. The branch on which the technician is found is short: they are called out, and the machine starts. The number of legs is determined by the branch on which nobody is seen, where the robots have to acquire the knowledge that the hall is empty.
+    </p>
+    <p>
+      <i>The refusal.</i> For one robot with the circuits open there is no policy that starts the machine on every branch, so that its goal is weakened to a decision: either the machine has been started with the hall known to be empty, or the start has been refused. The action of refusal has the precondition \(\neg K_a\, \mathit{out}\). The robot goes round both circuits twice, calls out the technician if it finds them, and otherwise reports that it does not know the hall to be empty.
+    </p>
+    <p>
+      The policies that are executed are written by the planner of the demonstration, which follows the courses given above. The two robots of the checklist drive side by side, as one group of actions; the plans that Aletheia finds are sequences. Aletheia's plugin validates each policy against the grounded task before ePlanSys<sup class="cite"><a href="#ref-ps2">[9]</a></sup> executes it. A second implementation of the product update, that of this repository, replays the four policies along every branch, 200 nodes with 52 leaves. At every node the action applies. In the three domains with movement the zones that each robot holds possible are at every node the contaminated set as computed on the graph; in the domain of the checklist, which has no movement, they are the zones not yet inspected. The legs of the checklist were also replayed in the domain in which the technician moves, one after another and with the last leg of a after that of b, since this domain does not admit both robots at one station. They leave six zones, and the guard of the start is false.
+    </p>
+  </div>
+</section>
+
+<section id="batch">
+  <div class="container">
+    <p class="sec-label"><span class="n">11</span> Evaluation</p>
+    <h3>Evaluation over 80 runs</h3>
+    <p>
+      The four formulations were run against four behaviours of the technician. In the first the technician stands at work in a service bay throughout. In the second they go about their work, from bay to bay in any order, at 0.6 to 0.9&#8202;m/s and with 4 to 15&#8202;s in each. The third is the worst case: at every moment the technician moves to where they remain unseen longest, at up to 1&#8202;m/s and 0.3&#8202;m clear of the area in sight, according to a table computed backwards over the course as planned. In the fourth nobody is in the hall. The robots are not informed which case holds.
+    </p>
+    <p>
+      The worst case is an upper bound and not a model of a likely person, who would have no knowledge of the robots' course. A guarantee has to hold for every movement that is possible, irrespective of its probability, and the third behaviour represents the least favourable one. Each of the 16 pairs of formulation and behaviour was run with five seeds, so that of the 20 runs of a formulation five are of each kind. The shares reported below are shares of this batch and do not estimate frequencies in practice. A seed places the standing and the working technician in the same bay under every formulation. In the worst case the starting place is the one that leaves most time against the course at hand, and it differs between formulations.
+    </p>
+    <div class="tbl"><table class="data"><caption><span><b>Table 2.</b> Evaluation over 80 runs</span></caption>
+      <thead><tr><th class="br-l">formulation</th><th>runs</th><th>technician seen</th><th>machine started</th><th>started with technician inside</th><th>start refused</th><th>duration, nobody seen, s</th><th>final area, m²</th></tr></thead>
+      <tbody>
+        <tr><td class="br-l">the checklist</td><td>20</td><td>10</td><td>20</td><td class="br-no">5</td><td>0</td><td>102</td><td>48</td></tr>
+        <tr><td class="br-l">one robot</td><td>20</td><td>10</td><td>10</td><td class="br-yes">0</td><td>10</td><td>492</td><td>56</td></tr>
+        <tr><td class="br-l">two robots, one stationed at c</td><td>20</td><td>15</td><td>20</td><td class="br-yes">0</td><td>0</td><td>189</td><td>0</td></tr>
+        <tr><td class="br-l">one robot, fire doors shut</td><td>20</td><td>15</td><td>20</td><td class="br-yes">0</td><td>0</td><td>272</td><td>0</td></tr>
+      </tbody>
+    </table></div>
+    <p>
+      The checklist started the machine in 20 of 20 runs, and in 5 of the 15 with a technician they were in the hall at that moment: 0 of 5 standing at work, 0 of 5 going about their work, 5 of 5 in the worst case. A start begins with a warning of 3&#8202;s, and in each of these runs the technician pressed the emergency stop, 1.5&#8202;s after the warning began, which is the reaction time set for them in the simulation, and before the machine had moved. In all of them the guard of the start was satisfied, since it is evaluated in the checklist's model, in which the technician does not move.
+    </p>
+    <p>
+      With one robot the machine was started only after the technician had been seen and had left, and in the 10 runs in which nobody was seen the start was refused. In 5 of these nobody was in the hall; the refusal is nevertheless correct, because the robot did not know it. With two robots, and with one robot and the doors shut, the machine was started in 40 of 40 runs, with the technician inside in 0.
+    </p>
+    <p>
+      No run was repeated after its simulation had begun. A run with a false sighting, more than 1&#8202;m from the technician or with nobody in the hall, would not have been counted as completed; there is none.
+    </p>
+    <figure class="demo-figure">
+      <img src="media/cleared-zone-batch.png" alt="Four panels, one for each formulation, with a mark for each run by technician and by the square metres where the technician could still be at the decision. The crosses, starts with the technician inside, are all in the panel of the checklist" style="width:100%;max-width:960px" loading="lazy">
+      <figcaption><b>Figure 9.</b> 
+        Each mark is a run, placed by its technician and by the area in which the technician could still be when the machine was started or the start refused. The area is zero once the technician has been seen and has left.
+      </figcaption>
+    </figure>
+    <p>
+      Two comparisons were made in every run. The technician's true place, which is not available to the robots, lay inside the area computed from the robots' poses at 19,636 of 19,636 sampled instants before they were seen; a technician who is in sight and not yet recognised, which takes two scans, is counted as inside for up to a second. The zones that ePlanSys's epistemic state held possible after each leg were the expected ones in 80 of 80 runs. For the three formulations with movement these are the contaminated set, and for the checklist, whose model has no movement, the zones not yet inspected. The place reported with a sighting was at most 0.2&#8202;m from the position of the technician. The courses took 1.02 to 1.05 times what had been planned for them.
+    </p>
+    <p>
+      Five seeds do not permit an estimate of how often a checklist fails. The same behaviours were therefore simulated against the courses as planned, without Gazebo. Of 1,000 technicians going about their work, the checklist has not seen 8 by its end, 0.8 per cent (95 per cent interval 0.4 to 1.6). Most are seen early, because a person who walks between the bays of a small hall soon enters the sight of one of two robots. The figure is specific to this hall and to the assumed working behaviour. It cannot be estimated from the rounds themselves, since the observations made in a round that has missed the technician are the same as those made when nobody is there. For two robots with one stationed at c, and for one robot with the doors shut, the numbers are 0 and 0. These results do not depend on the assumed behaviour: in the worst case too the technician is seen, at the latest after 169 of 183&#8202;s by the two robots and at the latest after 257 of 261&#8202;s by the single one. The guarantee has a cost in time. When nobody is in the hall the two robots need 86&#8202;s more than the checklist does.
+    </p>
+  </div>
+</section>
+
+<section id="findings">
+  <div class="container">
+    <p class="sec-label"><span class="n">12</span> Implementation</p>
+    <h3>Implementation findings</h3>
+    <p>
+      <i>Detection of a person in a laser scan.</i> A return is attributed to a person if it lies within the 4.6&#8202;m of the model, more than 12&#8202;cm from every object known to stand in the hall, and more than 40&#8202;cm from the other robot. Three such returns within half a metre in two consecutive scans constitute a detection.
+    </p>
+    <p>
+      <i>False detection from an outdated pose.</i> In one of the first runs a robot reported a person in an empty corridor, 10&#8202;m from the position of the technician. The robot was turning on the spot, and its scan had been transformed with a pose 30 ms old. At 1 rad/s this displaces a wall at 4&#8202;m by 12&#8202;cm, which is the whole of the margin, and a section of the wall was classified as a person. In the epistemic model an observation is taken to be correct, so that every robot subsequently knew that the technician had been found, which was false. The watching node now retains each scan until the pose at the time of the scan is available, and admits a displacement equal to the rotation of the base in 20 ms. The analysis compares every sighting with the true place of the technician. An error of perception enters the model as knowledge and cannot be detected within the logic.
+    </p>
+    <p>
+      <i>Interrupted legs.</i> The robot that sees the technician stops where it is, so that the leg does not end at a station. No action that follows a sighting has the position of a robot in its precondition, and the policy can therefore continue from there: the robot that has made the sighting calls the technician out, and the start follows.
+    </p>
+    <p>
+      <i>Concurrent legs.</i> The executor runs two actions of a group concurrently if they have no argument in common. With a leg encoded as a robot and two stations, the two robots of the checklist, which begin at the same crossing, departed one after the other. A leg is now encoded as a single object, and the two legs are executed side by side.
+    </p>
+    <p>
+      <i>Contraction of the epistemic state.</i> A leg has up to ten mutually indistinguishable events, and the product update multiplies the worlds by them, although most of the resulting worlds are bisimilar. Under the plan with two robots the executor's state had 2,593 worlds after six legs, and the update exceeded its deadline. A patch replaces the state by its bisimulation contraction after every update, with the procedure of Aletheia, which leaves at most one world for each combination of the technician's zone and of whether they have been seen. It is a parameter of the node, off by default, because the names of the worlds are not preserved. The replay outside ROS applies the same contraction, and its models have at most 19 worlds.
+    </p>
+    <h3 style="margin-top:2rem">Limitations</h3>
+    <p>
+      The gate is not observed and is assumed to be shut: a technician who has left does not return, and nobody else enters. A hall with a door in use would require a robot or a lock at the door, and the model would require an event for an arrival. It is also assumed that at most one technician is in the hall. For several persons the red area is the same, since it consists of all places where a person could be, but the policy would have to continue the search after the first has left.
+    </p>
+    <p>
+      Detection is assumed to be complete and correct within the area in sight. A detector that misses persons would leave a residual uncertainty that no course can remove, and one that reports persons who are not there ends the search prematurely; in both cases the guard would have to be formulated with a degree of belief. The propositions on the zones allow the technician any speed. The red area assumes 1.0&#8202;m/s at most, and the walk that shows the failure of the checklist needs 0.8&#8202;m/s. For a single robot that is fast in comparison with the technician no statement is made: the impossibility is proved for unlimited speed and computed for 1.0&#8202;m/s.
+    </p>
+    <p>
+      The results concern a single hall with nine zones. Its joins and the lines of sight were entered into the model by hand and then verified on the floor plan, and another building requires its own table. The number of robots that a graph requires in general is the subject of graph searching and is hard to compute for arbitrary graphs; no contribution is made to that question. The checklist used for comparison is the quickest round of two robots in which every aisle of this hall is driven through. A longer checklist that inspects aisles more than once is a search if its order leaves no zone contaminated, and otherwise fails for the same reason as the present one.
+    </p>
+    <p>
+      The demonstration examines the meaning of an epistemic guard in simulation. It is not a safety function: the start of a real machine is protected by interlocks, by locks that each person carries, and by an emergency stop, such as the one that ends the runs of the checklist here.
+    </p>
+  </div>
+</section>
+
+<section id="refs">
+  <div class="container">
+    <p class="sec-label">References</p>
+    <ol class="ref-list">
+      <li id="ref-parsons">T. D. Parsons. Pursuit-evasion in a graph. In Y. Alavi and D. R. Lick (eds), <i>Theory and Applications of Graphs</i>, Lecture Notes in Mathematics 642, 426-441. Springer, 1978.</li>
+      <li id="ref-lapaugh">A. S. LaPaugh. Recontamination does not help to search a graph. <i>Journal of the ACM</i> 40(2):224-245, 1993.</li>
+      <li id="ref-guibas">L. J. Guibas, J.-C. Latombe, S. M. LaValle, D. Lin and R. Motwani. A visibility-based pursuit-evasion problem. <i>International Journal of Computational Geometry and Applications</i> 9(4/5):471-493, 1999.</li>
+      <li id="ref-chung">T. H. Chung, G. A. Hollinger and V. Isler. Search and pursuit-evasion in mobile robotics: a survey. <i>Autonomous Robots</i> 31(4):299-316, 2011.</li>
+      <li id="ref-bms">A. Baltag, L. S. Moss and S. Solecki. The logic of public announcements, common knowledge, and private suspicions. In <i>TARK</i>, 43-56, 1998.</li>
+      <li id="ref-del">H. van Ditmarsch, W. van der Hoek and B. Kooi. <i>Dynamic Epistemic Logic</i>. Springer, 2007.</li>
+      <li id="ref-fhmv">R. Fagin, J. Y. Halpern, Y. Moses and M. Y. Vardi. <i>Reasoning about Knowledge</i>. MIT Press, 1995.</li>
+      <li id="ref-ba">T. Bolander and M. B. Andersen. Epistemic planning for single- and multi-agent systems. <i>Journal of Applied Non-Classical Logics</i> 21(1):9-34, 2011.</li>
+      <li id="ref-ps2">F. Martín, J. Ginés, F. J. Rodríguez-Lera and V. Matellán. PlanSys2: a planning system framework for ROS2. In <i>IROS</i>, 9742-9749, 2021.</li>
+      <li id="ref-plank">plank: a grounder for EPDDL. <a href="https://github.com/a-burigana/plank">github.com/a-burigana/plank</a>.</li>
+    </ol>
+  </div>
+</section>
+
+<section id="reproduction">
+  <div class="container">
+    <p class="sec-label"><span class="n">13</span> Reproduction</p>
+    <h3>Commands</h3>
+    <pre class="code">bash tools/validate.sh                                    <span class="c"># the floor, every policy, Aletheia on the four problems</span>
+python3 tools/search.py                                   <span class="c"># one robot and two, circuits open and doors shut</span>
+python3 tools/area.py                                     <span class="c"># the zones against the floor, and the area along each course</span>
+python3 tools/technician.py --runs 200                    <span class="c"># walkers and the worst case against each course</span>
+python3 tools/plan.py --formulation pair --show
+bash tools/run_one.sh pair walk 1 RUN 1                   <span class="c"># the formulation, the technician, the seed, lane 1</span>
+bash tools/batch.sh BATCH 7
+python3 tools/analyse.py BATCH                            <span class="c"># runs.csv and analysis.json</span></pre>
+  </div>
+</section>
+
+</div>
+</main>
+
+<footer>
+  <div class="container">
+    <div class="ftr">
+      <div class="ftr-h">
+        <p class="ftr-t">The Epistemic Robotics Project</p>
+        <span class="ftr-r">dynamic epistemic logic &#183; graph searching &#183; an epistemic guard on a machine start</span>
+        <span class="ftr-s"><a href="https://github.com/ePlanSys/eplansys-rmf">eplansys-rmf</a> &#183; <a href="https://github.com/ePlanSys/eplansys">ePlanSys</a></span>
+      </div>
+      <nav aria-label="Pages">
+        <h2>Pages</h2>
+        <ul>
+          <li><a href="index.html">Overview</a></li>
+          <li><a href="domain_catalogue.html">Domains</a></li>
+          <li><a href="demos.html">Demonstrations</a></li>
+          <li><a href="execution.html">Execution</a></li>
+          <li><a href="next_phases.html">Next phases</a></li>
+        </ul>
+      </nav>
+      <nav aria-label="Newest demonstrations">
+        <h2>Newest demonstrations</h2>
+        <ul>
+          <li><a href="cleared_zone.html">The cleared zone</a></li>
+          <li><a href="shift_handover.html">The shift handover</a></li>
+          <li><a href="open_secret.html">A secret told in the open</a></li>
+        </ul>
+      </nav>
+      <nav aria-label="Software">
+        <h2>Software</h2>
+        <ul>
+          <li><a href="https://github.com/HanielUlises/epistemic-robotics">epistemic-robotics</a></li>
+          <li><a href="https://github.com/HanielUlises/Aletheia">ALETHEIA</a></li>
+          <li><a href="https://github.com/a-burigana/plank">plank</a></li>
+        </ul>
+      </nav>
+      <div class="ftr-c">
+        <h2>Contact</h2>
+        <ul>
+          <li><a href="index.html#contact">Haniel Ulises Vasquez Morales</a></li>
+          <li>Project lead and principal maintainer</li>
+          <li><a href="mailto:hanielulises2003@gmail.com">hanielulises2003@gmail.com</a></li>
+          <li>With the collaboration of<br> Dr.&nbsp;Everardo B&aacute;rcenas</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</footer>
+
+
+
+<script src="site.js"></script>
+</body>
+</html>
