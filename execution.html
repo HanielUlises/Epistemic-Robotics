@@ -1288,7 +1288,7 @@ demonstrations of this site run in simulation, mostly with the TurtleBot3 Burger
       </thead>
       <tbody>
         <tr><td><img class="mdl" src="media/robots/burger.svg" alt="" width="62" loading="lazy"></td><td data-l="Model">TurtleBot3 Burger</td><td data-l="Geometry"><span class="mono-inline">turtlebot3_description</span></td><td data-l="Demonstrations"><a href="six_room_survey.html">six-room survey</a>, <a href="warehouse_run.html">warehouse run</a>, <a href="collapsed_wing.html">collapsed wing</a>, <a href="gate_signal.html">gate signal</a>, <a href="link_grades.html">link grades</a>, <a href="lookout_board.html">lookout board</a>, <a href="watcher.html">watcher</a>, <a href="watcher_moves.html">watcher that moves</a>, <a href="gossip_coverage.html">gossip out of contact</a>, <a href="belief_empathy.html">belief and empathy</a>, <a href="replanning_news.html">replanning on news</a>, <a href="belief_revision.html">belief revision</a>, <a href="mixed_fleet.html">mixed fleet</a>, <a href="faulty_sensor.html">faulty sensor</a></td></tr>
-        <tr><td><img class="mdl" src="media/robots/waffle.svg" alt="" width="92" loading="lazy"></td><td data-l="Model">TurtleBot3 Waffle</td><td data-l="Geometry"><span class="mono-inline">turtlebot3_description</span></td><td data-l="Demonstrations"><a href="coordinated_attack.html">coordinated attack</a>, <a href="false_belief.html">false belief</a>, <a href="muddy_robots.html">muddy children</a>, <a href="pass_through.html">route through a bay</a>, <a href="stale_maps.html">maps that go stale</a>, <a href="warehouse_xl.html">warehouse at scale</a></td></tr>
+        <tr><td><img class="mdl" src="media/robots/waffle.svg" alt="" width="92" loading="lazy"></td><td data-l="Model">TurtleBot3 Waffle</td><td data-l="Geometry"><span class="mono-inline">turtlebot3_description</span></td><td data-l="Demonstrations"><a href="coordinated_attack.html">coordinated attack</a>, <a href="false_belief.html">false belief</a>, <a href="muddy_robots.html">muddy children</a>, <a href="pass_through.html">route through a bay</a>, <a href="stale_maps.html">maps that go stale</a>, <a href="warehouse_xl.html">warehouse at scale</a>, <a href="open_secret.html">secret told in the open</a>, <a href="shift_handover.html">shift handover</a>, <a href="cleared_zone.html">cleared zone</a></td></tr>
         <tr><td><img class="mdl" src="media/robots/tinyrobot.svg" alt="" width="92" loading="lazy"></td><td data-l="Model">TinyRobot</td><td data-l="Geometry"><span class="mono-inline">rmf_demos_assets</span></td><td data-l="Demonstrations"><a href="warehouse_rmf.html">warehouse over Open-RMF</a>, <a href="hotel_run.html">hotel</a>, and <span class="mono-inline">eplansys_rmf_demo</span></td></tr>
         <tr><td><img class="mdl" src="media/robots/cleanerbot.svg" alt="" width="78" loading="lazy"></td><td data-l="Model">CleanerBotA</td><td data-l="Geometry"><span class="mono-inline">rmf_demos_assets</span></td><td data-l="Demonstrations"><a href="hotel_run.html">hotel</a></td></tr>
         <tr><td><img class="mdl" src="media/robots/quadrotor.svg" alt="" width="96" loading="lazy"></td><td data-l="Model">Quadrotor</td><td data-l="Geometry">boxes and cylinders of <span class="mono-inline">belief_empathy_demo</span></td><td data-l="Demonstrations"><a href="belief_empathy.html">belief and empathy</a></td></tr>
@@ -2778,6 +2778,10 @@ Rolling run without linters; the packages common to both runs have the same coun
         <tr><td><a href="coordinated_attack.html">The coordinated attack</a></td><td data-l="Fault">performers ended with signal 11 at shutdown, caused by two builds of <span class="mono-inline">rclcpp_cascade_lifecycle</span> with different class layouts</td></tr>
         <tr><td><a href="stale_maps.html">Maps that go stale</a></td><td data-l="Fault">a best-first strategy returned a sequence without epistemic fields, and the executor applied an action with an empty name</td></tr>
         <tr><td><a href="belief_revision.html">Belief revision in a changing ward</a></td><td data-l="Fault">tree nodes that were no longer ticked kept requesting performers; corrected in the demonstration by a patch and, since 0.3.5, in ePlanSys</td></tr>
+        <tr><td><a href="open_secret.html">A secret told in the open</a></td><td data-l="Fault">the state of every action of the policy is published at every tick, some 1500 messages per second, which occupied a full core of the Python recorder; its queue is now emptied in batches</td></tr>
+        <tr><td><a href="shift_handover.html">The shift handover</a></td><td data-l="Fault">a robot named <span class="mono-inline">n</span> is read as the Boolean false in a ROS parameter file; the robots are named <span class="mono-inline">robot_d</span> and <span class="mono-inline">robot_n</span> in the vocabulary of the executor</td></tr>
+        <tr><td><a href="cleared_zone.html">The cleared zone</a></td><td data-l="Fault">the epistemic state had 2,593 worlds after six legs and the update exceeded its deadline; corrected in the demonstration by a patch that contracts the state</td></tr>
+        <tr><td><a href="cleared_zone.html">The cleared zone</a></td><td data-l="Fault">two legs that begin at the same station were dispatched one after the other, because actions of a group run together only if they have no argument in common; a leg is now a single object</td></tr>
       </tbody>
     </table>
     </div>
@@ -2815,12 +2819,13 @@ Rolling run without linters; the packages common to both runs have the same coun
 
     <p>
       Patches stored with the sources of the demonstrations are not part of ePlanSys. <span class="mono-inline">plansys2_executor-stale-requests.patch</span> stops the
-requests of nodes that are no longer ticked, and release 0.3.5 has the same behaviour.
+requests of nodes that are no longer ticked, and release 0.3.5 has the same behaviour. The runs of <a href="open_secret.html">A secret told in the open</a>, <a href="shift_handover.html">The shift handover</a>
+and <a href="cleared_zone.html">The cleared zone</a> use it.
     </p>
 
     <p>
       <span class="mono-inline">plansys2_epistemic_executor-contract-state.patch</span> adds a parameter <span class="mono-inline">contract_state</span> to the state node, false
-by default, which replaces the model by its bisimulation contraction after every update.
+by default, which replaces the model by its bisimulation contraction after every update. It is stored with <span class="mono-inline">cleared_zone_demo</span> and used in the runs of <a href="cleared_zone.html">The cleared zone</a>.
     </p>
   </div>
 </section>
@@ -2856,6 +2861,9 @@ by default, which replaces the model by its bisimulation contraction after every
         <tr><td><a href="belief_revision.html">Belief revision in a changing ward</a></td><td data-l="Part of the system">ranked beliefs carried in the epistemic state</td></tr>
         <tr><td><a href="mixed_fleet.html">Belief revision in a mixed fleet</a></td><td data-l="Part of the system">second-order belief as a requirement evaluated by the executor</td></tr>
         <tr><td><a href="faulty_sensor.html">A faulty sensor in the fleet</a></td><td data-l="Part of the system">belief of degree 2 as a requirement, and dispatch of independent actions together</td></tr>
+        <tr><td><a href="open_secret.html">A secret told in the open</a></td><td data-l="Part of the system">a policy of the planner of the demonstration, validated by the solver plugin; the reply of another robot selects among seven branches</td></tr>
+        <tr><td><a href="shift_handover.html">The shift handover</a></td><td data-l="Part of the system">a goal of modal depth two; hand-written policies validated by the solver plugin, and formulas queried in the epistemic state at the end of 63 runs</td></tr>
+        <tr><td><a href="cleared_zone.html">The cleared zone</a></td><td data-l="Part of the system">a machine start guarded by the knowledge of every robot, two robots dispatched together, and the state contracted after every update</td></tr>
       </tbody>
     </table>
     </div>
