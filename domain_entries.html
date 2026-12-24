@@ -249,7 +249,7 @@ MathJax = {
       quasi-private types do not. The <i>declared</i> frame each entry also
       reports is the one the problem states for its initial model. Measured
       with Aletheia as linked by ePlanSys 0.2.0, default strategy selection,
-      45-second budget, on one machine, 25 September 2026. The two axes that
+      45-second budget, on one machine, 25 September 2026. The entries of open-secret, shift-handover and cleared-zone were measured with their demonstrations, in December 2026, and their pages state the options and the times. The two axes that
       group them are drawn in <a href="domain_catalogue.html">The domains</a>.
     </p>
 </div>
@@ -774,39 +774,6 @@ goal:    Kw_r1 blocked-z</pre>
             ([Kw. r2] (blocked))))</pre>
       </details>
     </article>
-    <article class="dom" id="d-shift-handover">
-      <div class="dom-h">
-        <h4>shift-handover</h4>
-        <span class="dom-f">general frames, ranked &#183; 2 agents</span>
-      </div>
-      <dl class="dom-dl">
-        <dt>Agents</dt><dd><i>d</i>, the robot of the outgoing shift, and <i>n</i>, the robot of the incoming shift</dd>
-        <dt>Objects</dt><dd><code>&#8211;</code>; valves, permits, pump states and ranks are propositional atoms</dd>
-        <dt>Event types</dt><dd class="tys"><span class="ty">public-ontic</span><span class="ty">private-ontic</span><span class="ty">private-sensing</span><span class="ty">private-outcome</span><span class="ty">lossy-telling</span><span class="ty">read-back</span><span class="ty">open-outcome</span></dd>
-        <dt>Initial model</dt><dd>given explicitly: \(|W_0| = 6\), the three states of the hall times whether the round of <i>n</i> includes the safety office; \(|W_d| = 2\), the two rounds that <i>d</i> does not distinguish; a Spohn rank of 0 or 1 as an atom. The relations of the initial model are equivalences. The frame is declared general, because <i>d</i> is oblivious of every event after its departure and its relation is then no longer reflexive</dd>
-        <dt>Grounded</dt><dd>25 atoms, 26 ground actions; a start requires \(B_n \neg\mathit{off}_k\), with \(B_n\) a formula over knowledge and the grades; the goal \(K_d(K_n\,\mathit{off}_a \vee K_n\,\mathit{off}_c \vee K_n(\neg\mathit{off}_a \wedge \neg\mathit{off}_c))\) has modal depth 2</dd>
-        <dt>Solved</dt><dd>twelve instances, four formulations in three states, the handover at depth 10 with 15&#8239;751 expansions, each in under 2 s; three instances of a domain without the exchange, <code>shift-handover-note</code>, have no solution, the search space exhausted. The runs execute policies written by hand, since the planner's branch on losses that no robot observes</dd>
-        <dt>Library</dt><dd><code>shift-handover-lib.epddl</code>: <span class="ty">lossy-telling</span> and <span class="ty">read-back</span>, each with an event of loss that is not designated and leaves the bound of the link unknown to the agents</dd>
-        <dt>Stated in</dt><dd><a href="shift_handover.html">The shift handover</a> &#183; <a href="shift_handover.pdf">the report</a></dd>
-      </dl>
-      <details class="dom-src"><summary>Predicates and goal, as written</summary>
-<pre class="code">(:predicates
-    (off-a) (off-c)            ; the relief valve of the pump is off
-    (rank0) (rank1)            ; the world's grade
-    (checks)                   ; the round of n includes the safety office
-    (card-a) (card-c)          ; a permit in the rack of suspended work
-    (taken)                    ; n has taken down what d said
-    (spent)                    ; the link has lost its one utterance
-    (tripped) (started) (released)
-    (stowed) (written) (rounded)
-    (day ?r - agent) (night ?r - agent)
-    (in ?r - agent) (met ?r - agent) (gone ?r - agent)
-  )
-
-(:goal (and (gone d) (started) (not (released))
-    ([d] (or ([n] (off-a)) ([n] (off-c)) ([n] (and (not (off-a)) (not (off-c))))))))</pre>
-      </details>
-    </article>
     <article class="dom" id="d-cleared-zone">
       <div class="dom-h">
         <h4>cleared-zone</h4>
@@ -1329,6 +1296,39 @@ goal:    Kw_r1 blocked-z</pre>
   )
 
 (:goal (and (delivered r2) (delivered r4) (delivered r8)))</pre>
+      </details>
+    </article>
+    <article class="dom" id="d-shift-handover">
+      <div class="dom-h">
+        <h4>shift-handover</h4>
+        <span class="dom-f">general frames, ranked &#183; 2 agents</span>
+      </div>
+      <dl class="dom-dl">
+        <dt>Agents</dt><dd><i>d</i>, the robot of the outgoing shift, and <i>n</i>, the robot of the incoming shift</dd>
+        <dt>Objects</dt><dd><code>&#8211;</code>; valves, permits, pump states and ranks are propositional atoms</dd>
+        <dt>Event types</dt><dd class="tys"><span class="ty">public-ontic</span><span class="ty">private-ontic</span><span class="ty">private-sensing</span><span class="ty">private-outcome</span><span class="ty">lossy-telling</span><span class="ty">read-back</span><span class="ty">open-outcome</span></dd>
+        <dt>Initial model</dt><dd>given explicitly: \(|W_0| = 6\), the three states of the hall times whether the round of <i>n</i> includes the safety office; \(|W_d| = 2\), the two rounds that <i>d</i> does not distinguish; a Spohn rank of 0 or 1 as an atom. The relations of the initial model are equivalences. The frame is declared general, because <i>d</i> is oblivious of every event after its departure and its relation is then no longer reflexive</dd>
+        <dt>Grounded</dt><dd>25 atoms, 26 ground actions; a start requires \(B_n \neg\mathit{off}_k\), with \(B_n\) a formula over knowledge and the grades; the goal \(K_d(K_n\,\mathit{off}_a \vee K_n\,\mathit{off}_c \vee K_n(\neg\mathit{off}_a \wedge \neg\mathit{off}_c))\) has modal depth 2</dd>
+        <dt>Solved</dt><dd>twelve instances, four formulations in three states, the handover at depth 10 with 15&#8239;751 expansions, each in under 2 s; three instances of a domain without the exchange, <code>shift-handover-note</code>, have no solution, the search space exhausted. The runs execute policies written by hand, since the planner's branch on losses that no robot observes</dd>
+        <dt>Library</dt><dd><code>shift-handover-lib.epddl</code>: <span class="ty">lossy-telling</span> and <span class="ty">read-back</span>, each with an event of loss that is not designated and leaves the bound of the link unknown to the agents</dd>
+        <dt>Stated in</dt><dd><a href="shift_handover.html">The shift handover</a> &#183; <a href="shift_handover.pdf">the report</a></dd>
+      </dl>
+      <details class="dom-src"><summary>Predicates and goal, as written</summary>
+<pre class="code">(:predicates
+    (off-a) (off-c)            ; the relief valve of the pump is off
+    (rank0) (rank1)            ; the world's grade
+    (checks)                   ; the round of n includes the safety office
+    (card-a) (card-c)          ; a permit in the rack of suspended work
+    (taken)                    ; n has taken down what d said
+    (spent)                    ; the link has lost its one utterance
+    (tripped) (started) (released)
+    (stowed) (written) (rounded)
+    (day ?r - agent) (night ?r - agent)
+    (in ?r - agent) (met ?r - agent) (gone ?r - agent)
+  )
+
+(:goal (and (gone d) (started) (not (released))
+    ([d] (or ([n] (off-a)) ([n] (off-c)) ([n] (and (not (off-a)) (not (off-c))))))))</pre>
       </details>
     </article>
     </div>
